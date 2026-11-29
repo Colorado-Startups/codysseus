@@ -119,3 +119,30 @@ export function skillsIn(dir, skillFile) {
 export function agentsIn(dir) {
   return listDir(dir, md).map((p) => listing(p, path.basename(p).replace(/\.\w+$/, '')));
 }
+
+// Finds a sibling Git Crafter checkout when none was configured, probing for a known relative file.
+export function findCodeOsCheckout(root, kitRoot, probes = []) {
+  const rels = probes.map((p) => (Array.isArray(p) ? p : String(p ?? '').split('/').filter(Boolean))).filter((p) => p.length);
+  if (!rels.length) return { checkout: null, detected: false };
+  const hasProbe = (dir) => {
+    try {
+      return rels.some((parts) => fs.existsSync(path.join(dir, ...parts)));
+    } catch {
+      return false;
+    }
+  };
+  if (hasProbe(kitRoot)) return { checkout: kitRoot, detected: true };
+  const absRoot = path.resolve(root);
+  const parent = path.dirname(absRoot);
+  let entries = [];
+  try {
+    entries = fs.readdirSync(parent, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith('.')).sort((a, b) => a.name.localeCompare(b.name));
+  } catch {
+    return { checkout: null, detected: false };
+  }
+  for (const d of entries) {
+    const candidate = path.join(parent, d.name);
+    if (candidate !== absRoot && hasProbe(candidate)) return { checkout: candidate, detected: true };
+  }
+  return { checkout: null, detected: false };
+}

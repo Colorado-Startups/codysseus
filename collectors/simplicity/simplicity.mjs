@@ -35,6 +35,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { findCodeOsCheckout } from '../instructions/instructions-lib.mjs';
 import { expandGlobs, managedClaudeMd, PROJECTS_DIR, projectMatch, redact, resolvePath, useLib } from '../lib/engine.mjs';
 
 export const area = 'simplicity';
@@ -87,7 +88,10 @@ function makeContext({ root = '.', home = os.homedir(), projectsDir, managedPath
   const p = params;
   const MANAGED_CLAUDE_MD = String(p.managed_claude_md || managedClaudeMd());
   managedPath ??= MANAGED_CLAUDE_MD;
-  codeOs ??= p.code_os_checkout ? resolvePath(p.code_os_checkout, { home, root }) : KIT_ROOT;
+  const hasSyncTool = (dir) => Boolean(dir && SYNC_TOOLS.some((t) => fs.existsSync(path.join(dir, t))));
+  const detected = codeOs || p.code_os_checkout ? null : findCodeOsCheckout(root, KIT_ROOT, SYNC_TOOLS);
+  const checkoutExplicit = Boolean(codeOs || p.code_os_checkout || detected?.detected || hasSyncTool(KIT_ROOT));
+  codeOs ??= p.code_os_checkout ? resolvePath(p.code_os_checkout, { home, root }) : (detected?.checkout ?? KIT_ROOT);
   const readAt = now.toISOString();
   const dir = projectsDir ?? resolvePath(p.projects_dir || PROJECTS_DIR, { home, root });
   const { loaded, notes } = readSources({ dir, PROJECT_MATCH, home, root, managedPath });
@@ -100,6 +104,7 @@ function makeContext({ root = '.', home = os.homedir(), projectsDir, managedPath
     allParams,
     docParams,
     codeOs,
+    checkoutExplicit,
     loaded,
     notes,
     MANAGED_CLAUDE_MD,
@@ -157,9 +162,9 @@ function restatedRules(ctx) {
 }
 
 function brokenRefs(ctx) {
-  const { val, cnc, loaded, notes, root, codeOs, home } = ctx;
-    const roots = [root, codeOs, path.join(home, '.claude')];
-    const refSource = 'paths in code spans and markdown links of ~/.claude/rules/*.md, the repo CLAUDE.md and the memory, resolved from home, the naming file\'s folder, the repo and the Git Crafter checkout; a path in a never or do-not line, or named as another\'s (another-repo\'s `x`), is left out; so is the managed CLAUDE.md, which may name other accounts\' paths and which an administrator owns; living docs are docs.dead_paths on the Docs tab';
+  const { val, cnc, loaded, notes, root, codeOs, home, checkoutExplicit } = ctx;
+    const roots = checkoutExplicit ? [root, codeOs, path.join(home, '.claude')] : [root, path.join(home, '.claude')];
+    const refSource = `paths in code spans and markdown links of ~/.claude/rules/*.md, the repo CLAUDE.md and the memory, resolved from home, the naming file's folder, the repo and the Git Crafter checkout${checkoutExplicit ? '' : ' (set params.code_os_checkout to resolve Git Crafter rule links)'}; a path in a never or do-not line, or named as another's (another-repo's \`x\`), is left out; so is the managed CLAUDE.md, which may name other accounts' paths and which an administrator owns; living docs are docs.dead_paths on the Docs tab`;
     if (loaded.error || notes.error || !loaded.length) cnc('simplicity.broken_refs', loaded.error ?? notes.error ?? 'no always-loaded file was found', refSource);
     else {
       const files = [...loaded.filter((f) => f.label !== 'managed CLAUDE.md'), ...notes];
@@ -171,17 +176,18 @@ function brokenRefs(ctx) {
 }
 
 async function staleNotes(ctx) {
-  const { val, cnc, notes, root, codeOs, home, exec } = ctx;
-    const roots = [root, codeOs, path.join(home, '.claude')];
-    const noteSource = 'memory notes (not the index): paths as in simplicity.broken_refs, and --flags of commands the repo ships, in code spans, that git grep finds in neither the repo nor the Git Crafter checkout';
+  const { val, cnc, notes, root, codeOs, home, exec, checkoutExplicit } = ctx;
+    const roots = checkoutExplicit ? [root, codeOs, path.join(home, '.claude')] : [root, path.join(home, '.claude')];
+    const searchRoots = checkoutExplicit ? [root, codeOs] : [root];
+    const noteSource = `memory notes (not the index): paths as in simplicity.broken_refs, and --flags of commands the repo ships, in code spans, that git grep finds in neither the repo nor the Git Crafter checkout${checkoutExplicit ? '' : ' (set params.code_os_checkout to resolve Git Crafter flags)'}`;
     if (notes.error) cnc('simplicity.memory_stale_refs', notes.error, noteSource);
-    else if (!fs.existsSync(codeOs)) cnc('simplicity.memory_stale_refs', `the Git Crafter checkout (${codeOs}) is missing, so a flag cannot be looked up there`, noteSource);
+    else if (checkoutExplicit && !fs.existsSync(codeOs)) cnc('simplicity.memory_stale_refs', `the Git Crafter checkout (${codeOs}) is missing, so a flag cannot be looked up there`, noteSource);
     else {
       const stale = [];
       for (const n of notes) {
         const paths = fileRefs(n.text).filter((ref) => !resolves(ref, n.path, roots, home));
         const flags = [];
-        for (const flag of noteFlags(n.text)) if (!(await flagExists(flag, [root, codeOs], exec))) flags.push(flag);
+        for (const flag of noteFlags(n.text)) if (!(await flagExists(flag, searchRoots, exec))) flags.push(flag);
         if (paths.length + flags.length) stale.push({ label: n.label, value: paths.length + flags.length, unit: 'names' });
       }
       val('simplicity.memory_stale_refs', stale.length, noteSource, stale);
@@ -189,7 +195,7 @@ async function staleNotes(ctx) {
 }
 
 async function copyDrift(ctx) {
-  const { val, cnc, codeOs, exec, p } = ctx;
+  const { val, cnc, codeOs, exec, p, checkoutExplicit } = ctx;
     const entry = String(p.sync_entry || 'user-claude');
     const tool = SYNC_TOOLS.find((f) => fs.existsSync(path.join(codeOs, f))) ?? SYNC_TOOLS[0];
     const driftSource = `the Git Crafter checkout: ${tool} status ${entry}, every file not in-sync`;
@@ -202,7 +208,7 @@ async function copyDrift(ctx) {
       const byStatus = Object.entries(Object.groupBy(off, (m) => m[1])).map(([status, list]) => ({ label: status, value: list.length, unit: 'copies' }));
       val('simplicity.copy_drift', off.length, `${driftSource}; ${lines.length} files`, byStatus);
     } catch (err) {
-      cnc('simplicity.copy_drift', `sync status: ${firstLine(err)}`, driftSource);
+      cnc('simplicity.copy_drift', checkoutExplicit ? `sync status: ${firstLine(err)}` : `sync status: set params.code_os_checkout to a Git Crafter checkout (${firstLine(err)})`, driftSource);
     }
 }
 

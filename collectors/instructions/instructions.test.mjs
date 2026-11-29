@@ -238,3 +238,20 @@ test('a repo_only run, as the public page has, reads only the repo files and run
   assert.ok(out['instructions.memory_index_tokens'].could_not_check);
   assert.doesNotMatch(JSON.stringify(out), new RegExp(home.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
+
+test('code_os_checkout: tells the user when unset with no sibling checkout, and auto-detects a sibling Git Crafter checkout', async () => {
+  const missing = await collect({ ...base, params: { ...params, code_os_checkout: '' } });
+  assert.match(missing['instructions.protected_clauses_missing'].could_not_check, /set params\.code_os_checkout/);
+
+  const sibling = path.join(tmp, 'git-crafter');
+  write(
+    path.join(sibling, 'tools', 'protected_clauses.json'),
+    JSON.stringify({ clauses: [{ file: 'rules/h.md', id: 'no-main', text: 'never push to main, force-push or hard-reset.' }] }),
+  );
+  try {
+    const found = await collect({ ...base, params: { ...params, code_os_checkout: '' } });
+    assert.equal(found['instructions.protected_clauses_missing'].value, 0);
+  } finally {
+    fs.rmSync(sibling, { recursive: true, force: true });
+  }
+});
