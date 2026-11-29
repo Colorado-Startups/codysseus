@@ -13,12 +13,52 @@ const QUERY = `query($owner: String!, $name: String!) {
 }`;
 
 const DAY = 864e5;
+const DRAFT_EVENTS = {
+  ready_for_review: 'ReadyForReviewEvent',
+  convert_to_draft: 'ConvertToDraftEvent',
+};
 
 // The latest 100 merged PRs of a repo, as GitHub returns them. gh: a github-core client (graphql).
 export async function readMerged(gh, repo) {
   const [owner, name] = repo.split('/');
   const data = await gh.graphql(QUERY, { owner, name });
   return data?.repository?.pullRequests?.nodes ?? [];
+}
+
+// Same shape over REST so cloud threads (whose proxy blocks GraphQL) still measure draft_first_share.
+export async function readMergedRest(gh, repo, { prefix = '', since = 0, pulls, maxDraftPrs = 20, count } = {}) {
+  let raw = pulls;
+  if (!raw) {
+    count?.();
+    raw = await gh.rest(`repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100`);
+  }
+  const merged = (raw ?? [])
+    .filter((p) => p.merged_at)
+    .sort((a, b) => Date.parse(b.merged_at) - Date.parse(a.merged_at));
+  const out = [];
+  let checked = 0;
+  for (const p of merged) {
+    const ref = String(p.head?.ref ?? '');
+    const inWindow = Date.parse(p.merged_at) >= since && (!prefix || ref.startsWith(prefix));
+    let timelineItems = null;
+    if (inWindow && checked < maxDraftPrs) {
+      checked += 1;
+      count?.();
+      const events = (await gh.rest(`repos/${repo}/issues/${p.number}/events?per_page=100`)) ?? [];
+      const nodes = events
+        .filter((e) => Object.hasOwn(DRAFT_EVENTS, e.event))
+        .map((e) => ({ __typename: DRAFT_EVENTS[e.event], createdAt: e.created_at }));
+      timelineItems = { nodes };
+    }
+    out.push({
+      number: p.number,
+      headRefName: ref,
+      createdAt: p.created_at,
+      mergedAt: p.merged_at,
+      timelineItems,
+    });
+  }
+  return out;
 }
 
 // A merged PR cannot be a draft, so it opened as one only when its first draft event is "ready for review";
