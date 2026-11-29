@@ -36,7 +36,7 @@
 | **You** | Set objective & vision; approve only vision, billing, irreversible deletes/visibility, or forced sign-ins |
 | **Agent** | Visual plans, issues, isolated worktrees, tests, independent frontier/open-weight reviews, pinned-SHA merges, deploys |
 
-## 🖥️ Desktop Coding Apps
+## Desktop Coding Apps
 
 | Client | Adapter / Config | Interactive / Telemetry Surface |
 |---|---|---|
@@ -54,7 +54,7 @@
   Mascot: <a href="plugin/assets/codysseus-icon.png">codysseus-icon.png</a>
 </p>
 
-## 📊 Quality, Time, and Cost per Task Scorecard
+## Quality, Time, and Cost per Task Scorecard
 
 Calibrated on Artificial Analysis Coding Agent Index v2.1 (read `2026-11-28`):
 
@@ -84,7 +84,7 @@ Live page proof, `2026-11-15`, commit `116d655`. Independent open-source project
 |---|---|---|
 | `1` | Adopt **Git Crafter** CI, open-repo files, and `AGENTS.md` | [Git Crafter quickstart](https://github.com/SoulCraft-Org/git-crafter#quickstart-3-steps) |
 | `2` | Connect client adapter (`adapters/antigravity/`, OpenCode `AGENTS.md`, or `templates/claude/`) | [adapters/antigravity/README.md](adapters/antigravity/README.md) |
-| `3` | Pin latest Codysseus release SHA in `quality/config.json` & collect | `#the-one-local-command` below |
+| `3` | Pin latest Codysseus release SHA in `quality/config.json` & collect | [the one local command](#the-one-local-command) |
 
 ```bash
 U=https://github.com/SoulCraft-Org/codysseus
@@ -116,7 +116,7 @@ node ../git-crafter/quality/collect.mjs --config quality/config.json --local
 | `pack.json`, `targets/`, `ideals/`, `maps/` | 33 current Quality tabs & Process maps (pinned `6ad6259` Git Crafter engine) | [maps/README.md](maps/README.md) |
 | `quality/` & `tests/` | Public Pages build (`quality/public.mjs`), privacy gate (`tests/privacy.mjs`) | [NOTICE](NOTICE) · [TRADEMARKS.md](TRADEMARKS.md) |
 
-## 🔒 Privacy Gate & Local Run
+## The One Local Command
 
 | Command / Gate | Purpose | Uploaded |
 |---|---|---|
