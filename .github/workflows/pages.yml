@@ -126,6 +126,14 @@ jobs:
           PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
         run: node tests/privacy.mjs quality/public/data/latest.json quality/public/targets --dist quality/public/dist
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: quality-data
+          path: quality/public/data/latest.json
+          retention-days: 1
+          if-no-files-found: error
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -145,3 +153,45 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Files quick bug/doc/security misses as Task issues (label: quality) on main pushes and
+  # routes tracked improvement misses to Project #12 using Git Crafter's pinned sync-issues.mjs.
+  sync:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: SoulCraft-Org/git-crafter
+          ref: 6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+          path: _engine
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: _engine/package-lock.json
+
+      - run: node quality/public.mjs
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: quality-data
+          path: quality/public/data
+
+      - run: npm ci --prefix _engine --ignore-scripts --no-audit --no-fund --loglevel=error
+
+      - name: Sync quality misses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node _engine/quality/sync-issues.mjs --config quality/public/config.json
