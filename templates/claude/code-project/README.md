@@ -67,9 +67,20 @@ These tasks are suggestions to set up as scheduled tasks. Each ends in an issue,
 
 | Task | When | Does |
 |---|---|---|
-| Dependency and CI sweep | Weekly | Files one issue per failing check or stale Dependabot PR (search first) and starts a worker thread on each. A green Dependabot PR merges after two AI reviews |
+| Dependency and CI sweep | Weekly | Files one issue per failing check or stale Dependabot PR (search first) and starts a worker thread on each. A green Dependabot PR merges after a fresh AI review |
 | Quality read | Weekly | Reads each Quality page, files one issue per missed metric (Git Crafter's issue sync) and starts a worker thread on the three biggest |
 | Pin check | Monthly | Runs `bump-pins`, opens a PR if a pin moved |
+
+### Recording local metrics (`quality/data/`)
+
+Run a local check on the machine holding project settings to save counts and timestamps into gitignored files under `quality/data/` (within `max_record_days`, 14 days). Keep values numeric; never record setting values, task names, or paths.
+
+| File | Collector keys |
+|---|---|
+| `quality/data/project-settings.json` | `{ "read_at": "<ISO>", "settings": [{ "name": "k", "expected": true, "actual": true }] }` |
+| `quality/data/environment.json` | `{ "read_at": "<ISO>", "items": [{ "name": "k", "present": true }] }` |
+| `quality/data/scheduled-tasks.json` | `{ "read_at": "<ISO>", "tasks": [{ "name": "t", "last_run_at": "<ISO>", "last_status": "ok" }] }` |
+| `quality/data/thread-tokens.json` | `{ "read_at": "<ISO>", "threads": [{ "tokens": 1200 }] }` |
 
 ## Limits
 

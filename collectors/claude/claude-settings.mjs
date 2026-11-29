@@ -45,6 +45,8 @@ export const PERMISSION_KEYS = new Set(['additionalDirectories', 'allow', 'ask',
 const MODES = new Set(['default', 'manual', 'acceptEdits', 'plan', 'auto', 'dontAsk', 'bypassPermissions']);
 // "auto and bypassPermissions don't take effect from project or local settings" (docs/en/settings).
 const USER_ONLY_MODES = new Set(['auto', 'bypassPermissions']);
+// Project-scope skip-prompt keys hold no effect outside user settings (issue #174).
+const PROJECT_SKIP_KEYS = new Set(['skipAutoPermissionPrompt', 'skipDangerousModePermissionPrompt']);
 // The primary content field a Bash(command:...)-style rule may not match (docs/en/permissions).
 const PRIMARY = { Bash: 'command', PowerShell: 'command', Read: 'file_path', Edit: 'file_path', Write: 'file_path', Grep: 'path', Glob: 'path', NotebookEdit: 'notebook_path', WebFetch: 'url' };
 
@@ -71,10 +73,13 @@ function bodyProblem(tool, spec) {
 }
 
 // Every problem in one parsed settings object, as { where, problem }.
-export function settingsProblems(json, extraKeys = []) {
+export function settingsProblems(json, extraKeys = [], { projectScope = false } = {}) {
   if (!isObject(json)) return [{ where: '(file)', problem: 'not a JSON object' }];
   const known = new Set([...KNOWN_KEYS, ...extraKeys]);
   const out = Object.keys(json).filter((k) => !known.has(k)).map((k) => ({ where: k, problem: 'unknown key' }));
+  if (projectScope) {
+    for (const k of PROJECT_SKIP_KEYS) if (k in json) out.push({ where: k, problem: `${k} takes no effect from a project file` });
+  }
   const perms = json.permissions;
   if (perms === undefined) return out;
   if (!isObject(perms)) return [...out, { where: 'permissions', problem: 'not an object' }];
@@ -113,7 +118,7 @@ function validMetric(root, params, def) {
       problems.push({ file: f, where: '(file)', problem: `does not parse: ${String(err.message).split('\n')[0].slice(0, 80)}` });
       continue;
     }
-    for (const p of settingsProblems(json, params.extra_keys ?? [])) problems.push({ file: f, ...p });
+    for (const p of settingsProblems(json, params.extra_keys ?? [], { projectScope: true })) problems.push({ file: f, ...p });
   }
   const detail = problems.length
     ? problems.slice(0, 20).map((p) => ({ label: `${p.file} ${p.where}: ${p.problem}`, value: 1, unit: '' }))

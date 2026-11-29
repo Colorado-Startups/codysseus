@@ -7,3 +7,5 @@ quality/public/
 node_modules/
 # A Code Project page's readings (templates/claude/code-project/pages.html) stay on the machine that read them.
 readings.json
+# Claude Code isolated worktrees created during parallel branch work.
+.claude/worktrees/

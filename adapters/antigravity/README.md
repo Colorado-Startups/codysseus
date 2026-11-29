@@ -20,7 +20,7 @@ Antigravity discovers workspace instructions from `AGENTS.md` and loads Codysseu
 | Codysseus skill | Antigravity native primitive | How it runs |
 |---|---|---|
 | `plan` | `generative_ui`, `ask_question`, `invoke_subagent` / `/swarm` | Renders interactive HTML/3D dependency graphs, probability gauges, and charts before launching isolated worktree subagents |
-| `merge` | `invoke_subagent`, `run_command` (`gh`, `git`) | Runs two independent reviewer subagents across frontier or open-weight models, posts `Review: MERGE at <sha>`, and squash-merges at the pinned SHA |
+| `merge` | `invoke_subagent`, `run_command` (`gh`, `git`) | Runs one fresh independent reviewer subagent across frontier or open-weight models, checks corrections, posts `Review: MERGE at <sha>`, and squash-merges at the pinned SHA |
 | `equip` | `list_plugin_accounts`, `search_marketplace` | Audits installed plugins and MCP servers, favors on-demand loading, and treats open-source plugins equally |
 | `find-plugin` | `search_marketplace`, `search_web` | Searches Antigravity marketplace, open-source skill repos, MCP registries, OpenCode, and Claude catalogs equally |
 | `plain-voice` | Direct text transform | Applies visual-first layout, minimal prose, zero em dashes, and source/date grounding |

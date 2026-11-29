@@ -118,8 +118,10 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
         <span class="pill">🏛️ Claude Desktop</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="pill" style="color:var(--gold-hi)">+52 pts Plugin Lift (63%)</span>
-        <span class="pill" style="color:var(--jade)">404 Always-On Tokens</span>
+        <span class="pill" style="color:var(--jade)">🏆 Quality ⬆️</span>
+        <span class="pill" style="color:var(--azure)">⚡ Build Speed ⬆️</span>
+        <span class="pill" style="color:var(--gold-hi)">🪙 Cost / Task ⬇️</span>
+        <span class="pill">481 Tok · Flat Sub / $0 Overage</span>
       </div>
     </div>
   </section>
@@ -131,13 +133,14 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
         <div class="mute">Portable AGENTS.md rules, progressive SKILL.md pack, and $0 open-weight routing</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="qs-tabs">
-        <button data-q="claude" class="active" type="button">🏛️ Claude Code</button>
-        <button data-q="agy" type="button">🚀 Antigravity</button>
+        <button data-q="agy" class="active" type="button">🚀 Antigravity</button>
         <button data-q="opencode" type="button">⚡ OpenCode / Zed / Goose</button>
+        <button data-q="ollama" type="button">🦙 Ollama</button>
+        <button data-q="claude" type="button">🏛️ Claude Desktop</button>
       </div>
     </div>
     <div class="codebox" style="margin-top:10px">
-      <code id="qs-cmd" class="mono">claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus</code>
+      <code id="qs-cmd" class="mono">git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/</code>
       <button id="qs-copy" type="button">📋 Copy</button>
     </div>
   </section>
@@ -151,7 +154,9 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
       <div class="hero-card" id="hero-card">
         <div class="sheen"></div>
         <div class="hero-frame">
-          <img src="/codysseus-hero.png" alt="Codysseus Hero Armor Champion">
+          <video autoplay loop muted playsinline poster="/codysseus-hero.png" aria-label="Animated Hero Armor Codysseus" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block">
+            <source src="/codysseus-hero-loop.mp4" type="video/mp4">
+          </video>
         </div>
         <div class="hero-stats">
           <div class="stat"><b>63%</b><span>Plugin Pass (+52)</span></div>
@@ -239,9 +244,10 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
 
 <script>
 const QS = {
-  claude: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus",
   agy: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/",
-  opencode: "git clone https://github.com/SoulCraft-Org/codysseus.git ../codysseus && cp ../codysseus/AGENTS.md ./AGENTS.md"
+  opencode: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md ./AGENTS.md",
+  ollama: "ollama ls && curl -s http://localhost:11434/api/tags | head -c 200",
+  claude: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus"
 };
 const MODELS = [
   { name: "Gemini 4 Neon", kind: "frontier", q: 59, t: 30.5, c: 6.86, badge: "Frontier" },

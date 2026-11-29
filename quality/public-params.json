@@ -25,6 +25,9 @@
     "tools.latest_dependency_pr_ci_minutes"
   ],
   "params_for": {
+    "ci.latest_flow": {
+      "api_reserve": 500
+    },
     "security.threat_model_current": {
       "threat_model": "THREAT-MODEL.md",
       "threat_model_covers": [
@@ -37,5 +40,13 @@
       ],
       "threat_model_grace_days": 7
     }
-  }
+  },
+  "overrides": [
+    {
+      "id": "security.features_dollars_per_month",
+      "goal": 49,
+      "near": 98,
+      "goal_source": "Owner flat-subscription policy: $49/month for GitHub Code Security and Secret Protection is approved; zero pay-per-use overage (read 2026-11-28)"
+    }
+  ]
 }
