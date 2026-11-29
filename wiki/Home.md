@@ -16,11 +16,11 @@
 
 | 🧭 Surface | 🔗 Link |
 |---|---|
-| ⚡ **Quickstart (`v2.0.0`)** | Run `npx codysseus` once to configure all `6` desktop apps + Browser MCP |
+| ⚡ **Quickstart (`v2.0.0`)** | Run `node tools/install.mjs --with-browser-mcp` to configure all `6` desktop apps + Browser MCP |
 | 🌐 **Website** | [codysseus.dev](https://codysseus.dev) |
 | 🎮 **3D Hero Command Center** | [codysseus.app](https://codysseus.app) |
 | 🛡️ **Repo** | [README](https://github.com/SoulCraft-Org/codysseus#readme) |
-| 🖥️ **Desktop Adapters** | [adapters/antigravity](https://github.com/SoulCraft-Org/codysseus/tree/main/adapters/antigravity) · [Ollama](https://github.com/SoulCraft-Org/codysseus/tree/main/adapters/ollama) · [Zed &amp; Goose](https://github.com/SoulCraft-Org/codysseus/tree/main/adapters/zed-goose) · [OpenCode](https://github.com/SoulCraft-Org/codysseus/tree/main/adapters/opencode) · [templates/claude](https://github.com/SoulCraft-Org/codysseus/tree/main/templates/claude) |
+| 🖥️ **Desktop Adapters** | [adapters/antigravity](https://github.com/SoulCraft-Org/codysseus/tree/main/adapters/antigravity) · [tools/install.mjs](https://github.com/SoulCraft-Org/codysseus/blob/main/tools/install.mjs) · [Browser MCP Guide](https://github.com/SoulCraft-Org/codysseus/blob/main/templates/claude/guides/browser-mcp.md) · [templates/claude](https://github.com/SoulCraft-Org/codysseus/tree/main/templates/claude) |
 | 🗺️ **Process Maps &amp; Roadmap** | [maps/](https://github.com/SoulCraft-Org/codysseus/tree/main/maps) · [Project #12 Roadmap](https://github.com/orgs/SoulCraft-Org/projects/12) |
 | 📊 **Live Quality &amp; Process** | [soulcraft-org.github.io/codysseus](https://soulcraft-org.github.io/codysseus/) (`98/100`, read `2026-11-29`) |
 | 🤝 **Contribute &amp; Q&amp;A** | [CONTRIBUTING.md](https://github.com/SoulCraft-Org/codysseus/blob/main/CONTRIBUTING.md) · [Discussions](https://github.com/SoulCraft-Org/codysseus/discussions) |

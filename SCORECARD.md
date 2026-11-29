@@ -27,7 +27,7 @@ xychart-beta
 | `cp_threads.attributed_share` | `100%` (`10/10` PRs) | Accepts DCO sign-offs and `Co-Authored-By` trailers |
 | `code_project.draft_first_share` | `49%` (`49/100` PRs) | Tracks all non-bot branches (not `claude/` only) |
 | `security.variable_api_secrets` | `0` (`6` workflows) | Replaced retired flat monthly subscription fee check |
-| `desktop_clients.browser_mcp_ready` | `100%` (`5/5` apps) | Antigravity, Claude Desktop, OpenCode, Zed, Goose |
+| Browser MCP ready | `100%` (`5/5` apps) | Antigravity, Claude Desktop, OpenCode, Zed, Goose |
 
 Site: [codysseus.dev](https://codysseus.dev) · 3D Command Center: [codysseus.app](https://codysseus.app) · Live Quality Pages: [soulcraft-org.github.io/codysseus](https://soulcraft-org.github.io/codysseus/) · [Project #12 Roadmap](https://github.com/orgs/SoulCraft-Org/projects/12)
 

@@ -4,7 +4,7 @@
 
 | Step | Command / File | Result |
 |---|---|---|
-| Install across desktop apps | `npx codysseus` | Wires shared rules, Browser MCP, and OpenCode/Zed/Goose/Claude/Antigravity |
+| Install across desktop apps | `node tools/install.mjs --with-browser-mcp` | Wires shared rules, Browser MCP, and OpenCode/Zed/Goose/Claude/Antigravity |
 | Add repo contract | `AGENTS.md` + `CLAUDE.md` | Loads project rules once per session across peers |
 | Track roadmap & quality | [Project #12](https://github.com/orgs/SoulCraft-Org/projects/12) · [Live Pages](https://soulcraft-org.github.io/codysseus/) | Visual cards, CI checks, and pinned-SHA merges |
 
@@ -56,4 +56,4 @@ Paste this as the first message of the first thread. Each line is one step the t
 | Idle threads | A thread revived after the one-hour cache lifetime reads its whole context again ([Claude Code Projects](https://code.claude.com/docs/en/claude-projects), read 2026-11-25), so a fresh thread is cheaper |
 | Reviews | Local `/code-review` first. Per-push reviews multiply cost |
 
-The same `AGENTS.md` contract and rules work across **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Run `npx codysseus` once to install shared rules and Browser MCP configuration.
+The same `AGENTS.md` contract and rules work across **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Run `node tools/install.mjs --with-browser-mcp` once to install shared rules and Browser MCP configuration.
