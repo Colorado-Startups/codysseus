@@ -8,7 +8,28 @@
   <img src="docs/codysseus-scorecard.svg" alt="Quality, Time, and Cost per Task Scorecard" width="100%">
 </p>
 
-Site: [codysseus.dev](https://codysseus.dev) · 3D Command Center: [codysseus.app](https://codysseus.app) · Live Quality Pages: [soulcraft-org.github.io/codysseus](https://soulcraft-org.github.io/codysseus/)
+<p align="center">
+  <img src="docs/codysseus-live-score.svg" alt="Codysseus v2.0.0 Live Telemetry Scorecard (98/100, read 2026-11-29)" width="100%">
+</p>
+
+```mermaid
+xychart-beta
+  title "Live Agnostic Telemetry (Score 98, 81 of 207 read, 2026-11-29)"
+  x-axis ["Master", "Quality", "Speed", "Consumption"]
+  y-axis "Score (0-100)" 0 --> 105
+  bar [98, 97, 100, 97]
+```
+
+| Live Signal (`2026-11-29`) | Value | Agnostic Scope |
+|---|---|---|
+| Master / Pillar Scores | `98` (`Q 97 · S 100 · C 97`) | `81 of 207` read metrics (`local.json`) |
+| `security.claude_review_share` | `100%` (`20/20` PRs) | Counts Gemini, Claude, and open-weight verdicts |
+| `cp_threads.attributed_share` | `100%` (`10/10` PRs) | Accepts DCO sign-offs and `Co-Authored-By` trailers |
+| `code_project.draft_first_share` | `49%` (`49/100` PRs) | Tracks all non-bot branches (not `claude/` only) |
+| `security.variable_api_secrets` | `0` (`6` workflows) | Replaced retired flat monthly subscription fee check |
+| `desktop_clients.browser_mcp_ready` | `100%` (`5/5` apps) | Antigravity, Claude Desktop, OpenCode, Zed, Goose |
+
+Site: [codysseus.dev](https://codysseus.dev) · 3D Command Center: [codysseus.app](https://codysseus.app) · Live Quality Pages: [soulcraft-org.github.io/codysseus](https://soulcraft-org.github.io/codysseus/) · [Project #12 Roadmap](https://github.com/orgs/SoulCraft-Org/projects/12)
 
 Historical plugin baseline measured 2026-11-15 at 0.3.0; `plan` re-measured and `visibility` measured 2026-11-19 at 0.4.1 under previous name Claudius · Haiku 5.5, Sonnet 5.5, Opus 5.5 · judged by Sonnet 5.5
 
@@ -130,7 +151,7 @@ Plugin 0.3.0 passed the directory's scan on 2026-11-15, with warnings only, and 
 
 | Not shown yet | Why |
 |---|---|
-| Paired A/B time or cost across Antigravity, OpenCode, Ollama, Zed, and Goose | Live collectors currently measure PR-level time (`lead_time.hours`) and Claude session USD/tokens (`claude.cost_per_merged_pr_usd`); multi-client telemetry is queued for Phase 2 simplification |
+| Paired A/B time or cost across Antigravity, OpenCode, Ollama, Zed, and Goose | Agnostic AI review, thread attribution, and Browser MCP parity shipped on `2026-11-29`; per-task cross-client latency and cost collectors remain queued for `git-crafter v8` ([Project #12](https://github.com/orgs/SoulCraft-Org/projects/12)) |
 | What people using it think | no survey |
 | GitHub figures against a comparison group | none exists; they are observed counts |
 | The listing test on other accounts | one account, Opus 5.5 |
