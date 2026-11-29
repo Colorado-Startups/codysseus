@@ -71,3 +71,17 @@ test('templates: pages.html draws page-index.json, the one page list, and readin
   assert.ok(!existsSync('templates/claude/code-project/pages.json'), 'a second page list');
   assert.match(readFileSync('.gitignore', 'utf8'), /^readings\.json$/m);
 });
+
+test('templates: pages-build-only.yml builds Quality and Process pages as unzipped artifacts without deploying', () => {
+  const wf = readFileSync('templates/claude/guides/ci/pages-build-only.yml', 'utf8');
+  assert.ok(!wf.includes('\u2014'), 'em dash');
+  assert.match(wf, /SoulCraft-Org\/git-crafter\/actions\/pages@[0-9a-f]{40}\s+#\s+v7\.2\.0/);
+  assert.match(wf, /actions\/checkout@[0-9a-f]{40}\s+#\s+v\d+\.\d+\.\d+/);
+  assert.match(wf, /actions\/setup-node@[0-9a-f]{40}\s+#\s+v\d+\.\d+\.\d+/);
+  assert.match(wf, /actions\/upload-artifact@[0-9a-f]{40}\s+#\s+v7\.\d+\.\d+/);
+  assert.match(wf, /path:\s*quality\/dist\/index\.html/);
+  assert.match(wf, /path:\s*quality\/dist\/process\.html/);
+  assert.equal((wf.match(/^\s+archive:\s*false$/gm) ?? []).length, 2, 'two unzipped artifact uploads');
+  assert.equal((wf.match(/^\s+retention-days:\s*7$/gm) ?? []).length, 2, 'two 7-day retention settings');
+  assert.doesNotMatch(wf, /deploy-pages|upload-pages-artifact|pages:\s*write/);
+});
