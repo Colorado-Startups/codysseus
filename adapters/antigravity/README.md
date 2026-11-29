@@ -55,3 +55,9 @@ Codysseus deploys web apps, visual plans, and serverless workers to Cloudflare u
 | Workers & APIs | `wrangler deploy` / `cf deploy` | Keep secrets in `wrangler secret` or CI secrets, never in committed config files |
 | Open-weight inference | Workers AI | Use free-tier or zero-overage quotas as first-class peers alongside Gemini, Claude, Ollama Cloud, OpenRouter, and Hugging Face |
 | Static quality sites | GitHub Pages or Cloudflare Pages | Enforce `tests/privacy.mjs` before upload so local paths, emails, and private metrics never publish |
+
+## Compute failover
+
+| Scope | Path | Rule |
+|---|---|---|
+| CI and credits | Git Crafter `ci-overflow.yml` and Compute Crafter `Auto-failover` | Switch automatically across free pools and subsidized credits under `$0` hard stops; never use pay-per-credit billing |
