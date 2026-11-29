@@ -9,23 +9,26 @@
 </p>
 
 <p align="center">
-  <img src="docs/codysseus-live-score.svg" alt="Codysseus v2.0.0 Live Telemetry Scorecard (98/100, read 2026-11-29)" width="100%">
+  <img src="docs/codysseus-live-score.svg" alt="Codysseus v2.0.0 Live Telemetry Scorecard (100/100, read 2026-11-29)" width="100%">
 </p>
 
 ```mermaid
 xychart-beta
-  title "Live Agnostic Telemetry (Score 98, 81 of 207 read, 2026-11-29)"
+  title "Live Agnostic Telemetry (Score 100, 81 of 146 read, 2026-11-29)"
   x-axis ["Master", "Quality", "Speed", "Consumption"]
   y-axis "Score (0-100)" 0 --> 105
-  bar [98, 97, 100, 97]
+  bar [100, 99, 100, 100]
 ```
 
 | Live Signal (`2026-11-29`) | Value | Agnostic Scope |
 |---|---|---|
-| Master / Pillar Scores | `98` (`Q 97 · S 100 · C 97`) | `81 of 207` read metrics (`local.json`) |
+| Master / Pillar Scores | `100` (`Q 99 · S 100 · C 100`) | `81 of 146` read metrics (`local.json`) |
+| `claude.instruction_tokens` | `3,782` tok (`<= 4,000` goal) | Path-scoped `rules/delegation-detail.md` (`git-crafter#694`) |
+| `simplicity.copy_drift` | `0` (`22/22` in-sync) | Synced `~/.claude` with `git-crafter` `main` |
+| `visibility.personal_author_emails` | `0` (`12` public repos) | Predecessor org domain configured in `public-params.json` |
 | `security.claude_review_share` | `100%` (`20/20` PRs) | Counts Gemini, Claude, and open-weight verdicts |
 | `cp_threads.attributed_share` | `100%` (`10/10` PRs) | Accepts DCO sign-offs and `Co-Authored-By` trailers |
-| `code_project.draft_first_share` | `49%` (`49/100` PRs) | Tracks all non-bot branches (not `claude/` only) |
+| `code_project.draft_first_share` | `51%` (`51/100` PRs) | Tracks all non-bot branches (`--draft` mandatory) |
 | `security.variable_api_secrets` | `0` (`6` workflows) | Replaced retired flat monthly subscription fee check |
 | Browser MCP ready | `100%` (`5/5` apps) | Antigravity, Claude Desktop, OpenCode, Zed, Goose |
 

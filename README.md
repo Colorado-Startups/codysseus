@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://codysseus.dev"><img src="https://img.shields.io/badge/Website-codysseus.dev-8E5B16?style=for-the-badge" alt="codysseus.dev"></a>
   <a href="https://codysseus.app"><img src="https://img.shields.io/badge/3D_Command_Center-codysseus.app-D99B26?style=for-the-badge" alt="codysseus.app"></a>
-  <a href="https://soulcraft-org.github.io/codysseus/"><img src="https://img.shields.io/badge/Live_Score-98%2F100-52D18C?style=for-the-badge" alt="Live Score 98 of 100"></a>
+  <a href="https://soulcraft-org.github.io/codysseus/"><img src="https://img.shields.io/badge/Live_Score-100%2F100-52D18C?style=for-the-badge" alt="Live Score 100 of 100"></a>
   <a href="https://github.com/orgs/SoulCraft-Org/projects/12"><img src="https://img.shields.io/badge/Roadmap-Project_%2312-2E8B57?style=for-the-badge" alt="Project 12 Roadmap"></a>
   <a href="#quality-time-and-cost-per-task-scorecard"><img src="https://img.shields.io/badge/Plugin_Lift-+52_pts_(63%25)-C42429?style=for-the-badge" alt="Plugin Lift +52 pts"></a>
   <a href="#desktop-coding-apps"><img src="https://img.shields.io/badge/Desktop_Apps-6_Peers-1E1820?style=for-the-badge" alt="6 Desktop Apps"></a>
@@ -22,16 +22,16 @@
 
 | Pillar | What Increases / Improves | Measured Proof |
 |---|---|---|
-| 🏆 **Code & Build Quality ⬆️** | Fewer bugs, enforced secret/merge guards, cross-client parity | **`97/100`** live Quality (`100%` agnostic AI review, `0` variable key leaks); **`+52 pts`** plugin lift (`63%` pass) |
+| 🏆 **Code & Build Quality ⬆️** | Fewer bugs, enforced secret/merge guards, cross-client parity | **`99/100`** live Quality (`100%` agnostic AI review, `100` Visibility); **`+52 pts`** plugin lift (`63%` pass) |
 | ⚡ **Build Speed ⬆️** | Faster PR lead times, first green builds, instant progressive skills | **`100/100`** live Speed (`100%` Browser MCP across 5 desktop apps; `100%` skills `<= 50`w) |
-| 🪙 **Cost per Task ⬇️** | Compact context tokens, flat subscriptions, `$0` overage routing | **`97/100`** live Consumption (`100%` thread attribution; **`481`** always-on tokens; `$0` overage) |
+| 🪙 **Cost per Task ⬇️** | Compact context tokens, flat subscriptions, `$0` overage routing | **`100/100`** live Consumption (`3,782` rules tok; `0` sync drift; `100%` PR attribution; `$0` overage) |
 
 <p align="center">
   <img src="docs/codysseus-scorecard.svg" alt="Quality, Time, and Cost per Task Scorecard" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/codysseus-live-score.svg" alt="Codysseus v2.0.0 Live Telemetry Scorecard (98/100, read 2026-11-29)" width="100%">
+  <img src="docs/codysseus-live-score.svg" alt="Codysseus v2.0.0 Live Telemetry Scorecard (100/100, read 2026-11-29)" width="100%">
 </p>
 
 ## ⚔️ Ownership & Ecosystem Boundaries
