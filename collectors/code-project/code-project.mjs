@@ -12,6 +12,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { ghClient, ownRepo, percentile, redact, useLib } from '../lib/engine.mjs';
 import { partMetrics } from './code-project-parts.mjs';
+import { branchScope, DEFAULT_EXCLUDE_PREFIXES, matchesThreadBranch } from './code-project-pulls.mjs';
 import { threadMetrics } from './code-project-threads.mjs';
 
 export const area = 'code-project';
@@ -100,8 +101,10 @@ async function gather({ root = '.', params = TEMPLATE, gh, now = Date.now(), mod
     val('code_project.agents_without_model', bare.length, `${agentSource}; ${agents.length} files`, bare.map((a) => ({ label: a.file, value: 1, unit: 'agents' })));
   }
 
-  // Threads: merged pull requests from a claude/ branch in the window.
-  const prSource = `gh api repos/<repo>/pulls?state=closed, merged ${params.window_days} days or fewer ago from a branch starting ${params.branch_prefix}; first commit time from repos/<repo>/pulls/<n>/commits (at most ${params.max_prs} pull requests)`;
+  // Threads: merged pull requests from non-bot branches in the window.
+  const exclude = params.exclude_prefixes ?? DEFAULT_EXCLUDE_PREFIXES;
+  const scope = branchScope(params.branch_prefix);
+  const prSource = `gh api repos/<repo>/pulls?state=closed, merged ${params.window_days} days or fewer ago on ${scope} branches; first commit time from repos/<repo>/pulls/<n>/commits (at most ${params.max_prs} pull requests)`;
   let requests = 0;
   let restPulls = null;
   const speedIds = ['code_project.draft_pr_minutes', 'code_project.ready_to_merge_hours'];
@@ -113,10 +116,10 @@ async function gather({ root = '.', params = TEMPLATE, gh, now = Date.now(), mod
     const since = now - params.window_days * 86400000;
     restPulls = await rest(`repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100`);
     const pulls = restPulls
-      .filter((p) => p.merged_at && Date.parse(p.merged_at) >= since && String(p.head?.ref ?? '').startsWith(params.branch_prefix))
+      .filter((p) => p.merged_at && Date.parse(p.merged_at) >= since && matchesThreadBranch(p.head?.ref, params.branch_prefix ?? '', exclude))
       .slice(0, params.max_prs);
     if (!pulls.length) {
-      for (const id of speedIds) cnc(id, `no ${params.branch_prefix} pull request merged in ${params.window_days} days`, prSource);
+      for (const id of speedIds) cnc(id, `no ${scope} pull request merged in ${params.window_days} days`, prSource);
     } else {
       const firsts = [];
       for (const p of pulls) {

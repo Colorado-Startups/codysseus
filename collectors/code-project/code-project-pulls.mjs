@@ -26,7 +26,22 @@ export async function readMerged(gh, repo) {
 }
 
 // Same shape over REST so cloud threads (whose proxy blocks GraphQL) still measure draft_first_share.
-export async function readMergedRest(gh, repo, { prefix = '', since = 0, pulls, maxDraftPrs = 20, count } = {}) {
+export const DEFAULT_EXCLUDE_PREFIXES = ['dependabot/'];
+
+// True when a PR branch belongs to an AI or feature thread rather than automated dependency bots.
+export function matchesThreadBranch(ref, prefix = '', exclude = DEFAULT_EXCLUDE_PREFIXES) {
+  const name = String(ref ?? '');
+  if (!name) return false;
+  if (exclude.some((ex) => ex && name.startsWith(ex))) return false;
+  return !prefix || name.startsWith(prefix);
+}
+
+// Human-readable branch scope label for source and skip messages.
+export function branchScope(prefix) {
+  return prefix || 'non-bot';
+}
+
+export async function readMergedRest(gh, repo, { prefix = '', exclude = DEFAULT_EXCLUDE_PREFIXES, since = 0, pulls, maxDraftPrs = 20, count } = {}) {
   let raw = pulls;
   if (!raw) {
     count?.();
@@ -39,7 +54,7 @@ export async function readMergedRest(gh, repo, { prefix = '', since = 0, pulls, 
   let checked = 0;
   for (const p of merged) {
     const ref = String(p.head?.ref ?? '');
-    const inWindow = Date.parse(p.merged_at) >= since && (!prefix || ref.startsWith(prefix));
+    const inWindow = Date.parse(p.merged_at) >= since && matchesThreadBranch(ref, prefix, exclude);
     let timelineItems = null;
     if (inWindow && checked < maxDraftPrs) {
       checked += 1;
@@ -68,10 +83,10 @@ export function openedAsDraft(pr) {
   return events[0]?.__typename === 'ReadyForReviewEvent';
 }
 
-// The merged PRs from a thread's branch, newest first, merged within the last `days` days when given.
-export function threadPulls(pulls, { prefix, now, days = Infinity }) {
+// The merged PRs from matching non-bot branches, newest first, merged within the last `days` days when given.
+export function threadPulls(pulls, { prefix = '', exclude = DEFAULT_EXCLUDE_PREFIXES, now, days = Infinity }) {
   return pulls
-    .filter((p) => String(p.headRefName ?? '').startsWith(prefix) && Date.parse(p.mergedAt) <= now && now - Date.parse(p.mergedAt) <= days * DAY)
+    .filter((p) => matchesThreadBranch(p.headRefName, prefix, exclude) && Date.parse(p.mergedAt) <= now && now - Date.parse(p.mergedAt) <= days * DAY)
     .sort((a, b) => Date.parse(b.mergedAt) - Date.parse(a.mergedAt));
 }
 

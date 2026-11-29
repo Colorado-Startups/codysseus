@@ -31,9 +31,9 @@ const pr = (number, { branch = 'claude/thread-x', mergedDaysAgo, draft = true, e
 const PULLS = [
   pr(1, { mergedDaysAgo: 1 }),
   pr(2, { mergedDaysAgo: 2, draft: false }),
-  pr(3, { mergedDaysAgo: 3 }),
+  pr(3, { branch: 'feat/agnostic-pr', mergedDaysAgo: 3 }),
   pr(4, { mergedDaysAgo: 4, events: [{ __typename: 'ConvertToDraftEvent', createdAt: iso(4.5) }, { __typename: 'ReadyForReviewEvent', createdAt: iso(4.2) }] }), // opened ready, then draft, then ready
-  pr(5, { mergedDaysAgo: 5, branch: 'feature/by-hand', draft: false }), // not a thread's branch
+  pr(5, { mergedDaysAgo: 5, branch: 'dependabot/npm_and_yarn', draft: false }), // excluded automation branch
   pr(6, { mergedDaysAgo: 40 }), // older than 30 days
   pr(7, { mergedDaysAgo: 10 }),
   pr(8, { mergedDaysAgo: 17 }),
@@ -111,11 +111,12 @@ test('pulls: a PR opened as a draft has ready-for-review as its first draft even
   assert.equal(openedAsDraft(PULLS[0]), true);
   assert.equal(openedAsDraft(PULLS[1]), false);
   assert.equal(openedAsDraft(PULLS[3]), false, 'converted to draft after opening');
-  const mine = threadPulls(PULLS, { prefix: 'claude/', now: NOW, days: 30 });
+  const mine = threadPulls(PULLS, { prefix: '', now: NOW, days: 30 });
   assert.deepEqual(mine.map((p) => p.number), [1, 2, 3, 4, 7, 8, 9]);
+  assert.deepEqual(threadPulls(PULLS, { prefix: 'claude/', now: NOW, days: 30 }).map((p) => p.number), [1, 2, 4, 7, 8, 9], 'explicit prefix still scopes when requested');
   assert.deepEqual(draftFirst(mine), { share: 71.4, drafts: 5, total: 7 });
   assert.equal(draftFirst([]), null);
-  assert.deepEqual(mergedByWeek(threadPulls(PULLS, { prefix: 'claude/', now: NOW }), { now: NOW, weeks: 4 }), [1, 1, 1, 4]);
+  assert.deepEqual(mergedByWeek(threadPulls(PULLS, { prefix: '', now: NOW }), { now: NOW, weeks: 4 }), [1, 1, 1, 4]);
 });
 
 test('CI: the draft share is read, the two local metrics are named not measured, never 0', async () => {
@@ -162,9 +163,9 @@ test('local: a trend needs two weeks with both; a missing folder or PR read says
   assert.match(result_(bare, 'idle_revivals').could_not_check, /would read every project folder/);
 });
 
-test('local: no PR from a thread branch is not 0', async () => {
+test('local: no PR from a non-bot branch is not 0', async () => {
   const r = await collect({ root: tmp, mode: 'ci', params: { ...PARAMS, repo: 'acme/site' }, gh: gh([PULLS[4]]), now: new Date(NOW), home });
-  assert.match(result_(r, 'draft_first_share').could_not_check, /no PR from a claude\/ branch/);
+  assert.match(result_(r, 'draft_first_share').could_not_check, /no PR from a non-bot branch/);
 });
 
 test('privacy: the output holds counts only, never a prompt, a reply, a home path or a session id', async () => {
@@ -184,8 +185,8 @@ test('REST fallback: reads draft_first_share over REST when GraphQL is blocked o
   const restPulls = [
     restPr(1, { mergedDaysAgo: 1 }),
     restPr(2, { mergedDaysAgo: 2 }),
-    restPr(3, { mergedDaysAgo: 3 }),
-    restPr(4, { mergedDaysAgo: 5, branch: 'feature/by-hand' }),
+    restPr(3, { branch: 'feat/agnostic-rest', mergedDaysAgo: 3 }),
+    restPr(4, { mergedDaysAgo: 5, branch: 'dependabot/npm_and_yarn' }),
     restPr(5, { mergedDaysAgo: 40 }),
   ];
   const restEvents = {
@@ -212,9 +213,9 @@ test('REST fallback: reads draft_first_share over REST when GraphQL is blocked o
   assert.equal(out['code_project.requests'].value, 8);
   assert.ok(!seen.some((r) => r.includes('issues/4/events') || r.includes('issues/5/events')), 'non-thread and out-of-window PRs skip events read');
 
-  const direct = await readMergedRest(restOnly, 'acme/site', { prefix: 'claude/', since: NOW - 30 * DAY, maxDraftPrs: 1 });
+  const direct = await readMergedRest(restOnly, 'acme/site', { prefix: '', since: NOW - 30 * DAY, maxDraftPrs: 1 });
   assert.equal(direct.filter((p) => p.timelineItems !== null).length, 1, 'maxDraftPrs caps event calls');
-  assert.deepEqual(mergedByWeek(threadPulls(direct, { prefix: 'claude/', now: NOW }), { now: NOW, weeks: 4 }), [0, 0, 0, 3], 'unchecked PRs remain available for weekly counts');
+  assert.deepEqual(mergedByWeek(threadPulls(direct, { prefix: '', now: NOW }), { now: NOW, weeks: 4 }), [0, 0, 0, 3], 'unchecked PRs remain available for weekly counts');
 
   const capped = await collect({ root: tmp, mode: 'ci', params: { ...PARAMS, repo: 'acme/site', max_draft_prs: 1 }, gh: restOnly, now: new Date(NOW), home });
   assert.equal(capped['code_project.draft_first_share'].value, 100, 'unchecked PRs beyond max_draft_prs are excluded from draft_first_share');

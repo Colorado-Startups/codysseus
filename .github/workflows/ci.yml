@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@6ad6259ac745e3ca4ac3be70177bc7a9a2e719ae # v7.2.0
+    uses: SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@5f70d6fcf310915737f024030e1d32187967333d # v7.2.0
     with:
       node-version: "26"
       short: node --test tests/*.test.mjs
