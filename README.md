@@ -85,7 +85,15 @@ Calibrated on Artificial Analysis Coding Agent Index v2.1 (read `2026-11-28`):
 
 Live page proof, `2026-11-15`, commit `116d655`. Independent open-source project by [SoulCraft-Org](https://github.com/SoulCraft-Org) (transferred from Colorado Startups on `2026-11-28`); not affiliated with Anthropic, Google, or any model vendor.
 
-## 🚀 Quickstart: 3 Steps
+## 🚀 Quickstart: Free CLI, 1-Click Cloud Deploy, or Codysseus Pro
+
+| Option | For | Command or Link |
+|---|---|---|
+| **Local Desktop Setup (Free)** | Wire shared skills + loopback Browser MCP across 6 desktop apps (macOS, Windows, Linux) | `node tools/install.mjs --with-browser-mcp --dry-run` then `node tools/install.mjs --with-browser-mcp` |
+| **Own Cloud Dashboard (Free)** | Fork & deploy [`site/`](site/wrangler.jsonc) onto your own Cloudflare Worker | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/SoulCraft-Org/codysseus/tree/main/site) |
+| **Codysseus Pro (`$99`)** | Signed one-click macOS `.pkg` installer built from release tags (`SoulCraft-Org/codysseus-pro`) | Zero locked features; identical open-source engine |
+
+### Repo Quality Pack Setup
 
 `../codysseus` and `../git-crafter` sit beside your repo:
 
