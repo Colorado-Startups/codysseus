@@ -43,7 +43,7 @@ OpenCode reads root `AGENTS.md` natively for project instructions and supports p
 | Rules | `AGENTS.md` at repository root |
 | Skills | Share `plugin/skills/*/SKILL.md` via `.agents/skills/` or user skills directory |
 | Model providers | Configure Gemini, Claude, Ollama Cloud, OpenRouter, or Hugging Face endpoints cleanly |
-| Safety | Never push to `main`, never force-push, never commit secrets; verify single-file tests locally before push |
+| Safety | Never push to `main`, never force-push, never commit secrets; always open PRs as drafts (`gh pr create --draft` or REST `-F draft=true`) and verify single-file tests before marking ready |
 
 ## Cloudflare integration
 

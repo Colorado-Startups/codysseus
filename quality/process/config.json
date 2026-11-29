@@ -1,128 +1,89 @@
 {
- "comment": "Codysseus's Process page (Git Crafter templates/process/config.json; keys: actions/pages/action.yml). Its maps are the pack's own, maps/guard.json, maps/decide.json, maps/equip.json, maps/publish.json, maps/visibility.json, maps/project.json, maps/ship.json, maps/environment.json, maps/remember.json, maps/setup.json, maps/memory.json, maps/schedule.json the fifteen page maps (maps/context.json, setup-check, scheduled-task, local-thread, pr-flow, connectors, plugins, skills, subagents, hooks, notifications, library, newer-features, allow-card, projects-list) and the two cross-page maps (maps/brief.json, maps/runtime.json), named by use. CI builds the page from quality/public/process.json, which quality/public.mjs writes from this file: each pack map in full, each step whose metric needs local files left out, and a map with no step left out too.",
- "repos": [
-  "codysseus"
- ],
- "docs": {
-  "maps": "quality/process/config.json"
- },
- "repo_url": "https://github.com/SoulCraft-Org/codysseus/blob/main",
- "maps": [
-  {
-   "use": "guard"
+  "comment": "Codysseus's Process page (Git Crafter templates/process/config.json; keys: actions/pages/action.yml). Lists the 12 core maps, surviving page maps (pr-flow, hooks), cross-page maps (brief, runtime), and desktop-clients, named by use. CI builds the page from quality/public/process.json via quality/public.mjs.",
+  "repos": [
+    "codysseus"
+  ],
+  "docs": {
+    "maps": "quality/process/config.json"
   },
-  {
-   "use": "decide"
+  "repo_url": "https://github.com/SoulCraft-Org/codysseus/blob/main",
+  "maps": [
+    {
+      "use": "guard"
+    },
+    {
+      "use": "decide"
+    },
+    {
+      "use": "equip"
+    },
+    {
+      "use": "publish"
+    },
+    {
+      "use": "visibility"
+    },
+    {
+      "use": "project"
+    },
+    {
+      "use": "ship"
+    },
+    {
+      "use": "environment"
+    },
+    {
+      "use": "remember"
+    },
+    {
+      "use": "setup"
+    },
+    {
+      "use": "memory"
+    },
+    {
+      "use": "schedule"
+    },
+    {
+      "use": "pr-flow"
+    },
+    {
+      "use": "hooks"
+    },
+    {
+      "use": "brief"
+    },
+    {
+      "use": "runtime"
+    },
+    {
+      "use": "desktop-clients"
+    }
+  ],
+  "quality_config": "quality/config.json",
+  "data": "quality/process/data/org.json",
+  "history": null,
+  "out": "quality/dist",
+  "pages": {
+    "process": "process.html"
   },
-  {
-   "use": "equip"
-  },
-  {
-   "use": "publish"
-  },
-  {
-   "use": "visibility"
-  },
-  {
-   "use": "project"
-  },
-  {
-   "use": "ship"
-  },
-  {
-   "use": "environment"
-  },
-  {
-   "use": "remember"
-  },
-  {
-   "use": "setup"
-  },
-  {
-   "use": "memory"
-  },
-  {
-   "use": "schedule"
-  },
-  {
-   "use": "context"
-  },
-  {
-   "use": "setup-check"
-  },
-  {
-   "use": "scheduled-task"
-  },
-  {
-   "use": "local-thread"
-  },
-  {
-   "use": "pr-flow"
-  },
-  {
-   "use": "connectors"
-  },
-  {
-   "use": "plugins"
-  },
-  {
-   "use": "skills"
-  },
-  {
-   "use": "subagents"
-  },
-  {
-   "use": "hooks"
-  },
-  {
-   "use": "notifications"
-  },
-  {
-   "use": "library"
-  },
-  {
-   "use": "newer-features"
-  },
-  {
-   "use": "allow-card"
-  },
-  {
-   "use": "projects-list"
-  },
-  {
-   "use": "brief"
-  },
-  {
-   "use": "runtime"
-  },
-  {
-   "use": "desktop-clients"
-  }
- ],
- "quality_config": "quality/config.json",
- "data": "quality/process/data/org.json",
- "history": null,
- "out": "quality/dist",
- "pages": {
-  "process": "process.html"
- },
- "tabs": [
-  "build",
-  "ci",
-  "testing"
- ],
- "heading": "Codysseus",
- "collector": "Git Crafter actions/pages",
- "nav": [
-  {
-   "href": "index.html",
-   "label": "Quality, Speed and Consumption",
-   "icon": "speed"
-  },
-  {
-   "page": "process",
-   "label": "Process",
-   "icon": "plan"
-  }
- ]
+  "tabs": [
+    "build",
+    "ci",
+    "testing"
+  ],
+  "heading": "Codysseus",
+  "collector": "Git Crafter actions/pages",
+  "nav": [
+    {
+      "href": "index.html",
+      "label": "Quality, Speed and Consumption",
+      "icon": "speed"
+    },
+    {
+      "page": "process",
+      "label": "Process",
+      "icon": "plan"
+    }
+  ]
 }

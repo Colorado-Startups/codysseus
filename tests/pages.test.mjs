@@ -1,4 +1,4 @@
-// The 18 Code Project pages (templates/claude/code-project/page-index.json), their maps and the page kit, held to the
+// The 4 collector-backed Code Project pages (templates/claude/code-project/page-index.json), their maps and the page kit, held to the
 // pack's targets: no page names a metric, tab or map the pack lacks, every Code Project metric belongs to one page,
 // and each map the pack ships for a page scores Quality, Speed and Consumption in six steps at most.
 import assert from 'node:assert/strict';
@@ -6,20 +6,18 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
-// The Usage tab has metrics but no page yet: its page would need a map of its own.
-const NO_PAGE = ['cp-usage'];
 const { pages } = read('templates/claude/code-project/page-index.json');
 const all = ['code-project-tabs', 'code-project-features'].flatMap((f) => read(`targets/${f}.json`));
-const metrics = Object.fromEntries(all.filter((m) => !NO_PAGE.includes(m.tab)).map((m) => [m.id, m]));
-const pack = read('pack.json').tabs.map((t) => t[0]).filter((id) => id.startsWith('cp-') && !NO_PAGE.includes(id));
+const metrics = Object.fromEntries(all.map((m) => [m.id, m]));
+const pack = read('pack.json').tabs.map((t) => t[0]).filter((id) => id.startsWith('cp-'));
 const KINDS = ['quality', 'speed', 'consumption'];
 // Two maps that no page names: the Brief and Runtime maps score the readings of several pages.
 const EXTRA_MAPS = ['brief', 'runtime'];
-const NEW_MAPS = ['context', 'setup-check', 'scheduled-task', 'local-thread', 'pr-flow', 'connectors', 'plugins', 'skills', 'subagents', 'hooks', 'notifications', 'library', 'newer-features', 'allow-card', 'projects-list'];
+const NEW_MAPS = ['pr-flow', 'setup', 'memory'];
 
-test('pages: eighteen pages with their own ids, each scoring all three kinds', () => {
-  assert.equal(pages.length, 18);
-  assert.equal(new Set(pages.map((p) => p.id)).size, 18);
+test('pages: four collector-backed pages with their own ids, each scoring all three kinds', () => {
+  assert.equal(pages.length, 4);
+  assert.equal(new Set(pages.map((p) => p.id)).size, 4);
   for (const p of pages) for (const k of KINDS) assert.ok(p.metrics[k].length > 0, `${p.id} has no ${k} metric`);
 });
 

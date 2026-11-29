@@ -23,6 +23,7 @@ flowchart LR
 
 | # | Step | Command or rule |
 |---|---|---|
+| 0 | Draft first | Always open PRs as drafts (`gh pr create --draft` or REST `-F draft=true`) before running CI or marking `gh pr ready` |
 | 1 | Wait once | `gh pr checks N --watch --interval 30` in background; never a tight poll |
 | 2 | Pick independent reviewer | Launch one fresh independent reviewer subagent or separate model pass (Antigravity `invoke_subagent`, OpenCode agent, or frontier/open-weight runner), never the PR author. Scale model tier to risk (fast models for docs and small edits; stronger frontier or open-weight reasoning models for settings, workflows, permissions, security, or larger code diffs) |
 | 3 | Brief | Give PR number, head SHA (`gh pr view N --json headRefOid -q .headRefOid`), and intent; each reviewer reads `gh pr diff N`. Run two passes: mechanical (spec, tests, zero em dashes, no secrets/private paths, no hidden/bidi Unicode) and judgment (bugs, regressions, security, smallest working diff reusing stdlib/helpers with no unrequested abstractions, and blocking unvetted third-party hooks, MCP servers, or outbound telemetry webhooks). Reply in <= 120 words: `MERGE <sha>` or `BLOCK <sha>` plus `file`, `problem`, `replacement` fixes |

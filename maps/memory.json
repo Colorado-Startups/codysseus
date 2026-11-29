@@ -1,84 +1,85 @@
 {
- "id": "memory",
- "name": "Memory",
- "why": "What a thread reads and can call at start, each lane held to one metric",
- "ideal": "A thread starts with short context, current memory and tools whose source is known, all ready in seconds.",
- "sources": [
-  {
-   "title": "Claude Code Docs: How Claude remembers your project",
-   "url": "https://code.claude.com/docs/en/memory",
-   "date": "2026-11-26"
-  },
-  {
-   "title": "Claude Code Docs: Let Claude coordinate ongoing work with Projects",
-   "url": "https://code.claude.com/docs/en/claude-projects",
-   "date": "2026-11-26"
-  }
- ],
- "critical_path": [
-  "conversation",
-  "plugins"
- ],
- "steps": [
-  {
-   "id": "conversation",
-   "name": "Conversation",
-   "tools": [
-    "Conversation"
-   ],
-   "rule": "Each question to the owner is one decision card with options and a recommendation.",
-   "rule_ref": "https://code.claude.com/docs/en/claude-projects",
-   "metric": "cp_conversation.card_share"
-  },
-  {
-   "id": "context",
-   "name": "Context",
-   "tools": [
-    "Context"
-   ],
-   "rule": "The Context tab holds no copy that is older than its repo.",
-   "rule_ref": "https://code.claude.com/docs/en/claude-projects",
-   "metric": "cp_context.stale_copies"
-  },
-  {
-   "id": "memory",
-   "name": "Memory",
-   "tools": [
-    "Memory"
-   ],
-   "rule": "Instructions stay under the limit, and no note outlives the fact it holds.",
-   "rule_ref": "https://code.claude.com/docs/en/memory",
-   "metric": "cp_memory.start_tokens"
-  },
-  {
-   "id": "extensions",
-   "name": "Extensions",
-   "tools": [
-    "Extensions"
-   ],
-   "rule": "Every installed set has a known publisher, and its sign-ins are complete.",
-   "rule_ref": "https://code.claude.com/docs/en/plugins/overview",
-   "metric": "cp_extensions.unknown_provenance"
-  },
-  {
-   "id": "connectors",
-   "name": "Connectors",
-   "tools": [
-    "Connectors"
-   ],
-   "rule": "Each installed connector is signed in.",
-   "rule_ref": "https://code.claude.com/docs/en/mcp",
-   "metric": "cp_connectors.incomplete_sign_ins"
-  },
-  {
-   "id": "plugins",
-   "name": "Plugins",
-   "tools": [
-    "Plugins"
-   ],
-   "rule": "Every plugin set has a verified listing or an official equivalent, or is named and recorded.",
-   "rule_ref": "https://code.claude.com/docs/en/plugins/overview",
-   "metric": "cp_plugins.unverified_sets_on"
-  }
- ]
+  "id": "memory",
+  "name": "Memory",
+  "why": "What a thread loads at start across context, memory, hooks, plugins and skills",
+  "ideal": "A thread starts with compact context, current memory, fast safe hooks, and lean plugin/skill listings.",
+  "sources": [
+    {
+      "title": "Claude Code Docs: How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory",
+      "date": "2026-11-26"
+    },
+    {
+      "title": "Claude Code Docs: Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks",
+      "date": "2026-11-26"
+    }
+  ],
+  "critical_path": [
+    "unsafe-hooks",
+    "memory",
+    "skills"
+  ],
+  "steps": [
+    {
+      "id": "stale",
+      "name": "Stale notes",
+      "tools": [
+        "Memory"
+      ],
+      "rule": "Memory notes stay fresh and avoid stale guidance.",
+      "rule_ref": "https://code.claude.com/docs/en/memory",
+      "metric": "cp_memory.stale_notes"
+    },
+    {
+      "id": "unsafe-hooks",
+      "name": "Hooks safety",
+      "tools": [
+        "Hooks"
+      ],
+      "rule": "No hook force-pushes, skips checks, deletes recursively, or pipes shells.",
+      "rule_ref": "https://code.claude.com/docs/en/hooks",
+      "metric": "cp_hooks.unsafe_hooks"
+    },
+    {
+      "id": "hook-ms",
+      "name": "Hooks speed",
+      "tools": [
+        "Hooks"
+      ],
+      "rule": "PreToolUse hooks complete in well under a second.",
+      "rule_ref": "https://code.claude.com/docs/en/hooks",
+      "metric": "cp_hooks.hook_ms"
+    },
+    {
+      "id": "context",
+      "name": "Context",
+      "tools": [
+        "Context"
+      ],
+      "rule": "Configured context files stay within the token budget.",
+      "rule_ref": "https://code.claude.com/docs/en/claude-projects",
+      "metric": "cp_context.context_tokens"
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "tools": [
+        "Memory"
+      ],
+      "rule": "The memory index adds few tokens at session start.",
+      "rule_ref": "https://code.claude.com/docs/en/memory",
+      "metric": "cp_memory.start_tokens"
+    },
+    {
+      "id": "skills",
+      "name": "Skills",
+      "tools": [
+        "Skills"
+      ],
+      "rule": "Always-loaded skill listings stay compact for progressive discovery.",
+      "rule_ref": "https://code.claude.com/docs/en/skills",
+      "metric": "cp_skills.skill_listing_tokens"
+    }
+  ]
 }

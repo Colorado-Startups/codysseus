@@ -95,3 +95,10 @@ test('plugin: zero hidden or bidi Unicode control characters in plugin skills, D
     assert.ok(!HIDDEN_UNICODE_RE.test(text), `hidden/bidi Unicode in ${f}`);
   }
 });
+
+test('plugin: plan, merge, AGENTS.md, and Antigravity/OpenCode adapter enforce draft-first PRs across all agents', () => {
+  for (const rel of ['plugin/skills/plan/SKILL.md', 'plugin/skills/merge/SKILL.md', 'AGENTS.md', 'adapters/antigravity/README.md']) {
+    const text = readFileSync(join(REPO_ROOT, rel), 'utf8');
+    assert.match(text, /gh pr create --draft|-F draft=true/, `${rel} enforces draft-first PR opening`);
+  }
+});

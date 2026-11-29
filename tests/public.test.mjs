@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { DROPS, publicProcess, writePublic } from '../quality/public.mjs';
+import { DROPS, LOCAL, publicProcess, writeLocal, writePublic } from '../quality/public.mjs';
 import { localOnlyIds } from './privacy.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -46,7 +46,9 @@ test('public: each metric that needs local files is dropped but the repo-file on
     const mine = read(join(ROOT, 'targets', f));
     const scoped = mine.some((d) => pub.ids.includes(d.id));
     const want = mine.map((d) => {
-      const out = scoped && d.params ? { ...d, params: { ...d.params, ...pub.params } } : d;
+      const base = scoped && d.params ? { ...d, params: { ...d.params, ...pub.params } } : d;
+      const repoExtra = pub.repo_params?.[d.id];
+      const out = repoExtra ? { ...base, params: { ...(base.params ?? {}), ...repoExtra } } : base;
       if (pub.ids.includes(d.id)) return { ...out, needs: 'none' };
       return d.needs === 'local-files' ? { ...out, drop: true } : out;
     });
@@ -73,10 +75,25 @@ test('public: the config is the repo own, its targets and the page files under q
   assert.deepEqual({ ...pub, comment: mine.comment, tabs: mine.tabs }, { ...mine, targets: 'quality/public/targets', ideals: 'quality/public/ideals', data: 'quality/public/data', history: 'quality/public/history', out: 'quality/public/dist' });
   // A tab of the repo's own with no metric left goes, with its ideal; a Git Crafter tab stays (Git Crafter #116).
   const ids = pub.tabs.map((t) => (Array.isArray(t) ? t[0] : t));
-  for (const gone of ['desktop-app', 'tokens', 'cp-conversation', 'cp-usage']) assert.ok(!ids.includes(gone) && !existsSync(join(root, 'quality', 'public', 'ideals', `${gone}.json`)), gone);
+  for (const gone of ['desktop-app', 'tokens', 'cp-context', 'cp-memory']) assert.ok(!ids.includes(gone) && !existsSync(join(root, 'quality', 'public', 'ideals', `${gone}.json`)), gone);
   for (const kept of ['claude', 'claude-settings', 'blockers', 'instructions', 'practices', 'visibility', 'code-project', 'dependabot', 'security']) assert.ok(ids.includes(kept), kept);
   assert.ok(existsSync(join(root, 'quality', 'public', 'ideals', 'blockers.json')));
   assert.match(pub.comment, /quality\/public\.mjs/);
+});
+
+test('public: writeLocal retains local-files metrics while merging repo_params and params_for', () => {
+  const root = copy();
+  const dropped = writeLocal(root);
+  assert.deepEqual(dropped, []);
+  const loc = read(join(root, LOCAL, 'config.json'));
+  assert.equal(loc.targets, `${LOCAL}/targets`);
+  assert.equal(loc.data, 'quality/data');
+  const vis = read(join(root, LOCAL, 'targets', 'visibility.json'));
+  const entry = vis.find((d) => d.id === 'visibility.private_public_pages');
+  assert.deepEqual(entry.params.org_domains, ['coloradostartups.org']);
+  const tokens = read(join(root, LOCAL, 'targets', 'tokens.json'));
+  assert.ok(tokens.every((d) => d.drop !== true), 'local-files metrics stay active in writeLocal');
+  assert.ok(existsSync(join(root, LOCAL, 'targets', DROPS)), 'params_for overrides written to local-config');
 });
 
 test('public: a rerun writes afresh, leaving no stale targets file', () => {
@@ -92,7 +109,7 @@ test('public: the Process config writes each pack map in full, without the steps
   const dropped = new Set(writePublic(root));
   const mine = read(join(ROOT, 'quality', 'process', 'config.json'));
   const pub = read(join(root, 'quality', 'public', 'process.json'));
-  const PAGE_MAPS = ['context', 'setup-check', 'scheduled-task', 'local-thread', 'pr-flow', 'connectors', 'plugins', 'skills', 'subagents', 'hooks', 'notifications', 'library', 'newer-features', 'allow-card', 'projects-list', 'brief', 'runtime', 'desktop-clients'];
+  const PAGE_MAPS = ['pr-flow', 'hooks', 'brief', 'runtime', 'desktop-clients'];
   assert.deepEqual(mine.maps, [...['guard', 'decide', 'equip', 'publish', 'visibility', 'project', 'ship', 'environment', 'remember', 'setup', 'memory', 'schedule', ...PAGE_MAPS].map((use) => ({ use }))]);
   assert.deepEqual({ ...pub, comment: mine.comment, maps: mine.maps }, {
     ...mine,

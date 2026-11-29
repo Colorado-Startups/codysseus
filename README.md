@@ -57,7 +57,7 @@
 | ⚙️ **Zed** | `.rules` / `AGENTS.md` · `context_servers` | `db.sqlite` + slash prompts |
 | 🪶 **Goose** | `.goosehints` · MCP extensions & recipes | `sessions.db` + OTEL telemetry |
 | 🦙 **Ollama** | Desktop app · `localhost:11434` | `/api/chat` ns timings + Cloud `/api/usage` |
-| 🏛️ **Claude Desktop** | `templates/claude/.claude` · [claude-artifact-apps.md](templates/claude/guides/claude-artifact-apps.md) | Hero command artifact + `~/.claude/projects/*.jsonl` |
+| 🏛️ **Claude Desktop** | `templates/claude/.claude` · [browser-mcp.md](templates/claude/guides/browser-mcp.md) | [pages.html](templates/claude/code-project/pages.html) + `~/.claude/projects/*.jsonl` |
 
 <p align="center">
   <a href="https://codysseus.dev">codysseus.dev</a> ·
@@ -134,8 +134,8 @@ node ../git-crafter/quality/collect.mjs --config quality/config.json --local
 | `plugin/` | Skill pack (`plan`, `merge`, `equip`, `find-plugin`, `plain-voice`, `visibility`) | [plugin/README.md](plugin/README.md) · Hero icon [codysseus-icon.png](plugin/assets/codysseus-icon.png) |
 | `adapters/antigravity/` | Native Antigravity, OpenCode, and Cloudflare guide | [adapters/antigravity/README.md](adapters/antigravity/README.md) |
 | `docs/` | 3D interactive Command Center, hero banner, SVGs, social preview | [docs/command-center.html](docs/command-center.html) |
-| `templates/claude/` | Re-themed Hero Armor [artifact app](templates/claude/guides/artifact-app/claudius.html), [pages.html](templates/claude/code-project/pages.html), root parity | [tests/templates.test.mjs](tests/templates.test.mjs) |
-| `pack.json`, `targets/`, `ideals/`, `maps/` | 33 current Quality tabs & Process maps (pinned `5f70d6f` Git Crafter engine) | [maps/README.md](maps/README.md) |
+| `templates/claude/` | [pages.html](templates/claude/code-project/pages.html), [browser-mcp.md](templates/claude/guides/browser-mcp.md), root parity | [tests/templates.test.mjs](tests/templates.test.mjs) |
+| `pack.json`, `targets/`, `ideals/`, `maps/` | 21 current Quality tabs & 17 Process maps (pinned `5f70d6f` Git Crafter engine) | [maps/README.md](maps/README.md) |
 | `quality/` & `tests/` | Public Pages build (`quality/public.mjs`), privacy gate (`tests/privacy.mjs`) | [NOTICE](NOTICE) · [TRADEMARKS.md](TRADEMARKS.md) |
 
 ## The One Local Command
