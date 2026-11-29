@@ -137,7 +137,7 @@ export function mergeGooseYaml(rawText, browserUrl = 'http://127.0.0.1:9222') {
   const lines = rawText.length ? rawText.split(/\r?\n/) : [];
   let extIdx = -1;
   let extEnd = lines.length;
-  let childIndent = '  ';
+  let childIndent = null;
 
   for (let i = 0; i < lines.length; i++) {
     const clean = lines[i].replace(/#.*$/, '').trimEnd();
@@ -151,19 +151,20 @@ export function mergeGooseYaml(rawText, browserUrl = 'http://127.0.0.1:9222') {
       extEnd = i;
       break;
     }
-    if (childIndent === '  ' && indent > 0) childIndent = lines[i].slice(0, indent);
-    if (/^[A-Za-z0-9_.-]+\s*:/.test(clean.trim())) {
+    if (childIndent === null && indent > 0) childIndent = lines[i].slice(0, indent);
+    if (childIndent !== null && indent === childIndent.length && /^[A-Za-z0-9_.-]+\s*:/.test(clean.trim())) {
       const keyName = clean.trim().split(':')[0].trim();
       if (keyName === 'chrome-devtools') return rawText;
     }
   }
 
+  const indentStr = childIndent ?? '  ';
   const block = [
-    `${childIndent}chrome-devtools:`,
-    `${childIndent}  type: stdio`,
-    `${childIndent}  cmd: npx`,
-    `${childIndent}  args: ["-y", "chrome-devtools-mcp@latest", "--browserUrl=${safeUrl}"]`,
-    `${childIndent}  enabled: true`,
+    `${indentStr}chrome-devtools:`,
+    `${indentStr}  type: stdio`,
+    `${indentStr}  cmd: npx`,
+    `${indentStr}  args: ["-y", "chrome-devtools-mcp@latest", "--browserUrl=${safeUrl}"]`,
+    `${indentStr}  enabled: true`,
   ];
 
   if (extIdx === -1) {
