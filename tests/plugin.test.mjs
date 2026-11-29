@@ -9,6 +9,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../plugin/', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const HIDDEN_UNICODE_RE = /[\u200b-\u200f\u202a-\u202e\u2060-\u206f\u{e0000}-\u{e007f}]/u;
 const words = (s) => s.trim().split(/\s+/).filter(Boolean).length;
 const walk = (dir) => readdirSync(dir).flatMap((n) => {
   const p = join(dir, n);
@@ -73,5 +75,23 @@ test('plugin: no em dash or spaced en dash in what it ships', () => {
   for (const f of walk(ROOT).filter((f) => /\.(md|json)$/.test(f) && !f.includes('/evals/'))) {
     const text = readFileSync(f, 'utf8');
     assert.ok(!text.includes('—') && !/ – /.test(text), f);
+  }
+});
+
+test('plugin: zero hidden or bidi Unicode control characters in plugin skills, DESIGN.md, and docs', () => {
+  const docsDir = join(REPO_ROOT, 'docs');
+  const designFile = join(REPO_ROOT, 'DESIGN.md');
+  assert.ok(existsSync(designFile), 'DESIGN.md exists');
+  const designText = readFileSync(designFile, 'utf8');
+  assert.ok(Buffer.byteLength(designText, 'utf8') < 24000, 'DESIGN.md stays under 24 KB');
+  assert.ok(!designText.includes('—') && !/ – /.test(designText), 'DESIGN.md carries no em or en dash');
+  const targets = [
+    designFile,
+    ...walk(ROOT).filter((f) => /\.(md|json|html|css|mjs|js)$/.test(f)),
+    ...walk(docsDir).filter((f) => /\.(md|json|html|css|mjs|js)$/.test(f)),
+  ];
+  for (const f of targets) {
+    const text = readFileSync(f, 'utf8');
+    assert.ok(!HIDDEN_UNICODE_RE.test(text), `hidden/bidi Unicode in ${f}`);
   }
 });

@@ -21,6 +21,8 @@ Requires no CLI or other tool.
 | No filler | Drop openers ("Great question", "In today's world") and summary closers |
 | Plain words | Not delve, leverage, robust, seamless, crucial, landscape, testament |
 | No stock shapes | Not "not just X but Y"; no padded lists of three |
+| Compact replies | Drop filler transitions while keeping file paths, symbols, commands, and errors verbatim |
+| Capped tool output | Slice noisy logs with `head`, `-m`, or `--stat` before pulling them into context |
 | Figures | Each keeps its source and date, or is labeled an estimate (`Est.`) or goal |
 | Meaning | Every claim, figure and name in the original is kept, or listed as cut |
 

@@ -59,6 +59,7 @@
   <a href="https://codysseus.app">codysseus.app (3D Command Center)</a> ·
   <a href="https://soulcraft-org.github.io/codysseus/">Live Quality &amp; Process Pages</a> ·
   <a href="SCORECARD.md">Full Scorecard</a> ·
+  <a href="DESIGN.md">DESIGN.md (CSS &amp; Visual Contract)</a> ·
   Mascot: <a href="plugin/assets/codysseus-icon.png">codysseus-icon.png</a>
 </p>
 
