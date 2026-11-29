@@ -1,6 +1,6 @@
 ---
 name: visibility
-description: Audits which repos of a GitHub org are public or private in one run, as a table, and fixes missing secret scanning and public sites on private repos. Use when asked which repos should be public or private, or before calling a repo retired.
+description: Audits org repo visibility in one table, scans every branch for private terms from a local file, and fixes missing secret scanning or public sites on private repos. Use when changing repo visibility, before making a repo public, or retiring a repo.
 compatibility: Needs the gh CLI signed in as an org owner, so private repos and scanning settings are visible, plus git and curl. Without a shell it gives the checks as a table for the person to run.
 ---
 
