@@ -50,7 +50,7 @@ const delta = (names, pending, needsAuth, failed) => ({
   failedMcpServers: failed.map((name) => ({ name, error: 'secret server text', errorCode: 'E' })),
 });
 
-// s1, older: a skill of alpha, an agent of beta, the gamma server and account connector A are called.
+// s1, older: a skill of alpha, an agent of beta, the gamma server and account connector A are called; local-tool had a working sign-in before later failing auth in s2.
 write(
   path.join(folder, 's1.jsonl'),
   jsonl([
@@ -58,18 +58,19 @@ write(
     call('s1', 1, 'Agent', { subagent_type: 'beta:helper', prompt: 'p' }),
     call('s1', 2, 'mcp__plugin_gamma_srv__x'),
     call('s1', 3, `mcp__${ACCOUNT_A}__read`),
+    attach('s1', 4, delta(['mcp__plugin_used_auth__ping'], [], [], [])),
   ]),
 );
 // s2, the newest desktop session: its listings arrive in two rounds.
 write(
   path.join(folder, 's2.jsonl'),
   jsonl([
-    attach('s2', 60, delta(TOOLS_1, ['a', 'b', 'c', 'ccd_turn', 'visualize'], ['plugin:eps:one', 'plugin:eps:two'], ['plugin:zeta:z'])),
+    attach('s2', 60, delta(TOOLS_1, ['a', 'b', 'c', 'ccd_turn', 'visualize'], ['plugin:eps:one', 'plugin:eps:two', 'plugin:used:auth'], ['plugin:zeta:z'])),
     attach('s2', 60, { type: 'agent_listing_delta', addedTypes: ['beta:helper', 'Explore', 'iota:agent'], addedLines: AGENT_LINES, removedTypes: [], isInitial: true }),
     attach('s2', 60, { type: 'mcp_instructions_delta', addedNames: ['plugin:gamma:srv'], addedBlocks: BLOCKS, removedNames: [] }),
     attach('s2', 60, { type: 'skill_listing', content: SKILLS, names: ['alpha:do', 'theta:idle', 'plain'], skillCount: 3, isInitial: true }),
     call('s2', 61, 'Read', { file_path: 'x' }),
-    attach('s2', 62, delta(TOOLS_2, [], ['plugin:eps:one'], ['plugin:zeta:z', 'plugin:eta:e'])),
+    attach('s2', 62, delta(TOOLS_2, [], ['plugin:eps:one', 'plugin:used:auth'], ['plugin:zeta:z', 'plugin:eta:e'])),
   ]),
 );
 // Its subagent calls the delta plugin's server.
@@ -124,9 +125,13 @@ test('collect: the listing metrics read the newest desktop session', async () =>
   const got = await collect(base);
   assert.deepEqual(Object.keys(got), metricIds);
   const v = values(got);
-  // The last listing's state: one server needs sign-in, two failed.
+  // The last listing's state: one previously used server needs sign-in, two failed; one never-signed-in server sits unscored.
   assert.equal(v['desktop_app.connectors_broken'], 3);
-  assert.deepEqual(labels(got['desktop_app.connectors_broken']), { 'need sign-in': 1, 'failed to connect': 2 });
+  assert.deepEqual(labels(got['desktop_app.connectors_broken']), {
+    'need sign-in (in use)': 1,
+    'failed to connect': 2,
+    'never signed in (unscored)': 1,
+  });
   // The first listing's state; the app's own servers (ccd_turn, visualize) are not the user's to speed up.
   assert.equal(v['desktop_app.connectors_pending'], 3);
   // bytes / 4 of each listing.

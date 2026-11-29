@@ -75,7 +75,7 @@ async function gather({ root = '.', mode, home = os.homedir(), now = new Date(),
     out[`${area}.${id}`] = { could_not_check: reason, source };
   };
   const latest = sessions[0].listing;
-  if (hasListing(latest)) stateMetrics(latest, params, val);
+  if (hasListing(latest)) stateMetrics(latest, sessions, params, val);
   else for (const id of LISTING_IDS) cnc(id, 'the newest desktop session holds no listing attachment', self);
   const inv = attempt(() => inventory({ home, root, params }));
   const pluginError = inv.error ?? attempt(() => pluginMetrics(inv, params, now, { val, cnc }))?.error;
@@ -114,12 +114,50 @@ function desktopSessions(projectsDir, params, upTo) {
   return found;
 }
 
-// The three readings of the newest session's listings alone.
-function stateMetrics(latest, params, val) {
+// Servers that previously connected or had a tool called in any desktop session or subagent.
+function usedConnectorState(sessions) {
+  const instructed = new Set();
+  const toolNames = new Set();
+  for (const s of sessions) {
+    for (const n of s.listing.seenInstructed ?? []) instructed.add(n);
+    for (const t of s.listing.seenTools ?? []) toolNames.add(t);
+    for (const t of s.turns.tools.values()) toolNames.add(t);
+    for (const subFile of s.subagents ?? []) {
+      eachLine(subFile, (record) => {
+        if (record.type !== 'assistant') return;
+        for (const part of record.message?.content ?? []) {
+          if (part?.type === 'tool_use' && part.name) toolNames.add(part.name);
+        }
+      });
+    }
+  }
+  const slugPrefixes = (server) => {
+    const slug = String(server).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const out = [`mcp__${slug}__`];
+    if (!slug.startsWith('claude_ai_')) out.push(`mcp__claude_ai_${slug}__`);
+    return out;
+  };
+  return (server) => {
+    if (instructed.has(server)) return true;
+    const prefixes = slugPrefixes(server);
+    for (const t of toolNames) if (prefixes.some((p) => t.startsWith(p))) return true;
+    return false;
+  };
+}
+
+// The three readings of the newest session's listings alone (splitting used vs never-signed-in auth connectors across sessions).
+function stateMetrics(latest, sessions, params, val) {
+  const isUsed = usedConnectorState(sessions);
   const { needsAuth, failed } = latest.last;
+  const usedNeedsAuth = needsAuth.filter(isUsed);
+  const neverSignedIn = needsAuth.filter((s) => !isUsed(s));
   // A server the app adds itself is not the user's to speed up.
   const pending = latest.first.pending.filter((s) => !isAppServer(s, params.app_servers));
-  val('connectors_broken', needsAuth.length + failed.length, 'state: the last tool listing of the newest desktop session', [item('need sign-in', needsAuth.length, 'servers'), item('failed to connect', failed.length, 'servers')]);
+  val('connectors_broken', usedNeedsAuth.length + failed.length, 'state: the last tool listing of the newest desktop session, counting sign-in servers with prior use or sign-in against goal zero and showing never-signed-in servers alongside as unscored', [
+    item('need sign-in (in use)', usedNeedsAuth.length, 'servers'),
+    item('failed to connect', failed.length, 'servers'),
+    item('never signed in (unscored)', neverSignedIn.length, 'servers'),
+  ]);
   val('connectors_pending', pending.length, 'state: the first tool listing of the newest desktop session, the app\'s own servers set aside', [item('still connecting', pending.length, 'servers')]);
   const parts = [
     ['tool names', latest.bytes.tools],

@@ -10,10 +10,10 @@ const size = (lines) => lines.reduce((n, l) => n + Buffer.byteLength(String(l)),
 const names = (v) => list(v).map((s) => (typeof s === 'string' ? s : String(s?.name ?? ''))).filter(Boolean);
 const without = (all, gone) => (gone.length ? all.filter((n) => !gone.includes(n)) : all);
 
-// An empty listing: names by kind, bytes by kind, and the server state at
+// An empty listing: names by kind, bytes by kind, every tool/instructed server seen in any delta, and the server state at
 // the session's first and last tool listing.
 export function emptyListing() {
-  return { skills: [], agents: [], instructed: [], tools: [], bytes: { tools: 0, skills: 0, agents: 0, instructions: 0 }, first: null, last: null };
+  return { skills: [], agents: [], instructed: [], tools: [], seenTools: new Set(), seenInstructed: new Set(), bytes: { tools: 0, skills: 0, agents: 0, instructions: 0 }, first: null, last: null };
 }
 
 // One attachment type each. A delta's bytes stay counted after a removal:
@@ -28,10 +28,12 @@ const FOLD = {
     out.bytes.agents += size(list(a.addedLines));
   },
   mcp_instructions_delta(out, a) {
+    for (const n of list(a.addedNames)) out.seenInstructed.add(String(n));
     out.instructed = without([...out.instructed, ...list(a.addedNames)], list(a.removedNames));
     out.bytes.instructions += size(list(a.addedBlocks));
   },
   deferred_tools_delta(out, a) {
+    for (const n of list(a.addedNames)) out.seenTools.add(String(n));
     out.tools = without([...out.tools, ...list(a.addedNames)], list(a.removedNames));
     out.bytes.tools += size(list(a.addedLines));
     const state = { pending: names(a.pendingMcpServers), needsAuth: names(a.needsAuthMcpServers), failed: names(a.failedMcpServers) };
