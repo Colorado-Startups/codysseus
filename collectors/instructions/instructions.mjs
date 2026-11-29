@@ -38,7 +38,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { managedClaudeMd, projectMatch } from '../claude/claude.mjs';
-import { agentsIn, attempt, exists, item, iso, lineCount, listDir, loadsAlways, md, memoryHead, rulePaths, skillsIn, sum, toList } from './instructions-lib.mjs';
+import { agentsIn, attempt, exists, findCodeOsCheckout, item, iso, lineCount, listDir, loadsAlways, md, memoryHead, rulePaths, skillsIn, sum, toList } from './instructions-lib.mjs';
 import { checkClauses, mainSessions, usesIn, globRegex } from './instructions-sessions.mjs';
 import { redact, useLib } from '../lib/engine.mjs';
 
@@ -74,17 +74,19 @@ async function gather({ root = '.', mode, home = os.homedir(), now = new Date(),
   // a CI run reads them too.
   const repoOnly = given.repo_only === true;
   if (mode !== 'local' && !repoOnly) return all('the files Claude loads live on the machine that ran the sessions; refreshed by a --local collect there', self);
+  const checkout = given.code_os_checkout ? null : findCodeOsCheckout(root, KIT_ROOT, [given.protected_clauses]);
   const params = {
     ...given,
     project_match: String(given.project_match || projectMatch(root)),
     managed_claude_md: repoOnly ? '' : given.managed_claude_md || managedClaudeMd(),
-    code_os_checkout: given.code_os_checkout || KIT_ROOT,
+    code_os_checkout: given.code_os_checkout || checkout?.checkout || KIT_ROOT,
     ...(repoOnly ? NO_HOME : {}),
   };
+  const checkoutExplicit = Boolean(given.code_os_checkout || checkout?.detected);
   // A match with no letter or digit (a root of /) is in every folder's name.
   if (!/[A-Za-z0-9]/.test(params.project_match)) return all(`the project match "${params.project_match}" would read every project folder; set params.project_match in this tab's targets file`, self);
   const out = {};
-  const ctx = makeContext({ params, root, home, now, out });
+  const ctx = makeContext({ params, root, home, now, out, checkoutExplicit });
   tokenMetric(ctx);
   const memory = memoryMetric(ctx);
   const listed = descriptionMetric(ctx);
@@ -96,7 +98,7 @@ async function gather({ root = '.', mode, home = os.homedir(), now = new Date(),
 
 // What every metric reads: the params, `at` (a param path made absolute),
 // `fromRepo`, and val and cnc, which write a metric into `out`.
-function makeContext({ params, root, home, now, out }) {
+function makeContext({ params, root, home, now, out, checkoutExplicit }) {
   const readAt = now.toISOString();
   // An empty param names no path, never the repo root.
   const at = (p) => (!p ? '' : p.startsWith('~/') ? path.join(home, p.slice(2)) : path.isAbsolute(p) ? p : path.join(root, p));
@@ -122,6 +124,7 @@ function makeContext({ params, root, home, now, out }) {
     now,
     at,
     show,
+    checkoutExplicit,
     // A user-level file counts as this repo's only when the repo holds its
     // source, by params.installed_from_code_os (source folder: install folder).
     // Another tool's skill, used in other projects, is not this repo's to remove.
@@ -231,10 +234,13 @@ function linesMetric(ctx, memory) {
 }
 
 function clauseMetric(ctx) {
-  const { params, at, show, val, cnc } = ctx;
+  const { params, at, show, val, cnc, checkoutExplicit } = ctx;
   // Protected clauses against the installed copies.
   const clauseFile = path.join(at(params.code_os_checkout ?? ''), params.protected_clauses ?? '');
   const clauseSource = `state: each clause of ${params.protected_clauses} in the Git Crafter checkout (params.code_os_checkout ${show(params.code_os_checkout)}) against the installed copy (params.installed_from_code_os), case and whitespace ignored as Git Crafter clause_check does`;
+  if (!checkoutExplicit && !exists(clauseFile)) {
+    return cnc('instructions.protected_clauses_missing', 'set params.code_os_checkout to a Git Crafter checkout (no checkout found next to this repo or the pack)', clauseSource);
+  }
   const clauses = attempt(() => checkClauses(JSON.parse(fs.readFileSync(clauseFile, 'utf8')).clauses, params.installed_from_code_os ?? {}, at));
   if (clauses.error) cnc('instructions.protected_clauses_missing', clauses.error, clauseSource);
   else val('instructions.protected_clauses_missing', clauses.missing.length, `${clauseSource}; ${clauses.checked} clauses`, [item('clauses checked', clauses.checked, 'clauses'), ...clauses.missing.map((m) => item(m, 1, 'clauses'))]);

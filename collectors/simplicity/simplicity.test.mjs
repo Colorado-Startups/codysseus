@@ -187,3 +187,24 @@ test('the memory folder is found under params.projects_dir', async () => {
   const elsewhere = await collect({ ...base, projectsDir: undefined, params: { ...params, projects_dir: path.join(tmp, 'nowhere') }, exec: fakeExec() });
   assert.ok(elsewhere['simplicity.memory_stale_refs'].could_not_check, 'no memory folder there: not measured, never 0');
 });
+
+test('code_os_checkout: skips pack root for broken_refs unless a checkout is configured or found as a sibling', async () => {
+  // Rule points to templates/missing.md (templates/ exists in the pack checkout, not in repo or home).
+  const ruleWithPackFolder = path.join(home, '.claude', 'rules', 'z-pack-collision.md');
+  write(ruleWithPackFolder, 'See `templates/nonexistent-git-crafter-file.md`.\n');
+  const siblingCalls = [];
+  const sibling = path.join(tmp, 'git-crafter-sibling');
+  try {
+    const withoutCheckout = await collect({ ...base, codeOs: undefined, exec: async () => Promise.reject(new Error('missing')) });
+    assert.equal(withoutCheckout['simplicity.broken_refs'].value, 3, 'pack folders do not cause false broken references');
+    assert.match(withoutCheckout['simplicity.broken_refs'].source, /set params\.code_os_checkout/);
+    assert.match(withoutCheckout['simplicity.copy_drift'].could_not_check, /set params\.code_os_checkout/);
+
+    write(path.join(sibling, 'tools', 'code_os_sync.py'), '# sync\n');
+    await collect({ ...base, codeOs: undefined, exec: fakeExec(siblingCalls) });
+    assert.ok(siblingCalls.some((c) => c.startsWith(`python3 -I ${path.join(sibling, 'tools', 'code_os_sync.py')}`)));
+  } finally {
+    fs.rmSync(ruleWithPackFolder, { force: true });
+    fs.rmSync(sibling, { recursive: true, force: true });
+  }
+});
