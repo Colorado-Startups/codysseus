@@ -8,6 +8,7 @@ or `/loop 1m` with one `--once` call per tick where Monitor is not available.
     python3 -I watch_workers.py --workers workers.json [--every 60] [--max-minutes 120]  # loop; prints only changes
     python3 -I watch_workers.py --workers workers.json --once       # one JSON line per worker, exit 0
     python3 -I watch_workers.py --workers workers.json --reset NAME  # forget NAME's state (after a restart)
+    python3 -I watch_workers.py --workers workers.json --reset-watch # clear the watch clock so --max-minutes starts over
     python3 -I watch_workers.py --workers workers.json --once --busy api-fix   # api-fix shows busy right now
 
 workers.json is a list; a worker has `name` and either `repo` + `branch` (+ optional `pr`) or `path`:
@@ -61,6 +62,8 @@ NUDGE_AFTER_MIN = 1          # quiet this long -> nudge
 RESTART_AFTER_NUDGE_MIN = 1  # still quiet this long after the nudge -> restart
 THROTTLE_ERROR_AFTER_MIN = 10  # throttled reads this long in a row count as an error, so nudge and restart apply
 CI_PENDING_GRACE_MIN = 20     # a ready PR with CI pending is "ok" this long from when CI first showed pending
+DONE_ERROR_GRACE = 3          # a finished worker stays done through this many failed reads in a row
+CONFIRM_ERROR_GRACE = 2       # a worker seen done once waits through this many failed confirming reads
 MAX_WORKERS = 8               # each cloud worker costs up to 5 gh api calls a minute against a shared 5,000/hr limit
 BUSY_GRACE_MIN = 10          # a session shown busy may go this long without a push (the contract's draft-PR limit)
 RATE_LIMIT = re.compile(r"rate limit|HTTP 429|abuse detection|secondary rate", re.I)
@@ -208,8 +211,12 @@ def judge(name, result, state, now, busy=False):
     if s is None:
         s = state[name] = {"fp": None, "changed": now, "nudged_at": None}
     error = "error" in result
-    if not error and result["fp"] != s["fp"]:
-        s.update(fp=result["fp"], changed=now, nudged_at=None, done=False, done_seen=False, pending_since=None)
+    if not error:
+        s["done_errors"] = 0
+        if result["fp"] != s["fp"]:
+            s.update(fp=result["fp"], changed=now, nudged_at=None, done=False, done_seen=False, pending_since=None)
+    else:
+        s["done_errors"] = s.get("done_errors", 0) + 1
     idle = int((now - s["changed"]) // 60)
     throttled = error and bool(RATE_LIMIT.search(result["error"]))
     if throttled:
@@ -226,14 +233,18 @@ def judge(name, result, state, now, busy=False):
         s["pending_since"] = None
     ci_wait = pending and now - s["pending_since"] < CI_PENDING_GRACE_MIN * 60
     rate_limited = throttled and now - s["throttled_since"] >= THROTTLE_ERROR_AFTER_MIN * 60
+    if error and s.get("done") and s["done_errors"] > DONE_ERROR_GRACE:
+        s.update(done=False, done_seen=False)
+    elif error and not s.get("done") and s.get("done_seen") and s["done_errors"] > CONFIRM_ERROR_GRACE:
+        s["done_seen"] = False
     if throttled and not s.get("done") and not rate_limited:
         v = "ok"  # GitHub throttled the read: no data, not no progress, for up to 10 minutes
     elif ci_wait:
         v = "ok"
     elif error and s.get("done"):
-        v = "done"  # a finished worker stays finished through a failed read; new work clears it
+        v = "done"  # a finished worker stays finished through a brief run of failed reads; new work clears it
     elif error and s.get("done_seen"):
-        v = "ok"  # seen done once: a failed read on the confirming check waits for the next one
+        v = "ok"  # seen done once: a brief failed read on the confirming check waits for the next one
     elif not error and result["done"]:
         # Done on two ticks in a row: right after a push, checks can take seconds to register.
         v = "done" if s.get("done_seen") else "ok"
@@ -344,6 +355,7 @@ def main():
     ap.add_argument("--max-minutes", type=float, default=120, metavar="N",
                     help="loop mode exits with the last results after N minutes (default 120)")
     ap.add_argument("--reset", action="append", metavar="NAME", help="clear this worker's state and exit")
+    ap.add_argument("--reset-watch", action="store_true", help="clear the watch clock (_watch) and exit")
     ap.add_argument("--now", type=float, help="fake clock (epoch seconds), for tests")
     ap.add_argument("--busy", action="append", default=[], metavar="NAME",
                     help="a worker the session list shows busy right now (repeatable)")
@@ -352,11 +364,16 @@ def main():
         ap.error("--workers is required")
     state_path = Path(args.state).expanduser() if args.state else default_state(args.workers)
 
-    if args.reset:
+    if args.reset or args.reset_watch:
+        cleared = []
         with locked_state(state_path) as state:
-            for name in args.reset:
+            if args.reset_watch:
+                state.pop("_watch", None)
+                cleared.append("_watch")
+            for name in (args.reset or []):
                 state.pop(name, None)
-        print("reset " + ", ".join(args.reset))
+                cleared.append(name)
+        print("reset " + ", ".join(cleared))
         return
     if not args.workers:
         ap.error("--workers is required")
