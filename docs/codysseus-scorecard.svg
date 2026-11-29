@@ -24,11 +24,11 @@
       .hd{font:700 15px/1.2 Georgia,"Times New Roman",serif;fill:#F3C15A}
       .pt{font:700 13px/1.2 Georgia,"Times New Roman",serif;fill:#FFF6E3}
       .ps{font:500 10px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#CBB99B}
-      .lbl{font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#FFF6E3}
+      .lbl{font:600 10.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#FFF6E3}
       .val{font:700 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;fill:#FFF6E3}
-      .bar{transform-box:fill-box;transform-origin:left center;animation:grow 1.1s cubic-bezier(.2,.9,.2,1) both}
-      @keyframes grow{from{transform:scaleX(.05);opacity:.3}to{transform:scaleX(1);opacity:1}}
-      @media (prefers-reduced-motion:reduce){.bar{animation:none}}
+      .shimmer{animation:shimmer 3.2s ease-in-out infinite}
+      @keyframes shimmer{0%,100%{opacity:1}50%{opacity:.78}}
+      @media (prefers-reduced-motion:reduce){.shimmer{animation:none}}
     </style>
   </defs>
 
@@ -48,28 +48,28 @@
     <text x="14" y="39" class="ps">Target: 90% merge &amp; first-push green</text>
 
     <text x="14" y="64" class="lbl">Gemini 4 Neon</text>
-    <rect x="116" y="54" width="126" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="54" width="116" height="11" rx="5.5" fill="url(#goldFill)" class="bar"/>
+    <rect x="128" y="54" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="54" width="110" height="11" rx="5.5" fill="url(#goldFill)" class="shimmer"/>
     <text x="278" y="64" text-anchor="end" class="val" fill="#F3C15A">59</text>
 
     <text x="14" y="90" class="lbl">Fable 5.2</text>
-    <rect x="116" y="80" width="126" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="80" width="114" height="11" rx="5.5" fill="url(#goldFill)" class="bar"/>
+    <rect x="128" y="80" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="80" width="108" height="11" rx="5.5" fill="url(#goldFill)" class="shimmer"/>
     <text x="278" y="90" text-anchor="end" class="val">58</text>
 
     <text x="14" y="116" class="lbl">Kimi K3.1 Pro</text>
-    <rect x="116" y="106" width="126" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="106" width="96" height="11" rx="5.5" fill="#C42429" class="bar"/>
+    <rect x="128" y="106" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="106" width="91" height="11" rx="5.5" fill="#C42429"/>
     <text x="278" y="116" text-anchor="end" class="val">49</text>
 
     <text x="14" y="142" class="lbl">Mistral Large 4</text>
-    <rect x="116" y="132" width="126" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="132" width="80" height="11" rx="5.5" fill="#8E5B16" class="bar"/>
+    <rect x="128" y="132" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="132" width="76" height="11" rx="5.5" fill="#8E5B16"/>
     <text x="278" y="142" text-anchor="end" class="val">41</text>
 
     <text x="14" y="168" class="lbl">OpenCode GLM-5.3</text>
-    <rect x="116" y="158" width="126" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="158" width="78" height="11" rx="5.5" fill="#8E5B16" class="bar"/>
+    <rect x="128" y="158" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="158" width="74" height="11" rx="5.5" fill="#8E5B16"/>
     <text x="278" y="168" text-anchor="end" class="val">40</text>
   </g>
 
@@ -81,28 +81,28 @@
     <text x="14" y="39" class="ps">Target: 2h session-to-PR, 24h lead</text>
 
     <text x="14" y="64" class="lbl">Gemini 4 Neon</text>
-    <rect x="116" y="54" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="54" width="60" height="11" rx="5.5" fill="url(#jadeFill)" class="bar"/>
+    <rect x="128" y="54" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="54" width="54" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
     <text x="278" y="64" text-anchor="end" class="val" fill="#52D18C">30.5m</text>
 
     <text x="14" y="90" class="lbl">Kimi K3.1 Pro</text>
-    <rect x="116" y="80" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="80" width="82" height="11" rx="5.5" fill="url(#jadeFill)" class="bar"/>
+    <rect x="128" y="80" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="80" width="74" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
     <text x="278" y="90" text-anchor="end" class="val">41.8m</text>
 
     <text x="14" y="116" class="lbl">Mistral Large 4</text>
-    <rect x="116" y="106" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="106" width="96" height="11" rx="5.5" fill="#D99B26" class="bar"/>
+    <rect x="128" y="106" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="106" width="87" height="11" rx="5.5" fill="#D99B26"/>
     <text x="278" y="116" text-anchor="end" class="val">49.0m</text>
 
     <text x="14" y="142" class="lbl">OpenCode GLM-5.3</text>
-    <rect x="116" y="132" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="132" width="104" height="11" rx="5.5" fill="#C42429" class="bar"/>
+    <rect x="128" y="132" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="132" width="94" height="11" rx="5.5" fill="#C42429"/>
     <text x="278" y="142" text-anchor="end" class="val">52.8m</text>
 
     <text x="14" y="168" class="lbl">Fable 5.2</text>
-    <rect x="116" y="158" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="158" width="106" height="11" rx="5.5" fill="#C42429" class="bar"/>
+    <rect x="128" y="158" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="158" width="96" height="11" rx="5.5" fill="#C42429"/>
     <text x="278" y="168" text-anchor="end" class="val">53.3m</text>
   </g>
 
@@ -114,28 +114,28 @@
     <text x="14" y="39" class="ps">Target: &lt;$10 API eq. + $0 open-weight</text>
 
     <text x="14" y="64" class="lbl">Mistral Large 4</text>
-    <rect x="116" y="54" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="54" width="14" height="11" rx="5.5" fill="url(#jadeFill)" class="bar"/>
+    <rect x="128" y="54" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="54" width="12" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
     <text x="278" y="64" text-anchor="end" class="val" fill="#52D18C">$1.34</text>
 
     <text x="14" y="90" class="lbl">Kimi K3.1 Pro</text>
-    <rect x="116" y="80" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="80" width="24" height="11" rx="5.5" fill="url(#jadeFill)" class="bar"/>
+    <rect x="128" y="80" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="80" width="21" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
     <text x="278" y="90" text-anchor="end" class="val">$2.94</text>
 
     <text x="14" y="116" class="lbl">OpenCode GLM-5.3</text>
-    <rect x="116" y="106" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="106" width="42" height="11" rx="5.5" fill="url(#goldFill)" class="bar"/>
+    <rect x="128" y="106" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="106" width="38" height="11" rx="5.5" fill="url(#goldFill)"/>
     <text x="278" y="116" text-anchor="end" class="val">$5.41</text>
 
     <text x="14" y="142" class="lbl">Gemini 4 Neon</text>
-    <rect x="116" y="132" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="132" width="52" height="11" rx="5.5" fill="url(#goldFill)" class="bar"/>
+    <rect x="128" y="132" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="132" width="46" height="11" rx="5.5" fill="url(#goldFill)"/>
     <text x="278" y="142" text-anchor="end" class="val">$6.86</text>
 
     <text x="14" y="168" class="lbl">Fable 5.2</text>
-    <rect x="116" y="158" width="114" height="11" rx="5.5" fill="#2E2530"/>
-    <rect x="116" y="158" width="114" height="11" rx="5.5" fill="url(#crimsonFill)" class="bar"/>
+    <rect x="128" y="158" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="158" width="102" height="11" rx="5.5" fill="url(#crimsonFill)"/>
     <text x="278" y="168" text-anchor="end" class="val" fill="#E63946">$15.47</text>
   </g>
 
@@ -146,7 +146,7 @@
     <text x="16" y="38" class="val" fill="#F3C15A">WITH PLUGIN: 63% (+52 PTS VS 11% BASELINE) · ALWAYS-ON TOKENS: 404</text>
 
     <rect x="595" y="13" width="210" height="10" rx="5" fill="#2E2530"/>
-    <rect x="595" y="13" width="132" height="10" rx="5" fill="url(#goldFill)" class="bar"/>
+    <rect x="595" y="13" width="132" height="10" rx="5" fill="url(#goldFill)" class="shimmer"/>
     <rect x="595" y="27" width="210" height="10" rx="5" fill="#2E2530"/>
     <rect x="595" y="27" width="23" height="10" rx="5" fill="#C42429"/>
     <text x="816" y="21" class="val" fill="#F3C15A">63% ON</text>

@@ -30,8 +30,8 @@
       .t-name{font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#FFF6E3}
       .t-sub{font:500 10.5px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#CBB99B}
       .t-foot{font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;fill:#F3C15A}
-      .pulse-ring{animation:pulse 2.4s ease-in-out infinite;transform-origin:885px 98px}
-      @keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.95;transform:scale(1.06)}}
+      .pulse-ring{animation:pulse 2.4s ease-in-out infinite;transform-origin:870px 98px}
+      @keyframes pulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.95;transform:scale(1.04)}}
       @media (prefers-reduced-motion:reduce){.pulse-ring{animation:none}}
     </style>
   </defs>
@@ -49,10 +49,10 @@
   <line x1="88" y1="98" x2="872" y2="98" stroke="url(#goldBar)" stroke-width="2" stroke-dasharray="6 6"/>
 
   <circle r="4.5" fill="#F3C15A" filter="url(#glowGold)">
-    <animateMotion dur="4.2s" repeatCount="indefinite" path="M 88 98 L 872 98"/>
+    <animateMotion dur="4.2s" begin="0s" repeatCount="indefinite" path="M 88 98 L 872 98"/>
   </circle>
   <circle r="3.5" fill="#E63946" filter="url(#glowGold)">
-    <animateMotion dur="4.2s" begin="2.1s" repeatCount="indefinite" path="M 88 98 L 872 98"/>
+    <animateMotion dur="4.2s" begin="-2.1s" repeatCount="indefinite" path="M 88 98 L 872 98"/>
   </circle>
 
   <!-- Stage 1 -->
