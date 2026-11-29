@@ -41,7 +41,7 @@ test('code-project: every metric of the targets file, from one repo', async () =
     '.claude/agents/fixer.md': agent('name: fixer\ndescription: Read-only review.\ntools: Read, Edit'),
   });
   const gh = fakeGh(
-    [pr(1, 'claude/a', '2026-11-20T10:05:00Z', '2026-11-21T10:05:00Z'), pr(2, 'claude/b', '2026-11-22T09:20:00Z', '2026-11-22T21:20:00Z'), pr(3, 'feat/x', '2026-11-22T09:00:00Z', '2026-11-22T10:00:00Z')],
+    [pr(1, 'claude/a', '2026-11-20T10:05:00Z', '2026-11-21T10:05:00Z'), pr(2, 'feat/b', '2026-11-22T09:20:00Z', '2026-11-22T21:20:00Z'), pr(3, 'dependabot/x', '2026-11-22T09:00:00Z', '2026-11-22T10:00:00Z')],
     { 1: '2026-11-20T10:00:00Z', 2: '2026-11-22T09:00:00Z' },
   );
   const out = await run(root, gh);
@@ -51,7 +51,7 @@ test('code-project: every metric of the targets file, from one repo', async () =
   assert.equal(out['code_project.agents_unsafe'].value, 1);
   assert.deepEqual(out['code_project.agents_unsafe'].detail, [{ label: '.claude/agents/fixer.md', value: 1, unit: 'agents' }]);
   assert.equal(out['code_project.agents_without_model'].value, 1);
-  assert.equal(out['code_project.draft_pr_minutes'].value, 12.5, 'median of 5 and 20 minutes; the feat/ pull request is not a thread');
+  assert.equal(out['code_project.draft_pr_minutes'].value, 12.5, 'median of 5 and 20 minutes across claude/ and feat/; dependabot/ excluded');
   assert.equal(out['code_project.ready_to_merge_hours'].value, 18, 'median of 24 and 12 hours');
   assert.equal(out['code_project.requests'].value, 4, 'one list, two first commits and the draft read');
 });
@@ -67,7 +67,7 @@ test('code-project: a missing guard rule is listed by label, and the longest fil
 test('code-project: nothing to read is not measured, never 0', async () => {
   const out = await run(repo({}), fakeGh([]));
   for (const id of ['code_project.guard_rules_missing', 'code_project.instruction_lines', 'code_project.agents_unsafe', 'code_project.agents_without_model', 'code_project.draft_pr_minutes', 'code_project.ready_to_merge_hours']) assert.ok(out[id].could_not_check, id);
-  assert.match(out['code_project.draft_pr_minutes'].could_not_check, /no claude\/ pull request merged in 30 days/);
+  assert.match(out['code_project.draft_pr_minutes'].could_not_check, /no non-bot pull request merged in 30 days/);
   assert.equal(out['code_project.requests'].value, 1);
 });
 

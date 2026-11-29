@@ -39,7 +39,9 @@ test('public: each metric that needs local files is dropped but the repo-file on
     ...Object.entries(pub.params_for ?? {}).map(([id, params]) => ({ id, params })),
     ...(pub.overrides ?? []),
   ]);
-  assert.ok(read(join(root, 'quality', 'public', 'targets', DROPS)).some((o) => o.id === 'security.features_dollars_per_month' && o.goal === 49), 'security flat subscription override written to public drops');
+  const drops = read(join(root, 'quality', 'public', 'targets', DROPS));
+  assert.ok(!drops.some((o) => o.id === 'security.features_dollars_per_month'), 'removed flat subscription metric is absent from public drops');
+  assert.ok(!drops.some((o) => o.id === 'security.claude_review_share' && o.drop === true), 'agnostic security AI review stays active on public scorecard');
   for (const f of files) {
     const mine = read(join(ROOT, 'targets', f));
     const scoped = mine.some((d) => pub.ids.includes(d.id));

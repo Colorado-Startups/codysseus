@@ -1,8 +1,8 @@
-// What the Code Project collector reads about a project's cloud threads (code-project.mjs):
+// What the Code Project collector reads about a project's threads (code-project.mjs):
 //
-//   code_project.draft_first_share      merged PRs from claude/ branches that opened as drafts (GitHub, public)
+//   code_project.draft_first_share      merged PRs from non-bot branches that opened as drafts (GitHub, public)
 //   code_project.idle_revivals          sessions resumed after more than an hour idle, per week (local only)
-//   code_project.tokens_per_merged_pr   the 4-week change in tokens per merged claude/ PR (local only)
+//   code_project.tokens_per_merged_pr   the 4-week change in tokens per merged PR (local only)
 //
 // Privacy: the two local metrics read this account's own transcripts in `local` mode only and are dropped from
 // the public page (needs local-files, tests/privacy.mjs). From a transcript record only timestamps, record
@@ -10,7 +10,7 @@
 // a session id or a path.
 import os from 'node:os';
 import { ghClient, ownRepo, projectMatch, resolvePath } from '../lib/engine.mjs';
-import { draftFirst, mergedByWeek, readMerged, readMergedRest, threadPulls } from './code-project-pulls.mjs';
+import { branchScope, DEFAULT_EXCLUDE_PREFIXES, draftFirst, mergedByWeek, readMerged, readMergedRest, threadPulls } from './code-project-pulls.mjs';
 import { idleRevivals, weeklyTokens } from './code-project-transcripts.mjs';
 
 const DRAFTS = 'code_project.draft_first_share';
@@ -22,7 +22,9 @@ const failure = (err) => String(err?.message ?? err).split('\n')[0].slice(0, 160
 // val(id, value, source, detail) and cnc(id, reason, source) write one metric into the collector's output.
 export async function threadMetrics({ root, p, gh, restPulls, mode, now, home = os.homedir(), projectsDir, val, cnc, count }) {
   const pulls = await mergedPulls({ root, p, gh, restPulls, now, count });
-  const mine = pulls.error ? [] : threadPulls(pulls.list, { prefix: p.branch_prefix, now });
+  const prefix = p.branch_prefix ?? '';
+  const exclude = p.exclude_prefixes ?? DEFAULT_EXCLUDE_PREFIXES;
+  const mine = pulls.error ? [] : threadPulls(pulls.list, { prefix, exclude, now });
   draftMetric({ pulls, mine, p, now, val, cnc });
   if (mode !== 'local') {
     cnc(IDLE, CI_REASON);
@@ -59,6 +61,7 @@ async function mergedPulls({ root, p, gh, restPulls, now, count }) {
       return {
         list: await readMergedRest(client, repo, {
           prefix: p.branch_prefix ?? '',
+          exclude: p.exclude_prefixes ?? DEFAULT_EXCLUDE_PREFIXES,
           since,
           pulls: restPulls,
           maxDraftPrs: p.max_draft_prs ?? 20,
@@ -77,7 +80,7 @@ function draftMetric({ pulls, mine, p, now, val, cnc }) {
   const recent = mine.filter((pr) => now - Date.parse(pr.mergedAt) <= p.window_days * 864e5);
   const checked = recent.filter((pr) => pr.timelineItems != null);
   const got = draftFirst(checked);
-  if (!got) return cnc(DRAFTS, `no PR from a ${p.branch_prefix} branch merged in the last ${p.window_days} days`);
+  if (!got) return cnc(DRAFTS, `no PR from a ${branchScope(p.branch_prefix ?? '')} branch merged in the last ${p.window_days} days`);
   val(DRAFTS, got.share, undefined, [
     { label: 'opened as drafts', value: got.drafts, unit: 'PRs' },
     { label: 'opened ready', value: got.total - got.drafts, unit: 'PRs' },
@@ -113,7 +116,7 @@ function tokenTrend({ tokens, pulls, p, now, val, cnc }) {
     .map((t, i) => ({ label: `week ${i + 1} of ${p.weeks}${i === p.weeks - 1 ? ' (latest)' : ''}`, tokens: t, prs: merged[i] }))
     .map((r) => ({ ...r, per: r.prs && r.tokens ? Math.round(r.tokens / r.prs) : null }));
   const read = rows.filter((r) => r.per !== null);
-  if (read.length < 2) return cnc(TOKENS, `fewer than two of the last ${p.weeks} weeks have both tokens and a merged ${p.branch_prefix} PR`);
+  if (read.length < 2) return cnc(TOKENS, `fewer than two of the last ${p.weeks} weeks have both tokens and a merged ${branchScope(p.branch_prefix ?? '')} PR`);
   const change = Math.round(1000 * (read.at(-1).per / read[0].per - 1)) / 10;
   val(TOKENS, change, undefined, read.map((r) => ({ label: r.label, value: r.per, unit: 'tokens per PR' })));
 }

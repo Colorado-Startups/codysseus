@@ -1,13 +1,14 @@
 // The Code Project pages' five pull request metrics, read from GitHub alone (REST, so a cloud thread can run it):
 //   cp_threads.attributed_share, cp_threads.first_green_minutes,
 //   cp_pr_auto_fix.red_to_green_minutes, cp_pr_auto_fix.fix_attempts, cp_pr_auto_fix.skipped_tests.
-// A thread's pull request is a merged one from a claude/ branch (the params of targets/code-project.json). Each of
+// Pull requests default to merged non-bot branches (matching targets/code-project.json params.branch_prefix and params.exclude_prefixes). Each of
 // its commits is read once for its check runs. A commit is red when a finished check run failed or timed out (a cancelled
 // run is a superseded push, not a failure), and green when it has finished check runs and every one passed. A fix push is a commit after the first
 // red one, up to and including the next green one. GitHub does not say who pushed a fix, so a push by a person
 // counts the same as an auto fix. A metric with nothing to read is not measured, never 0 (Git Crafter quality/SCORING.md).
 import fs from 'node:fs';
 import { ghClient, ownRepo, percentile, redact, useLib } from '../lib/engine.mjs';
+import { branchScope, DEFAULT_EXCLUDE_PREFIXES, matchesThreadBranch } from './code-project-pulls.mjs';
 
 export const area = 'cp-pulls';
 // Reads the GitHub API: collect.mjs skips it under the API reserve (ci.json params.api_reserve).
@@ -20,7 +21,16 @@ const DEFINED = Object.fromEntries(
   ['code-project-tabs.json', 'code-project-features.json'].flatMap((f) => JSON.parse(fs.readFileSync(new URL(`../../targets/${f}`, import.meta.url), 'utf8'))).map((t) => [t.id, t]),
 );
 
-const ATTRIBUTION = /^\s*<!--\s*claude-projects-attribution\b/;
+const ATTRIBUTION_COMMENT = /^\s*<!--\s*(?:claude-projects|codysseus)-attribution\b/;
+const TRAILER = /(?:^|\r?\n)\s*(?:Co-Authored-By|Signed-off-by):\s*\S/i;
+const VERDICT = /(?:^|\r?\n)\s*Review:\s*MERGE\s+at\s+[0-9a-f]{7,40}\b/i;
+
+export function isAttributedPr(pr, commits = [], comments = []) {
+  const body = String(pr.body ?? '');
+  if (ATTRIBUTION_COMMENT.test(body) || TRAILER.test(body) || VERDICT.test(body)) return true;
+  if (commits.some((c) => TRAILER.test(String(c.commit?.message ?? '')))) return true;
+  return comments.some((c) => VERDICT.test(String(c.body ?? '')) || ATTRIBUTION_COMMENT.test(String(c.body ?? '')));
+}
 const FAILED = new Set(['failure', 'timed_out', 'action_required']);
 const PASSED = new Set(['success', 'neutral', 'skipped']);
 // A line a fix adds to skip, disable or park a test, and the paths of a test file whose removal is a skip too.
@@ -65,17 +75,26 @@ async function gather({ root = '.', params = {}, allParams = {}, gh, now = Date.
     const client = gh ?? ghClient();
     const since = now - pull.window_days * 86400000;
     const listed = await client.rest(`repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100`);
-    const pulls = listed.filter((p) => p.merged_at && Date.parse(p.merged_at) >= since && String(p.head?.ref ?? '').startsWith(pull.branch_prefix)).slice(0, pull.max_prs);
-    const window = `merged claude/ pull requests of the last ${pull.window_days} days (${pulls.length} read, at most ${pull.max_prs})`;
+    const prefix = pull.branch_prefix ?? '';
+    const exclude = pull.exclude_prefixes ?? DEFAULT_EXCLUDE_PREFIXES;
+    const scope = branchScope(prefix);
+    const pulls = listed.filter((p) => p.merged_at && Date.parse(p.merged_at) >= since && matchesThreadBranch(p.head?.ref, prefix, exclude)).slice(0, pull.max_prs);
+    const window = `merged ${scope} pull requests of the last ${pull.window_days} days (${pulls.length} read, at most ${pull.max_prs})`;
     if (!pulls.length) {
-      for (const id of metricIds) cnc(id, `no ${pull.branch_prefix} pull request merged in ${pull.window_days} days`);
+      for (const id of metricIds) cnc(id, `no ${scope} pull request merged in ${pull.window_days} days`);
       return out;
     }
-    val('cp_threads.attributed_share', Math.round((1000 * pulls.filter((p) => ATTRIBUTION.test(p.body ?? '')).length) / pulls.length) / 10, window);
 
+    let attributed = 0;
     const green = [], redToGreen = [], attempts = [], skipped = [];
     for (const p of pulls) {
       const all = await client.rest(`repos/${repo}/pulls/${p.number}/commits?per_page=100`);
+      if (isAttributedPr(p, all)) {
+        attributed += 1;
+      } else {
+        const comments = await client.rest(`repos/${repo}/issues/${p.number}/comments?per_page=30`).catch(() => []);
+        if (isAttributedPr(p, all, comments)) attributed += 1;
+      }
       // A pull request with more commits than max_commits is read for its first green only: a red or a fix past the
       // last commit read would be missed, so it adds no attempt count, a recovery time or a skipped test.
       const truncated = all.length > maxCommits;
@@ -100,6 +119,7 @@ async function gather({ root = '.', params = {}, allParams = {}, gh, now = Date.
         }
       }
     }
+    val('cp_threads.attributed_share', Math.round((1000 * attributed) / pulls.length) / 10, window);
     if (green.length) val('cp_threads.first_green_minutes', median(green), `${window}; median of ${green.length}, minutes from the pull request opening to its first green commit`);
     else cnc('cp_threads.first_green_minutes', 'no pull request had a commit whose check runs all passed');
     if (redToGreen.length) val('cp_pr_auto_fix.red_to_green_minutes', median(redToGreen), `${window}; median of ${redToGreen.length} red-to-green recoveries`);

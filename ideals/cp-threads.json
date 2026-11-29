@@ -7,7 +7,7 @@
       "date": "2026-11-26"
     }
   ],
-  "quality": "Every thread pull request carries its attribution lines and is green on the first push.",
+  "quality": "Every pull request carries attribution or signed review and is green on the first push.",
   "speed": "A thread reaches its first green check within minutes of its draft.",
   "consumption": "One thread ships one merged pull request."
 }

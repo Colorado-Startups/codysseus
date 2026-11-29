@@ -110,3 +110,30 @@ test('cp-pulls: the repo settings arrive as the engine passes them, under allPar
   await collect({ root: '.', params: {}, allParams: { 'code-project.json': { repo: 'acme/app', branch_prefix: 'bot/', window_days: 30, max_prs: 10 } }, gh, now: NOW });
   assert.ok(seen[0].startsWith('repos/acme/app/pulls?'), seen[0]);
 });
+
+test('cp-pulls: agnostic mode accepts non-Claude branches, Signed-off-by commits, Co-Authored-By, and MERGE verdicts while excluding dependabot', async () => {
+  const pulls = [
+    { number: 1, head: { ref: 'feat/gemini' }, created_at: '2026-11-24T10:00:00Z', merged_at: '2026-11-24T12:00:00Z', body: 'Summary only' },
+    { number: 2, head: { ref: 'codysseus/dco' }, created_at: '2026-11-24T10:00:00Z', merged_at: '2026-11-24T12:00:00Z', body: 'Plain body' },
+    { number: 3, head: { ref: 'fix/verdict' }, created_at: '2026-11-24T10:00:00Z', merged_at: '2026-11-24T12:00:00Z', body: 'Plain body' },
+    { number: 4, head: { ref: 'dependabot/npm' }, created_at: '2026-11-24T10:00:00Z', merged_at: '2026-11-24T12:00:00Z', body: 'Bump dep' },
+  ];
+  const commitsByPr = {
+    1: [{ sha: '1111111', commit: { message: 'feat: work\n\nCo-Authored-By: Gemini <gemini@google.com>' } }],
+    2: [{ sha: '2222222', commit: { message: 'fix: dco\n\nSigned-off-by: Dev <dev@example.com>' } }],
+    3: [{ sha: '3333333', commit: { message: 'chore: no trailer' } }],
+  };
+  const gh = {
+    rest: async (route) => {
+      if (route.startsWith('repos/acme/app/pulls?')) return pulls;
+      const c = /pulls\/(\d+)\/commits/.exec(route);
+      if (c) return commitsByPr[c[1]];
+      if (route.startsWith('repos/acme/app/commits/')) return { check_runs: [run('success', '2026-11-24T10:30:00Z')] };
+      if (route.startsWith('repos/acme/app/issues/3/comments')) return [{ body: 'Review: MERGE at 3333333' }];
+      return [];
+    },
+  };
+  const out = await go(gh, { branch_prefix: '', exclude_prefixes: ['dependabot/'] });
+  assert.equal(out['cp_threads.attributed_share'].value, 100);
+  assert.match(out['cp_threads.attributed_share'].source, /3 read/);
+});
