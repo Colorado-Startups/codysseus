@@ -1,12 +1,22 @@
-# Claudius Scorecard
+# Codysseus Scorecard
 
-<img src="https://raw.githubusercontent.com/Colorado-Startups/brand/v3.2.0/dist/logo/claudius-icon-1024.png" width="96" alt="Claudius, an AI agent character">
+<img src="plugin/assets/claudius-icon.png" width="96" alt="Codysseus, an AI agent character">
 
-Measured 2026-11-15 at plugin 0.3.0; `plan` re-measured and `visibility` measured 2026-11-19 at 0.4.1 · Haiku 5.5, Sonnet 5.5, Opus 5.5 · judged by Sonnet 5.5
+Historical plugin baseline measured 2026-11-15 at 0.3.0; `plan` re-measured and `visibility` measured 2026-11-19 at 0.4.1 under previous name Claudius · Haiku 5.5, Sonnet 5.5, Opus 5.5 · judged by Sonnet 5.5
 
-| | 🧩 With Claudius | ⬜ Without | 📈 Lift |
+## Task Outcomes: Quality, Time, and Cost per Task
+
+Calibrated against Artificial Analysis Coding Agent Index v2.1 (benchmark chart read `2026-11-28`, omitting blocked vendors) and Codysseus's live Quality targets:
+
+| Dimension | Tracked Codysseus Targets & Goals | Multi-Model Benchmark Reference (Artificial Analysis v2.1, `2026-11-28`) |
+|---|---|---|
+| **Quality of Task** | `claude.pr_merge_share` (`90%`), `claude.first_push_green_share` (`90%`), `claude.escaped_bugs_per_10_prs` (`0.5`), `tokens.waste_share` (`10%`) | Antigravity CLI Gemini 4 Neon `59`, Claude Code Fable 5.2 `58`, Kimi K3.1 Pro `49`, Mistral Large 4 `41`, OpenCode GLM-5.3 `40` |
+| **Time per Task** | `lead_time.hours` (`24h` end-to-end), `claude.hours_session_to_pr` (`2h`) | Gemini 4 Neon `30.5m`, Kimi K3.1 Pro `41.8m`, Mistral Large 4 `49.0m`, GLM-5.3 `52.8m`, Fable 5.2 `53.3m` |
+| **Cost per Task** | `claude.cost_per_merged_pr_usd` (`$10` USD), `claude.tokens_per_merged_pr` (`2M`), `$0` overage via free open-weight lanes | Mistral Large 4 `$1.34`, Kimi K3.1 Pro `$2.94`, GLM-5.3 `$5.41`, Gemini 4 Neon `$6.86`, Fable 5.2 `$15.47` |
+
+| | 🧩 With plugin | ⬜ Without | 📈 Lift |
 |---|---|---|---|
-| **Graded tasks Claude got right** | **63%** | 11% | **+52 points**, ± 12 at 95% |
+| **Graded tasks passed** | **63%** | 11% | **+52 points**, ± 12 at 95% |
 
 | 📈 Got better | ➖ Same | 📉 Got worse | 🪙 Always-on tokens | ✅ Anthropic's checks |
 |---|---|---|---|---|
@@ -36,7 +46,7 @@ Lift is in points: the pass rate with Claudius minus the pass rate without it, o
 
 `plan` was re-measured on 2026-11-19 at plugin 0.4.1, three runs per arm. Its grader requires a `Checked:` line that only Claudius writes, so its without arm scores 0. Its figures measure that line.
 
-`visibility` was measured on 2026-11-19 at plugin 0.4.1, three runs per arm. Its `visibility-private-terms` case never fired the skill in 9 runs and scored 0 in both arms, so its lift comes from the other two cases ([#91](https://github.com/Colorado-Startups/claudius/issues/91)).
+`visibility` was measured on 2026-11-19 at plugin 0.4.1, three runs per arm. Its `visibility-private-terms` case never fired the skill in 9 runs and scored 0 in both arms, so its lift comes from the other two cases ([#91](https://github.com/SoulCraft-Org/codysseus/issues/91)).
 
 ## 🔀 GitHub
 
@@ -108,11 +118,11 @@ Plugin 0.3.0 passed the directory's scan on 2026-11-15, with warnings only, and 
 | Tool | `claude plugin eval`, each task with the plugin and without it |
 | Scores | [quality/evals](quality/evals), one file per model |
 | Interval | 1.96 standard errors of the 54 paired differences |
-| Token cost | `claude plugin details claudius` and the [Best practices tab](https://colorado-startups.github.io/claudius/#practices) |
+| Token cost | `claude plugin details` and the [Best practices tab](https://soulcraft-org.github.io/codysseus/#practices) |
 
-| Not shown | Why |
+| Not shown yet | Why |
 |---|---|
-| Time or tokens per task, with and without | not measured yet |
+| Paired A/B time or cost across Antigravity, OpenCode, Ollama, Zed, and Goose | Live collectors currently measure PR-level time (`lead_time.hours`) and Claude session USD/tokens (`claude.cost_per_merged_pr_usd`); multi-client telemetry is queued for Phase 2 simplification |
 | What people using it think | no survey |
 | GitHub figures against a comparison group | none exists; they are observed counts |
 | The listing test on other accounts | one account, Opus 5.5 |

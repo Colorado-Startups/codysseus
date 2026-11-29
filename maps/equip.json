@@ -50,7 +50,7 @@
     "/config"
    ],
    "rule": "No setting turns a plugin, skill or connector off; a session ignores what it does not need.",
-   "rule_ref": "https://github.com/Colorado-Startups/claudius/blob/main/templates/claude/README.md#all-on-app-wide",
+   "rule_ref": "https://github.com/SoulCraft-Org/codysseus/blob/main/templates/claude/README.md#all-on-app-wide",
    "metric": "desktop_app.off_switches"
   },
   {
@@ -72,7 +72,7 @@
     "skillListingBudgetFraction"
    ],
    "rule": "Every plugin stays on app-wide; a listing over budget is fixed by skillListingBudgetFraction, never by turning one off.",
-   "rule_ref": "https://github.com/Colorado-Startups/claudius/blob/main/templates/claude/README.md#all-on-app-wide",
+   "rule_ref": "https://github.com/SoulCraft-Org/codysseus/blob/main/templates/claude/README.md#all-on-app-wide",
    "metric": "desktop_app.listing_tokens"
   },
   {

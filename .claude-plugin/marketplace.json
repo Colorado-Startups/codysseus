@@ -2,8 +2,8 @@
   "name": "codysseus",
   "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally.",
   "owner": {
-    "name": "Colorado Startups",
-    "url": "https://github.com/Colorado-Startups"
+    "name": "SoulCraft",
+    "url": "https://github.com/SoulCraft-Org"
   },
   "plugins": [
     {

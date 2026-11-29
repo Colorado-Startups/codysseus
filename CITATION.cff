@@ -1,15 +1,16 @@
 cff-version: 1.2.0
-message: "If you use Claudius, please cite it as below."
-title: "Claudius: the Claude pack for Git Crafter"
-abstract: "Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces."
+message: "If you use Codysseus, please cite it as below."
+title: "Codysseus: the desktop coding app pack for Git Crafter"
+abstract: "Codysseus turns desktop coding apps (Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop) into visual-first autonomous builders across frontier and open-weight models, tracking Quality, Time per Task, and Cost per Task."
 type: software
 authors:
-  - name: "Colorado Startups"
-repository-code: "https://github.com/Colorado-Startups/claudius"
-url: "https://colorado-startups.github.io/claudius/"
+  - name: "SoulCraft"
+repository-code: "https://github.com/SoulCraft-Org/codysseus"
+url: "https://soulcraft-org.github.io/codysseus/"
 license: Apache-2.0
 keywords:
-  - claude-code
+  - antigravity
+  - opencode
   - ai-agents
   - process-maps
   - quality-metrics

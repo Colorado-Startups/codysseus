@@ -1,5 +1,5 @@
 # Requests a review from the owner on every PR; the ruleset decides what blocks a merge.
 # The last matching line wins.
-*            @Colorado-Startups/maintainers
-/.github/    @Colorado-Startups/maintainers
-/tools/      @Colorado-Startups/maintainers
+*            @SoulCraft-Org/maintainers
+/.github/    @SoulCraft-Org/maintainers
+/tools/      @SoulCraft-Org/maintainers

@@ -78,7 +78,7 @@ test('tierOf: by marketplace name, as the plugin security docs reserve them', ()
 });
 
 test('verifiedMarketplace: GitHub repos and HTTPS git/url sources pass, local directory paths do not', () => {
-  assert.equal(verifiedMarketplace({ source: { source: 'github', repo: 'Colorado-Startups/codysseus' } }), true);
+  assert.equal(verifiedMarketplace({ source: { source: 'github', repo: 'SoulCraft-Org/codysseus' } }), true);
   assert.equal(verifiedMarketplace({ source: { source: 'git', url: 'https://github.com/org/repo.git' } }), true);
   assert.equal(verifiedMarketplace({ source: { source: 'directory', path: '/tmp/local' } }), false);
   assert.equal(verifiedMarketplace(null), false);

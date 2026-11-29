@@ -22,11 +22,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # The quality-read environment holds QUALITY_APP_KEY, and its branch policy admits main alone: a pull request
-    # run, even one that edits this file, cannot load it. Other runs use no environment.
-    environment: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'quality-read' || '' }}
-    # The metrics marked needs gh read this repo's pull requests, checks, issues and Pages deployments with the
-    # workflow token; a read refused is not measured.
+    # Metrics marked needs gh read pull requests, checks, issues, and Pages deployments with the workflow token;
+    # a read refused stays not measured.
     permissions:
       contents: read
       actions: read
@@ -64,17 +61,18 @@ jobs:
       - name: Public config
         run: node quality/public.mjs
 
-      # The codysseus-quality-reader App's one-hour token, read-only and installed on this repo alone, for the metrics
-      # marked needs github-admin (settings, scanning and alert state). Main only: a pull request builds without it,
-      # and those metrics read not measured there. Its key went from the App's manifest conversion straight into the
-      # quality-read environment secret (Git Crafter guard route key-issuer-to-store); no one holds it.
+      # The SoulCraft Quality Reader App's one-hour token, read-only and scoped to this repository, for metrics
+      # marked needs github-admin (settings, scanning, and alert state). Main only: a pull request builds without it,
+      # and continue-on-error keeps Pages deploying cleanly while installation selection updates.
       - id: admin-app
-        if: github.ref == 'refs/heads/main' && vars.QUALITY_APP_CLIENT_ID != ''
+        if: github.ref == 'refs/heads/main' && vars.QUALITY_READER_CLIENT_ID != ''
+        continue-on-error: true
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         with:
-          client-id: ${{ vars.QUALITY_APP_CLIENT_ID }}
-          private-key: ${{ secrets.QUALITY_APP_KEY }}
-          repositories: codysseus
+          client-id: ${{ vars.QUALITY_READER_CLIENT_ID }}
+          private-key: ${{ secrets.QUALITY_READER_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
           permission-administration: read
           permission-secret-scanning-alerts: read
           permission-security-events: read
