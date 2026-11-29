@@ -99,3 +99,34 @@ test('install: wires all 5 MCP desktop hosts cleanly and scores 100 on browser_m
   assert.equal(metrics['desktop_clients.browser_mcp_ready'].value, 100);
   assert.equal(metrics['desktop_clients.browser_mcp_ready'].detail.length, 5);
 });
+
+test('install: mergeGooseYaml keeps 2-space extension indent under multi-level blocks and passes Goose:ok', async () => {
+  const multi = [
+    'extensions:',
+    '  computercontroller:',
+    '    enabled: false',
+    '  tutorial:',
+    '    enabled: false',
+    '    type: builtin',
+    'GOOSE_TELEMETRY_ENABLED: false',
+    '',
+  ].join('\n');
+
+  const once = mergeGooseYaml(multi, 'http://127.0.0.1:9222');
+  assert.match(once, /\n {2}chrome-devtools:\n {4}type: stdio\n/);
+  assert.doesNotMatch(once, /\n {4}chrome-devtools:/);
+  assert.equal(mergeGooseYaml(once, 'http://127.0.0.1:9222'), once);
+
+  const home = mkdtempSync(join(tmpdir(), 'codysseus-goose-multi-'));
+  const repo = mkdtempSync(join(tmpdir(), 'codysseus-goose-repo-'));
+  writeFileSync(join(repo, 'AGENTS.md'), '# Agents\n\nFollow rules.\n');
+  mkdirSync(join(repo, 'plugin', 'skills', 'plan'), { recursive: true });
+  writeFileSync(join(repo, 'plugin', 'skills', 'plan', 'SKILL.md'), '---\nname: plan\ndescription: Short plan skill.\n---\n');
+  mkdirSync(join(home, '.config', 'goose'), { recursive: true });
+  writeFileSync(join(home, '.config', 'goose', 'config.yaml'), multi);
+
+  runInstall({ home, platform: 'darwin', withBrowserMcp: true, clients: ['goose'] });
+  const metrics = await collect({ root: repo, mode: 'local', home });
+  assert.equal(metrics['desktop_clients.browser_mcp_ready'].value, 100);
+  assert.deepEqual(metrics['desktop_clients.browser_mcp_ready'].detail, ['Goose:ok']);
+});
