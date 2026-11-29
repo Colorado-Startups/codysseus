@@ -3,763 +3,1569 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Codysseus Operator Arena | Playable Command Center</title>
-<meta name="description" content="Playable Autonomous Coding Arena for Antigravity, OpenCode, Ollama, Goose, Zed, and Claude Desktop.">
+<title>Codysseus | Live 3D Repo Citadel</title>
+<meta name="description" content="Live 3D Repo Citadel for Codysseus: orbit any GitHub repository, lock real issues and guard towers in 3D, and fire ready prompts across 6 desktop AI coding apps.">
 <link rel="icon" href="/codysseus-icon.png" type="image/png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Codysseus Operator Arena | Playable Command Center">
-<meta property="og:description" content="Choose your desktop rig, launch autonomous coding quests, earn Operator XP, and route frontier and open-weight models.">
+<meta property="og:title" content="Codysseus | Live 3D Repo Citadel">
+<meta property="og:description" content="Live 3D Repo Citadel: turn real GitHub issues, PRs, and CI guards into interactive 3D targets for your desktop coding agents.">
 <meta property="og:url" content="https://codysseus.app/">
 <meta property="og:image" content="https://codysseus.dev/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Codysseus Operator Arena">
+<meta name="twitter:title" content="Codysseus | Live 3D Repo Citadel">
 <meta name="twitter:image" content="https://codysseus.dev/social-preview.png">
 <style>
 :root{
   --bg:#FBF3E4; --surface:#FFF8EB; --surface-2:#F4E2C3; --border:#D9B47A;
-  --ink:#231814; --mute:#665041; --gold:#D99B26; --gold-hi:#F3C15A; --bronze:#8E5B16;
-  --crimson:#C42429; --crimson-hi:#E63946; --jade:#2E8B57; --azure:#2B72C4;
-  --glow:radial-gradient(circle at 80% 10%,#F6C89F55,transparent 55%),radial-gradient(circle at 12% 22%,#EE9E8C33,transparent 48%);
-  --shadow:0 12px 30px rgba(35,24,20,.12);
+  --hud-bg:rgba(255,248,235,.90); --hud-card:rgba(244,226,195,.92);
+  --ink:#231814; --mute:#665041; --gold:#A36B16; --gold-hi:#8E5B16; --bronze:#8E5B16;
+  --crimson:#C42429; --crimson-hi:#B21E23; --jade:#145E39; --azure:#225DA8;
+  --shadow:0 10px 28px rgba(35,24,20,.14);
 }
 :root[data-theme="dark"]{
   --bg:#141016; --surface:#1E1820; --surface-2:#29212A; --border:#4A3724;
+  --hud-bg:rgba(30,24,32,.86); --hud-card:rgba(41,33,42,.90);
   --ink:#FFF6E3; --mute:#CBB99B; --gold:#D99B26; --gold-hi:#F3C15A; --bronze:#8E5B16;
   --crimson:#C42429; --crimson-hi:#E63946; --jade:#52D18C; --azure:#6EB2FF;
-  --glow:radial-gradient(circle at 78% 12%,rgba(217,155,38,.22),transparent 48%),radial-gradient(circle at 15% 18%,rgba(196,36,41,.20),transparent 46%);
-  --shadow:0 18px 42px rgba(0,0,0,.45);
+  --shadow:0 16px 40px rgba(0,0,0,.55);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);background-image:var(--glow);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;transition:background .25s,color .25s}
-main{max-width:1180px;margin:0 auto;padding:16px 16px 52px;display:grid;gap:14px}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
 h1,h2,h3{font-family:Georgia,"Palatino Linotype",serif;margin:0;letter-spacing:.02em}
-button,a.pillbtn{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:6px 13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .14s,border-color .14s,background .14s}
-button:hover,a.pillbtn:hover{border-color:var(--gold-hi);transform:translateY(-1px)}
-button[aria-pressed="true"],button.active,button.primary{background:var(--crimson);border-color:var(--gold-hi);color:#FFF6E3}
-button.done-btn{background:rgba(82,209,140,.18);border-color:var(--jade);color:var(--jade)}
-input[type="text"]{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;min-width:210px}
+button,a.btn{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:5px 11px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:transform .12s,border-color .15s,background .15s,box-shadow .15s;white-space:nowrap}
+button:hover,a.btn:hover{border-color:var(--gold-hi);transform:translateY(-1px)}
+button:active{transform:translateY(0) scale(.97)}
+button.primary,button[aria-pressed="true"]{background:var(--crimson);border-color:var(--gold);color:#FFF6E3}
+input[type="text"]{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--border);border-radius:999px;padding:5px 11px;min-width:0}
 input[type="text"]:focus{outline:none;border-color:var(--gold-hi)}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1.5px solid var(--bronze);border-radius:14px;box-shadow:var(--shadow)}
-.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:12px 16px;background:linear-gradient(135deg,rgba(41,33,42,.95),rgba(20,16,22,.98));color:#FFF6E3;border:1.5px solid var(--gold);border-radius:14px;box-shadow:var(--shadow)}
-.hud-item{display:grid;gap:4px}
-.hud-val{font-size:17px;font-weight:800;color:var(--gold-hi);font-variant-numeric:tabular-nums}
-.xp-bar{height:10px;border-radius:999px;background:#141016;border:1px solid var(--bronze);overflow:hidden}
-.xp-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--gold-hi),var(--jade));transition:width .3s ease}
-.brand{display:flex;align-items:center;gap:12px}
-.brand img{width:46px;height:46px;border-radius:10px;border:2px solid var(--gold);object-fit:cover;object-position:top center}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:12px;font-weight:600}
-.pill.crimson{background:var(--crimson);color:#FFF6E3;border-color:var(--gold-hi)}
-.pill.jade{background:rgba(82,209,140,.14);color:var(--jade);border-color:var(--jade)}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:15px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--crimson),var(--gold-hi),var(--bronze))}
-.hero-wrap{perspective:1000px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.hero-card{width:100%;max-width:340px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(155deg,#29212A,#141016);color:#FFF6E3;padding:12px;position:relative;transform-style:preserve-3d;transition:transform .14s ease-out;box-shadow:0 20px 38px rgba(0,0,0,.45)}
-.hero-card .sheen{position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(243,193,90,.28),transparent 58%)}
-.hero-frame{border-radius:11px;overflow:hidden;border:1.5px solid var(--bronze);aspect-ratio:4/3.4;background:#1b141a;display:grid;place-items:center}
-.hero-frame img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
-.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;transform:translateZ(20px)}
-.stat{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:7px 8px;text-align:center}
-.stat b{display:block;font-size:15px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:#CBB99B}
-.canvas-box{display:flex;flex-direction:column;gap:10px}
-canvas{width:100%;height:265px;border-radius:12px;border:1px solid var(--border);background:radial-gradient(circle at 50% 45%,#281D22,#141016);cursor:grab;display:block}
-canvas:active{cursor:grabbing}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
-.rigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px}
-.rig-btn{border-radius:12px;padding:10px;text-align:left;background:var(--surface-2);border:1.5px solid var(--border);display:grid;gap:4px}
-.rig-btn.on{border-color:var(--gold-hi);background:linear-gradient(145deg,rgba(196,36,41,.22),rgba(217,155,38,.12));box-shadow:0 0 0 2px rgba(243,193,90,.28)}
-.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bronze);background:#141016;color:#FFF6E3;overflow-x:auto;margin-top:10px}
-.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px;margin-top:12px}
-.quest{border:1.5px solid var(--border);border-radius:12px;padding:12px;background:var(--surface-2);display:grid;gap:8px;transition:border-color .16s}
-.quest.active{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(243,193,90,.24)}
-.quest.completed{border-color:var(--jade);background:linear-gradient(155deg,var(--surface-2),rgba(82,209,140,.08))}
-.quest-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.prompt-preview{background:#141016;color:#FFF6E3;border:1px solid var(--bronze);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;white-space:pre-wrap;word-break:break-word}
-.slider-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 12px}
-.slider-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
-.slider-box label{display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:4px}
-input[type="range"]{width:100%;accent-color:var(--gold)}
-.bars{display:grid;gap:8px}
-.bar-row{display:grid;grid-template-columns:160px 1fr 190px;align-items:center;gap:10px}
-.track{height:13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
-.fill{height:100%;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.2,1);background:linear-gradient(90deg,var(--crimson),var(--gold-hi))}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:12px}
-.apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
-.app-card{border:1px solid var(--border);border-radius:12px;padding:11px;background:var(--surface-2);display:grid;gap:5px}
-.app-card.hl{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold)}
-.mute{color:var(--mute);font-size:12px}
-@media (max-width:680px){.bar-row{grid-template-columns:1fr;gap:4px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+#arena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;z-index:1}
+#arena:active{cursor:grabbing}
+#arena.hovering{cursor:pointer}
+
+.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:5;display:flex;flex-direction:column;justify-content:space-between;padding:12px;gap:10px}
+.hud-layer > *{pointer-events:none}
+.hud-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;max-width:100%}
+.hud-island{pointer-events:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--hud-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid var(--border);border-top:3px solid var(--gold);border-radius:16px;padding:6px 10px;box-shadow:var(--shadow);max-width:100%}
+
+.hero-orb{position:relative;width:44px;height:44px;border-radius:12px;overflow:hidden;border:2px solid var(--gold);background:#1b141a;flex:0 0 auto;transition:transform .16s,box-shadow .16s}
+.hero-orb.flash{transform:scale(1.12);box-shadow:0 0 22px var(--gold-hi)}
+.hero-orb video,.hero-orb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.hero-lvl{position:absolute;right:2px;bottom:2px;background:#141016;color:#F3C15A;border:1px solid #8E5B16;border-radius:999px;font-size:10px;font-weight:800;padding:0 5px;line-height:1.35}
+
+.repo-form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.repo-input{width:176px;font-size:12px}
+.preset-row{display:flex;align-items:center;gap:4px}
+.chip-sm{padding:4px 8px;font-size:11px;border-radius:999px}
+.chip-sm.on{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold)}
+
+.stat-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stat-crystal{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:var(--hud-card);border:1px solid var(--border);font-size:12px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.jade{background:var(--jade)}
+.dot.gold{background:var(--gold)}
+.dot.azure{background:var(--azure)}
+.dot.crimson{background:var(--crimson)}
+.src-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--mute)}
+.src-badge.live{border-color:var(--jade);color:var(--jade)}
+
+.rig-strip{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.rig-btn{padding:4px 8px;font-size:12px;border-radius:999px;background:var(--hud-card);color:var(--ink)}
+.rig-btn.on{background:var(--crimson);border-color:var(--gold-hi);color:#FFF6E3}
+.rig-label{display:inline}
+
+.hud-bottom{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:780px;margin:0 auto}
+.target-bar{pointer-events:auto;display:flex;align-items:center;gap:8px;width:100%;background:var(--hud-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid var(--gold);border-radius:999px;padding:5px 10px;box-shadow:var(--shadow);min-width:0}
+.target-kind{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);flex:0 0 auto}
+.target-kind.threat{border-color:var(--crimson);color:var(--crimson-hi)}
+.target-kind.pr{border-color:var(--gold);color:var(--gold-hi)}
+.target-kind.guard{border-color:var(--jade);color:var(--jade)}
+.target-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13px}
+.target-nav{padding:3px 9px;font-size:12px;flex:0 0 auto}
+
+.spell-bar{pointer-events:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.spell-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--border);border-top:3px solid var(--gold);background:var(--hud-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:var(--shadow);text-align:left;min-width:0}
+.spell-card:hover{border-color:var(--gold-hi);transform:translateY(-2px);box-shadow:0 12px 26px rgba(217,155,38,.28)}
+.spell-card.fired{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade)}
+.spell-main{display:flex;align-items:center;gap:9px;min-width:0}
+.spell-ico{font-size:20px;line-height:1;flex:0 0 auto}
+.spell-txt{display:grid;min-width:0}
+.spell-txt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spell-txt span{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hotkey-pill{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--gold-hi);flex:0 0 auto}
+
+.toast{position:fixed;left:50%;top:82px;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;background:var(--hud-bg);border:1.5px solid var(--gold-hi);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:12px;box-shadow:var(--shadow);transition:opacity .18s,transform .18s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.codex-backdrop{position:fixed;inset:0;background:rgba(10,8,12,.52);z-index:29;opacity:0;pointer-events:none;transition:opacity .2s}
+.codex-backdrop.open{opacity:1;pointer-events:auto}
+.codex-drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100vw);background:var(--surface);color:var(--ink);border-left:2px solid var(--gold);z-index:30;transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
+.codex-drawer.open{transform:translateX(0)}
+.codex-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.codex-body{padding:14px 16px 28px;overflow-y:auto;display:grid;gap:14px;user-select:text;-webkit-user-select:text}
+.drawer-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;display:grid;gap:8px}
+.drawer-title{font-size:12px;font-weight:800;color:var(--gold-hi);text-transform:uppercase;letter-spacing:.05em}
+.code-pre{background:#141016;color:#FFF6E3;border:1px solid var(--bronze);border-radius:10px;padding:9px 10px;font-size:11px;line-height:1.45;white-space:pre-wrap;word-break:break-word;margin:0}
+.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.kv-tile{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 9px;display:grid;gap:2px}
+.kv-tile span{font-size:11px;color:var(--mute)}
+.kv-tile b{font-size:13px}
+.mini-list{display:grid;gap:6px}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12px}
+.mini-row a{color:var(--gold-hi);font-weight:700;text-decoration:none}
+.mini-row a:hover{text-decoration:underline}
+
+@media (max-width:860px){
+  .rig-label{display:none}
+  .repo-input{width:140px}
+}
+@media (max-width:600px){
+  .hud-layer{padding:8px;gap:6px}
+  .hud-island{padding:5px 8px;gap:6px;border-radius:12px}
+  .hero-orb{width:38px;height:38px}
+  .preset-row{display:none}
+  .spell-bar{gap:6px}
+  .spell-card{padding:8px 9px;border-radius:11px}
+  .spell-ico{font-size:16px}
+  .spell-txt b{font-size:12px}
+  .spell-txt span{display:none}
+  .hotkey-pill{display:none}
+  .stat-pills{gap:4px}
+  .stat-crystal{padding:3px 7px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
-<main>
-  <header class="topbar">
-    <div class="brand">
-      <img src="codysseus-hero.png" alt="Codysseus Hero Armor Emblem" onerror="this.style.display='none'">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h1 style="font-size:20px;color:var(--gold-hi)">CODYSSEUS ARENA</h1>
-          <span class="pill crimson">OPERATOR CONSOLE</span>
-          <span class="pill jade">Flat Sub / $0 Overage</span>
-        </div>
-        <div class="mute">Grand Objective: Higher Code &amp; Build Quality, Faster Build Speed, Lower Cost per Task across 6 desktop apps</div>
+<canvas id="arena" aria-label="Interactive 3D Repo Citadel Arena"></canvas>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="hud-layer">
+  <header class="hud-top">
+    <div class="hud-island">
+      <div class="hero-orb" id="hero-orb">
+        <video id="hero-video" autoplay loop muted playsinline poster="/codysseus-hero.png" aria-label="Codysseus Hero Champion">
+          <source src="/codysseus-hero-loop.mp4" type="video/mp4">
+          <img src="/codysseus-hero.png" alt="Codysseus Hero Champion">
+        </video>
+        <span class="hero-lvl mono" id="hud-lvl">LVL 5</span>
+      </div>
+
+      <form class="repo-form" id="repo-form">
+        <input id="repo-input" class="repo-input mono" type="text" value="SoulCraft-Org/codysseus" spellcheck="false" aria-label="GitHub repository owner and name">
+        <button id="btn-go" type="submit" class="primary chip-sm">Go</button>
+        <button id="btn-sync" type="button" class="chip-sm" title="Refresh live GitHub state">Sync</button>
+      </form>
+
+      <div class="preset-row" id="preset-row">
+        <button type="button" class="chip-sm on" data-repo="SoulCraft-Org/codysseus">codysseus</button>
+        <button type="button" class="chip-sm" data-repo="SoulCraft-Org/git-crafter">git-crafter</button>
+        <button type="button" class="chip-sm" data-repo="SoulCraft-Org/compute-crafter">compute</button>
+      </div>
+
+      <div class="stat-pills">
+        <span class="stat-crystal mono" title="Guards and CI Health"><span class="dot jade" id="dot-q"></span><span id="hud-q">Q 96</span></span>
+        <span class="stat-crystal mono" title="Ship Flow and PRs"><span class="dot gold"></span><span id="hud-s">S 100</span></span>
+        <span class="stat-crystal mono" title="Zero Overage Cap"><span class="dot azure"></span><span id="hud-c">$0</span></span>
+        <span class="src-badge mono live" id="hud-src">Live</span>
       </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="pillbtn" href="https://codysseus.dev">🌐 codysseus.dev</a>
-      <a class="pillbtn" href="https://codysseus.dev/quality">📊 Quality</a>
-      <a class="pillbtn" href="https://codysseus.dev/github">🧱 GitHub</a>
-      <button id="btn-theme" type="button">Theme: Dark Forge</button>
-      <button id="btn-motion" type="button" aria-pressed="true">Motion: On</button>
+
+    <div class="hud-island">
+      <nav class="rig-strip" id="rig-strip" aria-label="Desktop Coding Apps"></nav>
+      <button id="btn-install-rig" type="button" class="chip-sm primary" title="Copy setup command for selected desktop app">Install</button>
+      <button id="btn-sfx" type="button" class="chip-sm" aria-pressed="false" title="Toggle Web Audio SFX">SFX: Off</button>
+      <button id="btn-motion" type="button" class="chip-sm" aria-pressed="true" title="Toggle 3D Motion">3D: On</button>
+      <button id="btn-theme" type="button" class="chip-sm" title="Switch Dark Forge or Warm Dawn">Dawn</button>
+      <button id="btn-codex" type="button" class="chip-sm" title="Open Codex and Details">Codex</button>
     </div>
   </header>
 
-  <section class="hud" aria-label="Operator HUD">
-    <div class="hud-item">
-      <span style="font-size:11px;color:#CBB99B">OPERATOR RANK</span>
-      <span id="hud-rank" class="hud-val">L1 Initiate</span>
+  <main class="hud-bottom">
+    <div class="target-bar" aria-label="Locked 3D Target">
+      <button id="btn-prev-target" type="button" class="target-nav" aria-label="Previous Target">&lt;</button>
+      <span class="target-kind threat mono" id="target-kind">ISSUE #217</span>
+      <span class="target-title" id="target-title">Loading citadel targets...</span>
+      <a id="target-link" class="btn target-nav" href="https://github.com/SoulCraft-Org/codysseus" target="_blank" rel="noopener" aria-label="Open on GitHub">&#8599;</a>
+      <button id="btn-next-target" type="button" class="target-nav" aria-label="Next Target">&gt;</button>
     </div>
-    <div class="hud-item">
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:#CBB99B">
-        <span>FORGE XP</span>
-        <span id="hud-xp-text" class="mono">0 / 600 XP</span>
-      </div>
-      <div class="xp-bar"><div id="hud-xp-fill" class="xp-fill" style="width:0%"></div></div>
-    </div>
-    <div class="hud-item">
-      <span style="font-size:11px;color:#CBB99B">ACTIVE DESKTOP RIG</span>
-      <span id="hud-rig" class="hud-val">🚀 Antigravity</span>
-    </div>
-    <div class="hud-item">
-      <span style="font-size:11px;color:#CBB99B">QUESTS CLEARED</span>
-      <span id="hud-quests" class="hud-val">0 / 6 Stages</span>
-    </div>
-    <div class="hud-item" style="align-items:end">
-      <button id="btn-reset-xp" type="button" style="justify-self:end;font-size:12px">↺ Reset Run</button>
-    </div>
-  </section>
 
-  <section class="panel">
-    <div class="controls">
-      <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">1. Select Desktop Coding Rig (6 Equal Peers)</h2>
-        <div class="mute">Switch your active app to generate tailored install commands, rule caps, and agent prompts</div>
-      </div>
-      <label class="controls" style="gap:6px">
-        <span class="mute">Target Repo</span>
-        <input id="repo-input" type="text" value="SoulCraft-Org/codysseus" spellcheck="false" aria-label="Target GitHub repository">
-      </label>
-    </div>
-    <div class="rigs" id="rig-grid"></div>
-    <div class="codebox">
-      <code id="rig-cmd" class="mono"></code>
-      <button id="btn-copy-rig" type="button">📋 Equip (+20 XP)</button>
-    </div>
-    <div id="rig-specs" class="mute" style="margin-top:8px"></div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">2. Playable Autonomous Coding Quests</h2>
-        <div class="mute">Copy ready-to-run prompts or CLI commands for your chosen desktop app and clear each build stage</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button id="btn-next-quest" type="button">Next Quest ▶</button>
-      </div>
-    </div>
-    <div class="quests" id="quest-grid"></div>
-    <div class="prompt-preview mono" id="quest-preview"></div>
-  </section>
-
-  <section class="grid-2">
-    <article class="panel hero-wrap">
-      <div class="controls" style="width:100%">
-        <h2 style="font-size:16px;color:var(--gold-hi)">Hero Rig Emblem</h2>
-        <span class="pill" id="hero-rig-badge">Antigravity Rig</span>
-      </div>
-      <div class="hero-card" id="hero-card">
-        <div class="sheen"></div>
-        <div class="hero-frame">
-          <video autoplay loop muted playsinline poster="codysseus-hero.png" aria-label="Animated Hero Armor Codysseus" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block">
-            <source src="codysseus-hero-loop.mp4" type="video/mp4">
-          </video>
+    <div class="spell-bar" aria-label="Citadel Action Cards">
+      <button type="button" class="spell-card" data-spell="plan">
+        <div class="spell-main">
+          <span class="spell-ico" aria-hidden="true">&#128506;</span>
+          <div class="spell-txt">
+            <b>Scout Plan</b>
+            <span>Copy DAG + Fix Plan</span>
+          </div>
         </div>
-        <div class="hero-stats">
-          <div class="stat"><b id="card-lvl">L1</b><span>Operator Rank</span></div>
-          <div class="stat"><b>481</b><span>Skill Tokens</span></div>
-          <div class="stat"><b>6 Apps</b><span>Synced Packs</span></div>
+        <span class="hotkey-pill mono">1</span>
+      </button>
+
+      <button type="button" class="spell-card" data-spell="fix">
+        <div class="spell-main">
+          <span class="spell-ico" aria-hidden="true">&#9876;</span>
+          <div class="spell-txt">
+            <b>Build Branch</b>
+            <span>Copy Worker Prompt</span>
+          </div>
         </div>
-      </div>
-    </article>
+        <span class="hotkey-pill mono">2</span>
+      </button>
 
-    <article class="panel canvas-box">
-      <div class="controls">
-        <h2 style="font-size:16px;color:var(--gold-hi)">3D Forge Core (Powered by Completed Quests)</h2>
-        <button id="btn-spark" type="button">🔥 Pulse Forge (+5 XP)</button>
-      </div>
-      <canvas id="forge-canvas" width="540" height="265" aria-label="Interactive 3D bronze crest synced to completed quests"></canvas>
-      <div class="controls">
-        <label style="display:flex;align-items:center;gap:8px;flex:1;min-width:180px">
-          <span class="mute">Core Spin</span>
-          <input id="orbit-speed" type="range" min="0" max="30" value="11" style="flex:1">
-        </label>
-        <span class="mute">Drag 3D core to inspect</span>
-      </div>
-    </article>
-  </section>
+      <button type="button" class="spell-card" data-spell="ship">
+        <div class="spell-main">
+          <span class="spell-ico" aria-hidden="true">&#128737;</span>
+          <div class="spell-txt">
+            <b>Review &amp; Ship</b>
+            <span>Copy Audit + Merge</span>
+          </div>
+        </div>
+        <span class="hotkey-pill mono">3</span>
+      </button>
+    </div>
+  </main>
+</div>
 
-  <section class="panel">
-    <div class="controls">
-      <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">3. Frontier + Open-Weight Model Router</h2>
-        <div class="mute">Rank Coding Agent Index v2.1 candidates under flat subscription / $0 overage rules (read 2026-11-28)</div>
+<div class="codex-backdrop" id="codex-backdrop"></div>
+<aside class="codex-drawer" id="codex-drawer" aria-label="Citadel Codex and Setup" aria-hidden="true">
+  <div class="codex-head">
+    <h2 style="font-size:17px;color:var(--gold-hi)">CITADEL CODEX</h2>
+    <button id="btn-close-codex" type="button" class="chip-sm">Close</button>
+  </div>
+  <div class="codex-body">
+    <div class="drawer-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span class="drawer-title" id="codex-rig-title">Desktop App Setup</span>
+        <button id="btn-copy-setup" type="button" class="chip-sm">Copy Setup</button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="model-filters">
-        <button data-f="all" class="active" type="button">All (5)</button>
-        <button data-f="frontier" type="button">Frontier (2)</button>
-        <button data-f="open" type="button">Open-Weight (3)</button>
-        <button id="btn-reset-w" type="button">Reset</button>
+      <pre class="code-pre mono" id="codex-setup-cmd"></pre>
+      <div style="font-size:11px;color:var(--mute)" id="codex-rig-meta"></div>
+    </div>
+
+    <div class="drawer-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span class="drawer-title">Armed Target Prompt</span>
+        <button id="btn-copy-prompt" type="button" class="chip-sm">Copy Prompt</button>
+      </div>
+      <pre class="code-pre mono" id="codex-prompt-text"></pre>
+    </div>
+
+    <div class="drawer-box">
+      <span class="drawer-title">Add Private Repo Target (Local 3D)</span>
+      <form id="custom-quest-form" style="display:flex;gap:6px">
+        <input id="custom-quest-input" type="text" placeholder="e.g. Add unit tests" maxlength="72" style="flex:1">
+        <button type="submit" class="primary chip-sm">Spawn</button>
+      </form>
+      <div class="mini-list" id="custom-quest-list"></div>
+    </div>
+
+    <div class="drawer-box">
+      <span class="drawer-title">Live Repo Telemetry</span>
+      <div class="kv-grid" id="codex-telemetry"></div>
+    </div>
+
+    <div class="drawer-box">
+      <span class="drawer-title">Model Peers ($0 Overage, 2026-11-28)</span>
+      <div class="mini-list" id="codex-models"></div>
+    </div>
+
+    <div class="drawer-box">
+      <span class="drawer-title">Audited Safe Plugins (2026-11-29)</span>
+      <div class="mini-list" id="codex-plugins"></div>
+    </div>
+
+    <div class="drawer-box">
+      <span class="drawer-title">Surfaces</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <a class="btn chip-sm" href="https://codysseus.dev/" target="_blank" rel="noopener">codysseus.dev</a>
+        <a class="btn chip-sm" href="https://codysseus.dev/quality" target="_blank" rel="noopener">Quality Score</a>
+        <a class="btn chip-sm" href="https://codysseus.dev/process" target="_blank" rel="noopener">Loop Process</a>
+        <a class="btn chip-sm" href="https://github.com/SoulCraft-Org/codysseus" target="_blank" rel="noopener">GitHub Repo</a>
       </div>
     </div>
-    <div class="slider-row">
-      <div class="slider-box">
-        <label><span>🏆 Quality Weight</span><span id="w-q-v" class="mono">50%</span></label>
-        <input id="w-q" type="range" min="0" max="100" value="50">
-      </div>
-      <div class="slider-box">
-        <label><span>⚡ Speed Weight</span><span id="w-s-v" class="mono">25%</span></label>
-        <input id="w-s" type="range" min="0" max="100" value="25">
-      </div>
-      <div class="slider-box">
-        <label><span>🪙 Thrift Weight</span><span id="w-c-v" class="mono">25%</span></label>
-        <input id="w-c" type="range" min="0" max="100" value="25">
-      </div>
-    </div>
-    <div class="bars" id="model-bars"></div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">4. Audited Plugin Security &amp; Ecosystem Catalog (2026-11-29)</h2>
-        <div class="mute">Verified static scan across pinned SHAs: zero third-party hooks, MCP servers, or hidden Unicode installed</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="audit-filters">
-        <button class="active" type="button" data-af="all">All (8)</button>
-        <button type="button" data-af="safe">Tier 1 Safe</button>
-        <button type="button" data-af="baked">Baked In (0 Hooks)</button>
-        <button type="button" data-af="guarded">Opt-In / Rejected</button>
-      </div>
-    </div>
-    <div class="apps-grid" id="audit-grid"></div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">Crafter Boundaries</h2>
-        <div class="mute">Zero metric overlap between Codysseus, Git Crafter, Compute Crafter, and Cloudflare</div>
-      </div>
-    </div>
-    <div class="apps-grid" id="eco-grid"></div>
-  </section>
-</main>
+  </div>
+</aside>
 
 <script>
 const RIGS = [
   {
-    id: "agy", name: "Antigravity", icon: "🚀",
-    rule: "AGENTS.md (24 KB / 20k tok)", skills: ".agents/skills/", mcp: "mcp_config.json",
-    store: "Transcripts & step durations",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/"
+    id: "agy", short: "Agy", name: "Antigravity", icon: "\uD83D\uDE80", rgb: [110, 178, 255],
+    rule: "AGENTS.md (24 KB cap)", skills: "agents skills folder",
+    cmd: "gh repo clone SoulCraft-Org/codysseus codysseus-pack && cp -R codysseus-pack/plugin/skills/* .agents/skills/"
   },
   {
-    id: "opencode", name: "OpenCode", icon: "⚡",
-    rule: "AGENTS.md + instructions", skills: ".opencode/skills/", mcp: "opencode.json",
-    store: "opencode.db SQLite + /stats",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .opencode/skills/"
+    id: "opencode", short: "OpenCode", name: "OpenCode", icon: "\u26A1", rgb: [243, 193, 90],
+    rule: "AGENTS.md + instructions", skills: "opencode skills folder",
+    cmd: "gh repo clone SoulCraft-Org/codysseus codysseus-pack && cp -R codysseus-pack/plugin/skills/* .opencode/skills/"
   },
   {
-    id: "ollama", name: "Ollama", icon: "🦙",
-    rule: "AGENTS.md + Modelfile system", skills: "Modelfile tools", mcp: "localhost:11434 + Cloud",
-    store: "/api/chat duration + /api/usage",
-    cmd: "ollama ls && curl -s http://localhost:11434/api/tags | head -c 200"
-  },
-  {
-    id: "goose", name: "Goose", icon: "🪶",
-    rule: ".goosehints + AGENTS.md", skills: "YAML recipes", mcp: "extensions",
-    store: "sessions.db SQLite + OTEL",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .goosehints"
-  },
-  {
-    id: "zed", name: "Zed", icon: "⚙️",
-    rule: ".rules > AGENTS.md", skills: "Slash commands", mcp: "context_servers",
-    store: "Zed db/0-*/db.sqlite",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .rules"
-  },
-  {
-    id: "claude", name: "Claude Desktop", icon: "🏛️",
-    rule: "CLAUDE.md (@AGENTS.md <= 200L)", skills: "codysseus plugin", mcp: "Connectors & CLI",
-    store: "~/.claude/projects/*.jsonl",
+    id: "claude", short: "Claude", name: "Claude Desktop", icon: "\uD83C\uDFDB\uFE0F", rgb: [82, 209, 140],
+    rule: "CLAUDE.md (<= 200L)", skills: "codysseus plugin",
     cmd: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus"
+  },
+  {
+    id: "goose", short: "Goose", name: "Goose", icon: "\uD83E\uDEB6", rgb: [217, 155, 38],
+    rule: ".goosehints + AGENTS.md", skills: "YAML recipes",
+    cmd: "gh repo clone SoulCraft-Org/codysseus codysseus-pack && cp codysseus-pack/AGENTS.md .goosehints"
+  },
+  {
+    id: "zed", short: "Zed", name: "Zed", icon: "\u2699\uFE0F", rgb: [168, 198, 232],
+    rule: ".rules + AGENTS.md", skills: "Slash commands",
+    cmd: "gh repo clone SoulCraft-Org/codysseus codysseus-pack && cp codysseus-pack/AGENTS.md .rules"
+  },
+  {
+    id: "ollama", short: "Ollama", name: "Ollama", icon: "\uD83E\uDD99", rgb: [230, 88, 92],
+    rule: "AGENTS.md + Modelfile", skills: "Open-weight local + cloud",
+    cmd: "ollama ls && ollama pull kimi-k2.5:cloud"
   }
 ];
 
-const QUESTS = [
-  {
-    id: "plan", n: "1", icon: "🗺️", title: "Visual Plan & Graph",
-    goal: "Map tasks, risk odds, and isolated slices before coding",
-    cli: (r) => `gh issue list --repo ${r} --state open --limit 20`,
-    prompt: (rig, r) => `[${rig.name} | ${r}] Build a visual plan with Mermaid DAG, metrics table, and PR-sized tasks. Decide routine engineering calls autonomously; ask only for vision, billing, sign-in, or destructive deletes.`
-  },
-  {
-    id: "build", n: "2", icon: "⚒️", title: "Worktree & Tests",
-    goal: "Code inside an isolated branch and verify local single-file tests",
-    cli: () => `git checkout -b feat/task && node --test tests/public.test.mjs`,
-    prompt: (rig, r) => `[${rig.name} | ${r}] Work on a fresh feature branch from main using ${rig.rule}. Run fast local tests first, keep diffs scoped, zero em dashes, zero secrets.`
-  },
-  {
-    id: "review", n: "3", icon: "🛡️", title: "Fresh AI Audit",
-    goal: "Run one fresh independent review pinned to exact head SHA",
-    cli: (r) => `SHA=$(git rev-parse HEAD) && gh pr diff --repo ${r} | head -n 80`,
-    prompt: (rig, r) => `[${rig.name} | ${r}] Audit the PR diff at pinned head SHA as a fresh reviewer. Check correctness, tests, secrets, privacy, and desktop neutrality. Return MERGE <sha> or BLOCK <sha> with exact fixes.`
-  },
-  {
-    id: "merge", n: "4", icon: "🚦", title: "CI & Pinned Merge",
-    goal: "Watch CI once, post pinned verdict, squash-merge safely",
-    cli: (r) => `gh pr checks --repo ${r} --watch --interval 30 && gh pr merge --repo ${r} --squash --match-head-commit $(git rev-parse HEAD)`,
-    prompt: (rig, r) => `[${rig.name} | ${r}] Wait for green CI checks, post "Review: MERGE at <40-hex-sha>", and enqueue squash-merge with --match-head-commit (never push main or force-push).`
-  },
-  {
-    id: "deploy", n: "5", icon: "☁️", title: "Cloudflare Edge Ship",
-    goal: "Deploy Worker assets on flat/free tier and verify live HTTP",
-    cli: () => `wrangler deploy --config site/wrangler.jsonc && curl -sS https://codysseus.dev/healthz`,
-    prompt: (rig, r) => `[${rig.name} | ${r}] Deploy updated edge assets via wrangler on $0 / flat subscription tier, verify HTTP 200 and /healthz ok:true, and confirm GitHub Pages deployment.`
-  },
-  {
-    id: "score", n: "6", icon: "📊", title: "Telemetry & Hygiene",
-    goal: "Collect client telemetry and update Issues vs Project board",
-    cli: (r) => `gh issue list --repo ${r} --state open && node tests/maps.check.mjs`,
-    prompt: (rig, r) => `[${rig.name} | ${r}] Verify ${rig.skills} and ${rig.store}, record bugs/fixes as Issues, record features/improvements on the Project board, and keep score gaps closed.`
-  }
+const MODEL_PEERS = [
+  { name: "Gemini 4 Neon", note: "Frontier | Q:59 | 30.5m" },
+  { name: "Fable 5.2", note: "Frontier | Q:58 | 53.3m" },
+  { name: "Kimi K3.1 Pro", note: "Open-Weight | Q:49 | Free/Sub" },
+  { name: "Mistral Large 4", note: "Open-Weight | Q:41 | 1.34x cost" },
+  { name: "OpenCode GLM-5.3", note: "Open-Weight | Q:40 | Cloud Free" }
 ];
 
-const MODELS = [
-  { name: "Gemini 4 Neon", kind: "frontier", q: 59, t: 30.5, c: 6.86, badge: "Frontier" },
-  { name: "Fable 5.2", kind: "frontier", q: 58, t: 53.3, c: 15.47, badge: "Frontier" },
-  { name: "Kimi K3.1 Pro", kind: "open", q: 49, t: 41.8, c: 2.94, badge: "Open-Weight" },
-  { name: "Mistral Large 4", kind: "open", q: 41, t: 49.0, c: 1.34, badge: "Open-Weight" },
-  { name: "OpenCode GLM-5.3", kind: "open", q: 40, t: 52.8, c: 5.41, badge: "Open-Weight" }
+const SAFE_PLUGINS = [
+  { repo: "VoltAgent/awesome-design-md", sha: "fcc7028", tag: "Tier 1 Safe" },
+  { repo: "aicodeking/leanrea", sha: "09ba4aa", tag: "8 KB CLI" },
+  { repo: "mattpocock/skills", sha: "bbadaa6", tag: "TDD Skill" },
+  { repo: "JuliusBrussee/caveman", sha: "e74a11c", tag: "0 Hooks Baked" },
+  { repo: "DietrichGebert/ponytail", sha: "ebd8654", tag: "0 Hooks Baked" }
 ];
 
-const CRAFTERS = [
-  { name: "Codysseus", icon: "⚔️", cap: "Desktop Apps Pack", skills: "6 client adapters", mcp: "Rules & guardrails", source: "desktop-clients pack", hl: true },
-  { name: "Git Crafter", icon: "🧱", cap: "GitHub Engine", skills: "ci-standard & pages", mcp: "11 repo targets", source: "PRs, CI, security" },
-  { name: "Compute Crafter", icon: "🔋", cap: "Open-Weight Routing", skills: "HF / Ollama / Workers AI", mcp: "$0 spend caps", source: "Flat plans & free credits" },
-  { name: "Cloudflare Workers", icon: "☁️", cap: "Edge Delivery", skills: "codysseus.dev & .app", mcp: "wrangler CLI", source: "/healthz & static assets" }
-];
+const FALLBACK_REPO_SNAPSHOT = {
+  repo: "SoulCraft-Org/codysseus",
+  sourceLabel: "Cached 2026-11-29",
+  stars: 1,
+  openIssuesCount: 11,
+  openPrsCount: 0,
+  guards: [
+    { id: "guard:AGENTS.md", file: "AGENTS.md", label: "AGENTS.md Rules", ok: true },
+    { id: "guard:DESIGN.md", file: "DESIGN.md", label: "DESIGN.md Contract", ok: true },
+    { id: "guard:tests", file: "tests", label: "Tests Directory", ok: true },
+    { id: "guard:.github", file: ".github", label: "CI Workflows", ok: true },
+    { id: "guard:ci", file: "CI Run", label: "Latest CI Green", ok: true, runName: "Code Quality: Push on main", conclusion: "success" }
+  ],
+  issues: [
+    { id: "issue:217", kind: "ISSUE", num: 217, title: "Pages: a build-only workflow for private repos", url: "https://github.com/SoulCraft-Org/codysseus/issues/217" },
+    { id: "issue:170", kind: "ISSUE", num: 170, title: "Quality page: file one issue per missed metric", url: "https://github.com/SoulCraft-Org/codysseus/issues/170" },
+    { id: "issue:167", kind: "ISSUE", num: 167, title: "Code Project: read draft-first share over REST", url: "https://github.com/SoulCraft-Org/codysseus/issues/167" },
+    { id: "issue:166", kind: "ISSUE", num: 166, title: "Plugin guard hooks: public write & deny-list", url: "https://github.com/SoulCraft-Org/codysseus/issues/166" },
+    { id: "issue:162", kind: "ISSUE", num: 162, title: "Loopback bridge: stateful handshake & stalls", url: "https://github.com/SoulCraft-Org/codysseus/issues/162" },
+    { id: "issue:161", kind: "ISSUE", num: 161, title: "Collectors for Allow card and Projects list", url: "https://github.com/SoulCraft-Org/codysseus/issues/161" }
+  ],
+  qualityScore: 96,
+  speedScore: 100
+};
 
-const AUDITED_PLUGINS = [
-  { repo: "VoltAgent/awesome-design-md", sha: "fcc7028493", cat: "safe", badge: "Tier 1 Safe", badgeCls: "jade", lic: "MIT", impact: "Quality (CSS/UI)", note: "0 code/hooks/MCP across 169 Markdown files. Root DESIGN.md contract adopted natively." },
-  { repo: "aicodeking/leanrea", sha: "09ba4aa021", cat: "safe", badge: "Tier 1 Safe", badgeCls: "jade", lic: "MIT", impact: "Speed + Cost", note: "8,369 B pure CLI SKILL.md, 0 hooks/MCP. Replaces 207-tool REA MCP on demand." },
-  { repo: "mattpocock/skills", sha: "bbadaa631c", cat: "safe", badge: "Tier 1 Safe", badgeCls: "jade", lic: "MIT", impact: "Quality (TDD)", note: "0 hooks/MCP/Unicode across audited skills. Cherry-pick tdd and diagnosing-bugs only." },
-  { repo: "JuliusBrussee/caveman", sha: "e74a11ccdb", cat: "baked", badge: "Baked In (0 Hooks)", badgeCls: "jade", lic: "Apache-2.0", impact: "Cost + Speed", note: "Upstream uses Node hooks; safe reply-compression rules baked into plain-voice." },
-  { repo: "DietrichGebert/ponytail", sha: "ebd8654c2c", cat: "baked", badge: "Baked In (0 Hooks)", badgeCls: "jade", lic: "MIT", impact: "Quality + Cost", note: "Upstream ships hooks and optional webhook; smallest-diff rules baked into merge." },
-  { repo: "Graphify-Labs/graphify", sha: "5d962d2da8", cat: "guarded", badge: "Tier 2 Opt-In", badgeCls: "", lic: "Apache-2.0", impact: "Quality + Speed", note: "Ships hooks/hooks.json, 50.8 KB skill, and uvx graphifyy MCP; pin before enabling." },
-  { repo: "Leonxlnx/taste-skill", sha: "952435f63a", cat: "guarded", badge: "Rejected", badgeCls: "crimson", lic: "MIT", impact: "Blocked Cap", note: "Embeds Stop shell hook gate.mjs, 31 KB skill, and blocked vendor reference. Use DESIGN.md." },
-  { repo: "morluto/rea", sha: "4dafa3a58e", cat: "guarded", badge: "Skip Always-On", badgeCls: "crimson", lic: "MIT", impact: "Token Bloat", note: "482k stars, but 207 MCP tools exhaust always-on token caps; prefer 8 KB leanrea." }
-];
+const CITADEL_STATE_STORE = "codysseus.citadel.state.v1";
+const CITADEL_CACHE_STORE = "codysseus.citadel.cache.v1";
 
-const RANKS = [
-  [0, "L1 Initiate"],
-  [150, "L2 Forgehand"],
-  [300, "L3 Shieldbearer"],
-  [450, "L4 Warlord"],
-  [600, "L5 Codysseus"]
-];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const validRepo = (s) => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(s || "").trim());
+const safeRepo = (s) => (validRepo(s) ? String(s).trim() : "SoulCraft-Org/codysseus");
+const safeGhUrl = (u) => (/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[^\s"<>]*)?$/.test(String(u || "")) ? String(u) : "https://github.com/SoulCraft-Org/codysseus");
 
-const ARENA_STORAGE = "codysseus.arena.progress";
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-const safeRepo = (v) => (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(v.trim()) ? v.trim() : "SoulCraft-Org/codysseus");
-
-function loadState() {
+function loadJson(store, fb) {
   try {
-    const raw = JSON.parse(localStorage.getItem(ARENA_STORAGE) || "{}");
-    return {
-      rigId: RIGS.some((r) => r.id === raw.rigId) ? raw.rigId : "agy",
-      activeQuest: Number.isInteger(raw.activeQuest) && raw.activeQuest >= 0 && raw.activeQuest < QUESTS.length ? raw.activeQuest : 0,
-      xp: Number.isFinite(raw.xp) ? Math.max(0, raw.xp) : 0,
-      done: Array.isArray(raw.done) ? raw.done.filter((id) => QUESTS.some((q) => q.id === id)) : [],
-      repo: typeof raw.repo === "string" ? safeRepo(raw.repo) : "SoulCraft-Org/codysseus"
-    };
+    const v = JSON.parse(localStorage.getItem(store) || "null");
+    return v && typeof v === "object" ? v : fb;
   } catch {
-    return { rigId: "agy", activeQuest: 0, xp: 0, done: [], repo: "SoulCraft-Org/codysseus" };
+    return fb;
   }
 }
-const state = loadState();
-const saveState = () => { try { localStorage.setItem(ARENA_STORAGE, JSON.stringify(state)); } catch {} };
+function saveJson(store, val) {
+  try { localStorage.setItem(store, JSON.stringify(val)); } catch {}
+}
 
-let motionOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let modelFilter = "all";
-let auditFilter = "all";
-let rotX = 0.35, rotY = 0.55, drag = false, px = 0, py = 0;
-let sparks = [];
+const persisted = loadJson(CITADEL_STATE_STORE, {});
+const state = {
+  rigId: RIGS.some((r) => r.id === persisted.rigId) ? persisted.rigId : "agy",
+  repo: safeRepo(persisted.repo),
+  theme: persisted.theme === "light" ? "light" : "dark",
+  sfxOn: false,
+  motionOn: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  codexOpen: false,
+  customQuests: Array.isArray(persisted.customQuests) ? persisted.customQuests.slice(0, 6).map((q) => ({
+    id: String(q.id || "custom:" + Math.random()),
+    title: String(q.title || "Custom Task").slice(0, 72)
+  })) : [],
+  selectedTargetId: null,
+  lastSpell: "plan",
+  lastPrompt: ""
+};
+function persistState() {
+  saveJson(CITADEL_STATE_STORE, {
+    rigId: state.rigId,
+    repo: state.repo,
+    theme: state.theme,
+    customQuests: state.customQuests
+  });
+}
+
+document.documentElement.setAttribute("data-theme", state.theme);
+
+let snapshot = loadJson(CITADEL_CACHE_STORE + ":" + state.repo.toLowerCase(), null) || (state.repo === "SoulCraft-Org/codysseus" ? FALLBACK_REPO_SNAPSHOT : null);
+if (!snapshot) {
+  snapshot = {
+    repo: state.repo,
+    sourceLabel: "Cached",
+    stars: 0,
+    openIssuesCount: 0,
+    openPrsCount: 0,
+    guards: [
+      { id: "guard:AGENTS.md", file: "AGENTS.md", label: "AGENTS.md Rules", ok: false },
+      { id: "guard:DESIGN.md", file: "DESIGN.md", label: "DESIGN.md Contract", ok: false },
+      { id: "guard:tests", file: "tests", label: "Tests Directory", ok: false },
+      { id: "guard:.github", file: ".github", label: "CI Workflows", ok: false },
+      { id: "guard:ci", file: "CI Run", label: "Latest CI Green", ok: false, runName: "None", conclusion: "pending" }
+    ],
+    issues: [],
+    qualityScore: 20,
+    speedScore: 100
+  };
+}
+
+let audioCtx = null;
+function playTone(kind) {
+  if (!state.sfxOn) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (kind === "lock") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      osc.start(now); osc.stop(now + 0.1);
+    } else if (kind === "cast") {
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+      gain.gain.setValueAtTime(0.055, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      osc.start(now); osc.stop(now + 0.23);
+    } else if (kind === "victory") {
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, now + i * 0.07);
+        g.gain.setValueAtTime(0.045, now + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 0.28);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.3);
+      });
+    } else {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, now);
+      gain.gain.setValueAtTime(0.03, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+      osc.start(now); osc.stop(now + 0.07);
+    }
+  } catch {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const getRig = () => RIGS.find((r) => r.id === state.rigId) || RIGS[0];
-const rankFor = (xp) => {
-  let out = RANKS[0][1];
-  for (const [min, label] of RANKS) if (xp >= min) out = label;
-  return out;
-};
-function addXp(amount, burst = true) {
-  state.xp += amount;
-  saveState();
-  renderHud();
-  if (burst) spawnSparks(22, true);
+
+function buildTargetList() {
+  const list = [];
+  for (const q of state.customQuests) {
+    list.push({
+      id: q.id,
+      kind: "CUSTOM",
+      badgeClass: "pr",
+      tag: "CUSTOM",
+      title: q.title,
+      short: "TASK",
+      url: `https://github.com/${snapshot.repo}`,
+      ok: false
+    });
+  }
+  for (const iss of (snapshot.issues || [])) {
+    list.push({
+      id: iss.id,
+      kind: iss.kind,
+      badgeClass: iss.kind === "PR" ? "pr" : "threat",
+      tag: `${iss.kind} #${iss.num}`,
+      title: iss.title,
+      short: (iss.kind === "PR" ? "PR#" : "#") + iss.num,
+      url: safeGhUrl(iss.url),
+      ok: false
+    });
+  }
+  const missingGuards = (snapshot.guards || []).filter((g) => !g.ok);
+  const okGuards = (snapshot.guards || []).filter((g) => g.ok);
+  for (const g of [...missingGuards, ...okGuards]) {
+    list.push({
+      id: g.id,
+      kind: g.ok ? "GUARD" : "BREACH",
+      badgeClass: g.ok ? "guard" : "threat",
+      tag: g.ok ? "GUARD OK" : "MISSING",
+      title: g.file === "CI Run" ? `CI Workflow: ${g.conclusion || "none"}` : `${g.file} (${g.label})`,
+      short: g.file.replace(".md", "").toUpperCase(),
+      url: `https://github.com/${snapshot.repo}`,
+      ok: g.ok
+    });
+  }
+  return list;
 }
 
-const repoInput = document.getElementById("repo-input");
-repoInput.value = state.repo;
-repoInput.addEventListener("input", () => {
-  state.repo = safeRepo(repoInput.value);
-  saveState();
-  renderQuests();
-});
-
-document.getElementById("btn-reset-xp").onclick = () => {
-  state.xp = 0;
-  state.done = [];
-  state.activeQuest = 0;
-  saveState();
-  renderHud();
-  renderQuests();
-};
-
-const btnTheme = document.getElementById("btn-theme");
-btnTheme.onclick = () => {
-  const dark = document.documentElement.getAttribute("data-theme") === "dark";
-  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
-  btnTheme.textContent = dark ? "Theme: Warm Dawn" : "Theme: Dark Forge";
-};
-
-const btnMotion = document.getElementById("btn-motion");
-btnMotion.setAttribute("aria-pressed", String(motionOn));
-btnMotion.textContent = motionOn ? "Motion: On" : "Motion: Paused";
-btnMotion.onclick = () => {
-  motionOn = !motionOn;
-  btnMotion.setAttribute("aria-pressed", String(motionOn));
-  btnMotion.textContent = motionOn ? "Motion: On" : "Motion: Paused";
-};
-
-function renderHud() {
-  const rank = rankFor(state.xp);
-  const rig = getRig();
-  document.getElementById("hud-rank").textContent = rank;
-  document.getElementById("hud-xp-text").textContent = `${state.xp} / 600 XP`;
-  document.getElementById("hud-xp-fill").style.width = `${Math.min(100, (state.xp / 600) * 100).toFixed(1)}%`;
-  document.getElementById("hud-rig").textContent = `${rig.icon} ${rig.name}`;
-  document.getElementById("hud-quests").textContent = `${state.done.length} / ${QUESTS.length} Stages`;
-  document.getElementById("card-lvl").textContent = rank.split(" ")[0];
-  document.getElementById("hero-rig-badge").textContent = `${rig.name} Rig`;
+function getSelectedTarget() {
+  const list = buildTargetList();
+  if (!list.length) {
+    return {
+      id: "guard:root", kind: "GUARD", badgeClass: "guard",
+      tag: "CITADEL", title: snapshot.repo, short: "CORE",
+      url: `https://github.com/${snapshot.repo}`, ok: true
+    };
+  }
+  let found = list.find((t) => t.id === state.selectedTargetId);
+  if (!found) {
+    found = list[0];
+    state.selectedTargetId = found.id;
+  }
+  return found;
 }
 
-function renderRigs() {
+function cycleTarget(dir) {
+  const list = buildTargetList();
+  if (!list.length) return;
+  const idx = list.findIndex((t) => t.id === state.selectedTargetId);
+  const nextIdx = idx < 0 ? 0 : (idx + dir + list.length) % list.length;
+  state.selectedTargetId = list[nextIdx].id;
+  playTone("lock");
+  focusNodeById(state.selectedTargetId);
+  renderTargetBar();
+  renderCodex();
+}
+
+function buildActionPrompt(spell, rig, target) {
+  const r = snapshot.repo;
+  const ctx = `${target.tag}: ${target.title}`;
+  if (spell === "plan") {
+    return `[${rig.name} | ${r}] Build a visual implementation plan for "${ctx}". Map impacted files, Mermaid DAG, quality/speed/cost impact, and isolated PR slices under ${rig.rule} (zero em dashes, $0 overage).`;
+  }
+  if (spell === "fix") {
+    return `[${rig.name} | ${r}] Check out a fresh feature branch from main (git checkout -b feat/fix-target) and resolve "${ctx}". Keep diffs small, run targeted local tests first, zero main push.`;
+  }
+  return `[${rig.name} | ${r}] Open a scoped PR for "${ctx}", run one fresh AI diff review pinned to HEAD SHA, wait for green CI checks, post "Review: MERGE at <sha>", squash-merge with --match-head-commit, and verify deployment.`;
+}
+
+function computeCitadelLevel() {
+  const passing = (snapshot.guards || []).filter((g) => g.ok).length;
+  return Math.max(1, Math.min(5, passing || 1));
+}
+
+function computeQualityDisplay() {
+  if (snapshot.repo === "SoulCraft-Org/codysseus" && typeof snapshot.qualityScore === "number") {
+    return snapshot.qualityScore;
+  }
+  const passing = (snapshot.guards || []).filter((g) => g.ok).length;
+  return Math.round((passing / 5) * 100);
+}
+
+function renderHeader() {
+  const lvl = computeCitadelLevel();
+  const q = computeQualityDisplay();
+  const s = (snapshot.guards || []).some((g) => g.file === "CI Run" && g.ok) ? 100 : Math.max(40, Math.round(q));
+  document.getElementById("hud-lvl").textContent = `LVL ${lvl}`;
+  document.getElementById("hud-q").textContent = `Q ${q}`;
+  document.getElementById("hud-s").textContent = `S ${s}`;
+  document.getElementById("hud-c").textContent = "$0";
+  document.getElementById("dot-q").className = "dot " + (q >= 80 ? "jade" : q >= 50 ? "gold" : "crimson");
+  const srcEl = document.getElementById("hud-src");
+  srcEl.textContent = snapshot.sourceLabel || "Cached";
+  srcEl.className = "src-badge mono " + (/^Live/.test(srcEl.textContent) ? "live" : "");
+
+  document.getElementById("repo-input").value = snapshot.repo;
+  document.querySelectorAll("#preset-row button[data-repo]").forEach((b) => {
+    b.classList.toggle("on", b.dataset.repo.toLowerCase() === snapshot.repo.toLowerCase());
+  });
+
   const rig = getRig();
-  document.getElementById("rig-grid").innerHTML = RIGS.map((r) => `
-    <button type="button" class="rig-btn ${r.id === rig.id ? "on" : ""}" data-rig="${r.id}">
-      <span style="font-size:18px">${r.icon}</span>
-      <b>${esc(r.name)}</b>
-      <span class="mute">${esc(r.rule)}</span>
+  document.getElementById("rig-strip").innerHTML = RIGS.map((item) => `
+    <button type="button" class="rig-btn ${item.id === rig.id ? "on" : ""}" data-rig="${item.id}" title="${esc(item.name)}: ${esc(item.rule)}" aria-label="${esc(item.name)}" aria-pressed="${item.id === rig.id}">
+      <span>${item.icon}</span><span class="rig-label">${esc(item.short)}</span>
     </button>`).join("");
-  document.querySelectorAll(".rig-btn").forEach((b) => {
+  document.querySelectorAll("#rig-strip button[data-rig]").forEach((b) => {
     b.onclick = () => {
       state.rigId = b.dataset.rig;
-      saveState();
-      renderHud();
-      renderRigs();
-      renderQuests();
+      persistState();
+      playTone("tick");
+      spawnWorldSparks(0, -0.95, 0, state.motionOn ? 18 : 4, "#F3C15A");
+      floaters.push({ x: 0, y: -1.4, z: 0, text: getRig().short.toUpperCase() + " RIG", color: "#F3C15A", life: 0.9 });
+      renderHeader();
+      renderCodex();
+      showToast(`Rig: ${getRig().name}`);
     };
   });
-  document.getElementById("rig-cmd").textContent = rig.cmd;
-  document.getElementById("rig-specs").textContent = `Skills: ${rig.skills} | MCP/Ext: ${rig.mcp} | Telemetry Store: ${rig.store}`;
+
+  document.getElementById("btn-install-rig").textContent = `Install ${rig.short}`;
+  document.getElementById("btn-theme").textContent = state.theme === "dark" ? "Dawn" : "Forge";
+  document.getElementById("btn-motion").textContent = state.motionOn ? "3D: On" : "3D: Paused";
+  document.getElementById("btn-motion").setAttribute("aria-pressed", String(state.motionOn));
+  document.getElementById("btn-sfx").textContent = state.sfxOn ? "SFX: On" : "SFX: Off";
+  document.getElementById("btn-sfx").setAttribute("aria-pressed", String(state.sfxOn));
 }
 
-document.getElementById("btn-copy-rig").onclick = async (e) => {
-  const btn = e.currentTarget;
-  try {
-    await navigator.clipboard.writeText(getRig().cmd);
-    addXp(20, true);
-    btn.textContent = "✅ Equipped (+20 XP)";
-    setTimeout(() => { btn.textContent = "📋 Equip (+20 XP)"; }, 1200);
-  } catch {}
-};
+function renderTargetBar() {
+  const t = getSelectedTarget();
+  const kindEl = document.getElementById("target-kind");
+  kindEl.textContent = t.tag;
+  kindEl.className = "target-kind mono " + t.badgeClass;
+  const titleEl = document.getElementById("target-title");
+  titleEl.textContent = t.title;
+  titleEl.title = t.title;
+  const linkEl = document.getElementById("target-link");
+  linkEl.href = safeGhUrl(t.url);
+}
 
-function renderQuests() {
+function renderCodex() {
   const rig = getRig();
-  const repo = state.repo;
-  document.getElementById("quest-grid").innerHTML = QUESTS.map((q, idx) => {
-    const isDone = state.done.includes(q.id);
-    const isActive = idx === state.activeQuest;
-    return `
-      <div class="quest ${isActive ? "active" : ""} ${isDone ? "completed" : ""}" data-q="${idx}">
-        <div class="controls">
-          <b>${q.icon} ${q.n}. ${esc(q.title)}</b>
-          <span class="pill ${isDone ? "jade" : ""}">${isDone ? "Cleared" : "+100 XP"}</span>
-        </div>
-        <div class="mute">${esc(q.goal)}</div>
-        <div class="quest-actions">
-          <button type="button" data-act="prompt" data-idx="${idx}">📋 Prompt</button>
-          <button type="button" data-act="cli" data-idx="${idx}">⌨️ CLI</button>
-          <button type="button" class="${isDone ? "done-btn" : "primary"}" data-act="done" data-idx="${idx}">${isDone ? "✅ Cleared" : "⚔️ Clear"}</button>
-        </div>
-      </div>`;
-  }).join("");
+  const target = getSelectedTarget();
+  const promptText = state.lastPrompt || buildActionPrompt(state.lastSpell || "plan", rig, target);
 
-  document.querySelectorAll(".quest").forEach((el) => {
-    el.addEventListener("click", (ev) => {
-      if (ev.target.closest("button")) return;
-      state.activeQuest = Number(el.dataset.q);
-      saveState();
-      renderQuests();
+  document.getElementById("codex-rig-title").textContent = `${rig.icon} ${rig.name} Setup`;
+  document.getElementById("codex-setup-cmd").textContent = rig.cmd;
+  document.getElementById("codex-rig-meta").textContent = `Rules: ${rig.rule} | Skills: ${rig.skills}`;
+  document.getElementById("codex-prompt-text").textContent = promptText;
+
+  const customList = document.getElementById("custom-quest-list");
+  customList.innerHTML = state.customQuests.map((q) => `
+    <div class="mini-row">
+      <button type="button" class="chip-sm" data-focus-custom="${esc(q.id)}">${esc(q.title)}</button>
+      <button type="button" class="chip-sm" data-del-custom="${esc(q.id)}">Shatter</button>
+    </div>`).join("");
+  customList.querySelectorAll("button[data-focus-custom]").forEach((b) => {
+    b.onclick = () => {
+      state.selectedTargetId = b.dataset.focusCustom;
+      focusNodeById(state.selectedTargetId);
+      renderTargetBar();
+    };
+  });
+  customList.querySelectorAll("button[data-del-custom]").forEach((b) => {
+    b.onclick = () => {
+      const id = b.dataset.delCustom;
+      spawnShatterForId(id);
+      state.customQuests = state.customQuests.filter((q) => q.id !== id);
+      if (state.selectedTargetId === id) state.selectedTargetId = null;
+      persistState();
+      syncSceneNodes(false);
+      renderTargetBar();
+      renderCodex();
+      playTone("victory");
+    };
+  });
+
+  const ciGuard = (snapshot.guards || []).find((g) => g.file === "CI Run");
+  const passingCount = (snapshot.guards || []).filter((g) => g.ok).length;
+  document.getElementById("codex-telemetry").innerHTML = `
+    <div class="kv-tile"><span>Guards + CI</span><b class="mono">${passingCount} / 5 Lit</b></div>
+    <div class="kv-tile"><span>Open Issues</span><b class="mono">${Number(snapshot.openIssuesCount || 0)}</b></div>
+    <div class="kv-tile"><span>Open PRs</span><b class="mono">${Number(snapshot.openPrsCount || 0)}</b></div>
+    <div class="kv-tile"><span>Latest CI / Stars</span><b class="mono">${esc(ciGuard?.conclusion || "none")} · ${Number(snapshot.stars || 0)} &#9733;</b></div>
+  `;
+
+  document.getElementById("codex-models").innerHTML = MODEL_PEERS.map((m) => `
+    <div class="mini-row"><b>${esc(m.name)}</b><span class="mono" style="color:var(--mute)">${esc(m.note)}</span></div>`).join("");
+
+  document.getElementById("codex-plugins").innerHTML = SAFE_PLUGINS.map((p) => `
+    <div class="mini-row"><a href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener">${esc(p.repo)}</a><span class="mono" style="color:var(--jade)">${esc(p.sha)} · ${esc(p.tag)}</span></div>`).join("");
+}
+
+function setCodexOpen(open) {
+  state.codexOpen = open;
+  document.getElementById("codex-drawer").classList.toggle("open", open);
+  document.getElementById("codex-backdrop").classList.toggle("open", open);
+  document.getElementById("codex-drawer").setAttribute("aria-hidden", String(!open));
+  if (open) renderCodex();
+}
+
+async function fetchRepoLive(rawRepo, isSync = false) {
+  const repo = safeRepo(rawRepo);
+  const [owner, name] = repo.split("/");
+  const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+  const prevThreatIds = new Set(buildTargetList().filter((t) => !t.ok).map((t) => t.id));
+
+  document.getElementById("hud-src").textContent = "Syncing...";
+  const [metaR, contentsR, issuesR, runsR] = await Promise.allSettled([
+    fetch(base, { headers: { Accept: "application/vnd.github+json" } }),
+    fetch(base + "/contents", { headers: { Accept: "application/vnd.github+json" } }),
+    fetch(base + "/issues?state=open&per_page=10", { headers: { Accept: "application/vnd.github+json" } }),
+    fetch(base + "/actions/runs?per_page=4", { headers: { Accept: "application/vnd.github+json" } })
+  ]);
+
+  const metaOk = metaR.status === "fulfilled" && metaR.value.ok;
+  if (!metaOk) {
+    const cached = loadJson(CITADEL_CACHE_STORE + ":" + repo.toLowerCase(), null);
+    if (cached) {
+      snapshot = { ...cached, sourceLabel: "Cached" };
+    } else if (repo.toLowerCase() === "soulcraft-org/codysseus") {
+      snapshot = { ...FALLBACK_REPO_SNAPSHOT, sourceLabel: "Cached 2026-11-29" };
+    } else {
+      snapshot = {
+        repo, sourceLabel: "Offline / 404", stars: 0, openIssuesCount: 0, openPrsCount: 0,
+        guards: [
+          { id: "guard:AGENTS.md", file: "AGENTS.md", label: "AGENTS.md Rules", ok: false },
+          { id: "guard:DESIGN.md", file: "DESIGN.md", label: "DESIGN.md Contract", ok: false },
+          { id: "guard:tests", file: "tests", label: "Tests Directory", ok: false },
+          { id: "guard:.github", file: ".github", label: "CI Workflows", ok: false },
+          { id: "guard:ci", file: "CI Run", label: "Latest CI Green", ok: false, runName: "None", conclusion: "unavailable" }
+        ],
+        issues: [], qualityScore: 20, speedScore: 100
+      };
+    }
+    syncSceneNodes(isSync, prevThreatIds);
+    renderHeader();
+    renderTargetBar();
+    if (state.codexOpen) renderCodex();
+    showToast(`Loaded ${repo} (${snapshot.sourceLabel})`);
+    return;
+  }
+
+  const meta = await metaR.value.json();
+  const rootFiles = new Set();
+  if (contentsR.status === "fulfilled" && contentsR.value.ok) {
+    const items = await contentsR.value.json();
+    if (Array.isArray(items)) items.forEach((f) => rootFiles.add(String(f.name || "")));
+  }
+  const hasAnyTest = rootFiles.has("tests") || rootFiles.has("test") || rootFiles.has("__tests__");
+  let ciOk = false, ciName = "Workflow", ciConclusion = "none";
+  if (runsR.status === "fulfilled" && runsR.value.ok) {
+    const rJson = await runsR.value.json();
+    const first = Array.isArray(rJson.workflow_runs) ? rJson.workflow_runs[0] : null;
+    if (first) {
+      ciName = String(first.name || "Workflow").slice(0, 40);
+      ciConclusion = String(first.conclusion || first.status || "pending");
+      ciOk = first.conclusion === "success";
+    }
+  }
+  const issuesList = [];
+  let prCount = 0;
+  if (issuesR.status === "fulfilled" && issuesR.value.ok) {
+    const arr = await issuesR.value.json();
+    if (Array.isArray(arr)) {
+      for (const item of arr) {
+        const isPr = Boolean(item.pull_request);
+        if (isPr) prCount++;
+        if (issuesList.length < 6) {
+          issuesList.push({
+            id: (isPr ? "pr:" : "issue:") + Number(item.number),
+            kind: isPr ? "PR" : "ISSUE",
+            num: Number(item.number),
+            title: String(item.title || "Untitled").slice(0, 88),
+            url: safeGhUrl(item.html_url)
+          });
+        }
+      }
+    }
+  }
+
+  const guards = [
+    { id: "guard:AGENTS.md", file: "AGENTS.md", label: "AGENTS.md Rules", ok: rootFiles.has("AGENTS.md") || rootFiles.has("CLAUDE.md") },
+    { id: "guard:DESIGN.md", file: "DESIGN.md", label: "DESIGN.md Contract", ok: rootFiles.has("DESIGN.md") },
+    { id: "guard:tests", file: "tests", label: "Tests Directory", ok: hasAnyTest },
+    { id: "guard:.github", file: ".github", label: "CI Workflows", ok: rootFiles.has(".github") },
+    { id: "guard:ci", file: "CI Run", label: "Latest CI Green", ok: ciOk, runName: ciName, conclusion: ciConclusion }
+  ];
+
+  const resolvedRepo = safeRepo(meta.full_name || repo);
+  state.repo = resolvedRepo;
+  persistState();
+  snapshot = {
+    repo: resolvedRepo,
+    sourceLabel: "Live GitHub",
+    stars: Number(meta.stargazers_count || 0),
+    openIssuesCount: Math.max(0, Number(meta.open_issues_count || 0) - prCount),
+    openPrsCount: prCount,
+    guards,
+    issues: issuesList,
+    qualityScore: resolvedRepo === "SoulCraft-Org/codysseus" ? 96 : Math.round((guards.filter((g) => g.ok).length / 5) * 100),
+    speedScore: ciOk ? 100 : 60
+  };
+  saveJson(CITADEL_CACHE_STORE + ":" + resolvedRepo.toLowerCase(), snapshot);
+  const shattered = syncSceneNodes(isSync, prevThreatIds);
+  renderHeader();
+  renderTargetBar();
+  if (state.codexOpen) renderCodex();
+  if (shattered > 0) {
+    playTone("victory");
+    showToast(`Citadel Upgraded: ${shattered} threat shattered!`);
+  } else {
+    if (isSync) playTone("lock");
+    showToast(`Live Sync: ${resolvedRepo}`);
+  }
+}
+
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+
+let viewW = window.innerWidth, viewH = window.innerHeight, dpr = 1;
+function resizeCanvas() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  viewW = window.innerWidth;
+  viewH = window.innerHeight;
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+const cam = { yaw: 0.55, pitch: 0.42, zoom: 1.0, targetYaw: 0.55, targetPitch: 0.42, targetZoom: 1.0, trauma: 0 };
+let dragging = false, downX = 0, downY = 0, lastX = 0, lastY = 0, movedDist = 0;
+let hoveredNodeId = null;
+let hitstopMs = 0;
+let sceneNodes = [];
+let embers = [];
+let beams = [];
+let sparks = [];
+let floaters = [];
+
+function createPrismMesh(rTop, rBot, h, sides, yOffset, apexMul = 1.03) {
+  const verts = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * Math.PI * 2;
+    verts.push([Math.cos(a) * rBot, yOffset, Math.sin(a) * rBot]);
+    verts.push([Math.cos(a) * rTop, yOffset - h, Math.sin(a) * rTop]);
+  }
+  const topCenter = verts.length; verts.push([0, yOffset - h * apexMul, 0]);
+  const botCenter = verts.length; verts.push([0, yOffset, 0]);
+  const faces = [];
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    const b0 = i * 2, t0 = i * 2 + 1, b1 = j * 2, t1 = j * 2 + 1;
+    faces.push([b0, b1, t1], [b0, t1, t0], [t0, t1, topCenter], [b1, b0, botCenter]);
+  }
+  return { verts, faces };
+}
+
+function createOctaMesh(rx, ry, rz) {
+  const verts = [[0, -ry, 0], [rx, 0, 0], [0, 0, rz], [-rx, 0, 0], [0, 0, -rz], [0, ry, 0]];
+  const faces = [
+    [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1],
+    [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]
+  ];
+  return { verts, faces };
+}
+
+function createBoxMesh(w, h, d) {
+  const hw = w * 0.5, hh = h * 0.5, hd = d * 0.5;
+  const verts = [
+    [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd],
+    [-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd]
+  ];
+  const faces = [
+    [4, 5, 6], [4, 6, 7], [1, 0, 3], [1, 3, 2],
+    [0, 4, 7], [0, 7, 3], [5, 1, 2], [5, 2, 6],
+    [0, 1, 5], [0, 5, 4], [7, 6, 2], [7, 2, 3]
+  ];
+  return { verts, faces };
+}
+
+const CITADEL_ISLAND = createPrismMesh(2.45, 2.05, 0.42, 6, 0.28, 1.03);
+const CORE_OCTA = createOctaMesh(0.46, 0.72, 0.46);
+const GUARD_TOWER = createPrismMesh(0.22, 0.29, 1.02, 6, -0.14, 1.24);
+const GUARD_STUMP = createPrismMesh(0.24, 0.28, 0.24, 6, -0.14, 1.05);
+const ISSUE_CRYSTAL = createOctaMesh(0.32, 0.52, 0.32);
+const PR_CUBE = createBoxMesh(0.44, 0.44, 0.44);
+const POWER_CRYSTAL = createOctaMesh(0.21, 0.34, 0.21);
+
+function pillRect(c, x, y, w, h, r) {
+  if (typeof c.roundRect === "function") {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    return;
+  }
+  const rr = Math.min(r, w * 0.5, h * 0.5);
+  c.beginPath();
+  c.moveTo(x + rr, y);
+  c.lineTo(x + w - rr, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + rr);
+  c.lineTo(x + w, y + h - rr);
+  c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  c.lineTo(x + rr, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - rr);
+  c.lineTo(x, y + rr);
+  c.quadraticCurveTo(x, y, x + rr, y);
+  c.closePath();
+}
+
+function syncSceneNodes(celebrate = false, prevThreatIds = new Set()) {
+  const prevPosMap = new Map(sceneNodes.map((n) => [n.id, { x: n.wx, y: n.wy, z: n.wz }]));
+  const nodes = [];
+  const guards = snapshot.guards || [];
+  guards.forEach((g, idx) => {
+    const ang = (idx / Math.max(1, guards.length)) * Math.PI * 2 - Math.PI * 0.5;
+    const rad = 1.65;
+    nodes.push({
+      id: g.id,
+      type: "guard",
+      ok: g.ok,
+      label: g.file.replace(".md", ""),
+      wx: Math.cos(ang) * rad,
+      wy: g.ok ? -0.68 : -0.45,
+      wz: Math.sin(ang) * rad,
+      squash: 1,
+      screenX: 0, screenY: 0, hitR: 26, projZ: 0
     });
   });
 
-  document.querySelectorAll(".quest button[data-act]").forEach((btn) => {
-    btn.onclick = async () => {
-      const idx = Number(btn.dataset.idx);
-      const q = QUESTS[idx];
-      state.activeQuest = idx;
-      if (btn.dataset.act === "prompt") {
-        try { await navigator.clipboard.writeText(q.prompt(rig, repo)); } catch {}
-        addXp(25, true);
-        btn.textContent = "✅ Copied +25";
-        setTimeout(() => renderQuests(), 900);
-      } else if (btn.dataset.act === "cli") {
-        try { await navigator.clipboard.writeText(q.cli(repo)); } catch {}
-        addXp(15, true);
-        btn.textContent = "✅ Copied +15";
-        setTimeout(() => renderQuests(), 900);
-      } else {
-        const i = state.done.indexOf(q.id);
-        if (i < 0) {
-          state.done.push(q.id);
-          addXp(100, true);
-          state.activeQuest = (idx + 1) % QUESTS.length;
-        } else {
-          state.done.splice(i, 1);
-          state.xp = Math.max(0, state.xp - 100);
-          saveState();
-          renderHud();
-        }
-        renderQuests();
-      }
-    };
+  const threats = [
+    ...state.customQuests.map((q, i) => ({ id: q.id, kind: "CUSTOM", short: "TASK", num: i + 1 })),
+    ...(snapshot.issues || []).map((iss) => ({ id: iss.id, kind: iss.kind, short: (iss.kind === "PR" ? "PR#" : "#") + iss.num, num: iss.num }))
+  ];
+  threats.forEach((th, idx) => {
+    const ang = (idx / Math.max(1, threats.length)) * Math.PI * 2 + 0.35;
+    const rad = 3.25;
+    nodes.push({
+      id: th.id,
+      type: th.kind === "PR" ? "pr" : th.kind === "CUSTOM" ? "custom" : "issue",
+      ok: false,
+      label: th.short,
+      baseAngle: ang,
+      orbitRad: rad,
+      wx: Math.cos(ang) * rad,
+      wy: -0.78,
+      wz: Math.sin(ang) * rad,
+      squash: 1,
+      screenX: 0, screenY: 0, hitR: 28, projZ: 0
+    });
   });
 
-  const cur = QUESTS[state.activeQuest];
-  const preview = [
-    `# Quest ${cur.n}: ${cur.title} (${rig.name} -> ${repo})`,
-    `Prompt: ${cur.prompt(rig, repo)}`,
-    `CLI:    ${cur.cli(repo)}`
-  ].join("\n");
-  document.getElementById("quest-preview").textContent = preview;
+  sceneNodes = nodes;
+  const currentThreatIds = new Set(buildTargetList().filter((t) => !t.ok).map((t) => t.id));
+  let shatteredCount = 0;
+  if (celebrate && prevThreatIds.size > 0) {
+    for (const oldId of prevThreatIds) {
+      if (!currentThreatIds.has(oldId)) {
+        shatteredCount++;
+        const pos = prevPosMap.get(oldId) || { x: 0, y: -0.8, z: 0 };
+        spawnWorldSparks(pos.x, pos.y, pos.z, 26, "#52D18C");
+        floaters.push({ x: pos.x, y: pos.y - 0.5, z: pos.z, text: "SHATTERED!", color: "#52D18C", life: 1.0 });
+        cam.trauma = Math.min(1, cam.trauma + 0.55);
+      }
+    }
+  }
+  getSelectedTarget();
+  return shatteredCount;
 }
 
-document.getElementById("btn-next-quest").onclick = () => {
-  state.activeQuest = (state.activeQuest + 1) % QUESTS.length;
-  saveState();
-  renderQuests();
-};
+function spawnShatterForId(id) {
+  const node = sceneNodes.find((n) => n.id === id);
+  const pos = node ? { x: node.wx, y: node.wy, z: node.wz } : { x: 0, y: -0.8, z: 0 };
+  spawnWorldSparks(pos.x, pos.y, pos.z, 34, "#52D18C");
+  floaters.push({ x: pos.x, y: pos.y - 0.4, z: pos.z, text: "SHATTERED!", color: "#52D18C", life: 1.0 });
+  cam.trauma = Math.min(1, cam.trauma + 0.5);
+}
 
-const card = document.getElementById("hero-card");
-card.addEventListener("pointermove", (e) => {
-  if (!motionOn) return;
-  const r = card.getBoundingClientRect();
-  const nx = (e.clientX - r.left) / r.width;
-  const ny = (e.clientY - r.top) / r.height;
-  card.style.setProperty("--mx", `${(nx * 100).toFixed(1)}%`);
-  card.style.setProperty("--my", `${(ny * 100).toFixed(1)}%`);
-  card.style.transform = `rotateX(${((0.5 - ny) * 16).toFixed(2)}deg) rotateY(${((nx - 0.5) * 18).toFixed(2)}deg) scale(1.015)`;
-});
-card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-
-const canvas = document.getElementById("forge-canvas");
-const ctx = canvas.getContext("2d");
-const speedInput = document.getElementById("orbit-speed");
-canvas.addEventListener("pointerdown", (e) => { drag = true; px = e.clientX; py = e.clientY; });
-window.addEventListener("pointerup", () => { drag = false; });
-window.addEventListener("pointermove", (e) => {
-  if (!drag) return;
-  rotY += (e.clientX - px) * 0.012;
-  rotX += (e.clientY - py) * 0.012;
-  px = e.clientX; py = e.clientY;
-});
-
-function spawnSparks(n, burst = false) {
-  for (let i = 0; i < n; i++) {
+function spawnWorldSparks(wx, wy, wz, count, color) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 0.03 + Math.random() * 0.08;
     sparks.push({
-      x: burst ? canvas.width * 0.5 : Math.random() * canvas.width,
-      y: burst ? canvas.height * 0.5 : canvas.height + Math.random() * 20,
-      vx: burst ? (Math.random() - 0.5) * 5.6 : (Math.random() - 0.5) * 0.7,
-      vy: burst ? (Math.random() - 0.7) * 5.4 : -(0.6 + Math.random() * 1.4),
-      r: 1.4 + Math.random() * 2.5,
-      c: Math.random() > 0.35 ? "#F3C15A" : "#52D18C",
+      x: wx, y: wy, z: wz,
+      vx: Math.cos(a) * sp,
+      vy: -0.02 - Math.random() * 0.08,
+      vz: Math.sin(a) * sp,
+      r: 2 + Math.random() * 3.5,
+      color,
       life: 1.0
     });
   }
 }
-spawnSparks(30, false);
-document.getElementById("btn-spark").onclick = () => addXp(5, true);
 
-const VERTS = [
-  [0, -1.25, 0], [0.95, -0.45, 0.45], [0.75, 0.75, 0.35], [0, 1.35, 0],
-  [-0.75, 0.75, 0.35], [-0.95, -0.45, 0.45], [0, 0, 0.85], [0, 0, -0.85]
-];
-const EDGES = [
-  [0,1],[1,2],[2,3],[3,4],[4,5],[5,0],
-  [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],
-  [0,7],[1,7],[2,7],[3,7],[4,7],[5,7]
-];
-function proj(v, cx, cy, sc) {
-  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-  const x1 = v[0] * cosY - v[2] * sinY;
-  const z1 = v[0] * sinY + v[2] * cosY;
-  const y2 = v[1] * cosX - z1 * sinX;
-  const z2 = v[1] * sinX + z1 * cosX;
-  const p = 3.2 / (3.2 - z2);
-  return [cx + x1 * sc * p, cy + y2 * sc * p, z2];
+function focusNodeById(id) {
+  const n = sceneNodes.find((item) => item.id === id);
+  if (!n) return;
+  cam.targetYaw = Math.atan2(-n.wx, n.wz) * 0.65 + 0.35;
+  n.squash = 1.32;
 }
-function tick() {
-  const boost = 1 + state.done.length * 0.16;
-  if (motionOn && !drag) rotY += Number(speedInput.value) * 0.0014 * boost;
-  const w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5;
-  ctx.clearRect(0, 0, w, h);
 
-  const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 130);
-  g.addColorStop(0, "rgba(217,155,38,0.28)");
-  g.addColorStop(0.55, "rgba(196,36,41,0.14)");
-  g.addColorStop(1, "rgba(20,16,22,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
+function triggerSpellEffect(spell, labelText) {
+  const target = getSelectedTarget();
+  const node = sceneNodes.find((n) => n.id === target.id) || { wx: 0, wy: -0.95, wz: 0 };
+  const boltColor = spell === "plan" ? "#6EB2FF" : spell === "fix" ? "#F3C15A" : "#52D18C";
+  beams.push({
+    x0: 0, y0: -0.95, z0: 0,
+    x1: node.wx, y1: node.wy, z1: node.wz,
+    color: boltColor, life: 1.0
+  });
+  if (node.squash !== undefined) node.squash = 1.45;
+  hitstopMs = state.motionOn ? 50 : 0;
+  cam.trauma = state.motionOn ? 0.68 : 0;
+  spawnWorldSparks(node.wx, node.wy, node.wz, state.motionOn ? 32 : 8, boltColor);
+  floaters.push({
+    x: node.wx, y: node.wy - 0.55, z: node.wz,
+    text: labelText, color: boltColor, life: 1.0
+  });
+  const orb = document.getElementById("hero-orb");
+  orb.classList.add("flash");
+  setTimeout(() => orb.classList.remove("flash"), 260);
+}
 
-  if (motionOn && sparks.length < 44 && Math.random() < 0.35) spawnSparks(1, false);
-  sparks = sparks.filter((s) => s.life > 0.04 && s.y > -10);
-  for (const s of sparks) {
-    if (motionOn) { s.x += s.vx; s.y += s.vy; s.life -= 0.009; }
-    ctx.globalAlpha = Math.max(0, s.life);
-    ctx.fillStyle = s.c;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fill();
+for (let i = 0; i < 34; i++) {
+  embers.push({
+    x: (Math.random() - 0.5) * 6.5,
+    y: 0.9 - Math.random() * 3.4,
+    z: (Math.random() - 0.5) * 6.5,
+    vy: -(0.008 + Math.random() * 0.015),
+    r: 1.2 + Math.random() * 2.2
+  });
+}
+
+function projectPoint(vx, vy, vz, shakeX, shakeY) {
+  const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+  const cosX = Math.cos(cam.pitch), sinX = Math.sin(cam.pitch);
+  const x1 = vx * cosY - vz * sinY;
+  const z1 = vx * sinY + vz * cosY;
+  const y2 = vy * cosX - z1 * sinX;
+  const z2 = vy * sinX + z1 * cosX;
+  const dist = 8.4 / cam.zoom;
+  const denom = Math.max(1.2, dist + z2);
+  const scale = (Math.min(viewW, viewH) * 0.86) / denom;
+  const cx = viewW * 0.5 + shakeX;
+  const cy = viewH * 0.48 + shakeY;
+  return [cx + x1 * scale, cy + y2 * scale, z2, scale];
+}
+
+function shadeColor(rgb, lightIntensity) {
+  const f = Math.max(0.28, Math.min(1.22, lightIntensity));
+  const r = Math.min(255, Math.round(rgb[0] * f));
+  const g = Math.min(255, Math.round(rgb[1] * f));
+  const b = Math.min(255, Math.round(rgb[2] * f));
+  return `rgb(${r},${g},${b})`;
+}
+
+function queueMesh(drawList, mesh, tx, ty, tz, sx, sy, sz, rotLocalY, baseRgb, edgeColor, shakeX, shakeY) {
+  const cosR = Math.cos(rotLocalY), sinR = Math.sin(rotLocalY);
+  const worldVerts = mesh.verts.map((v) => {
+    const px = v[0] * sx, py = v[1] * sy, pz = v[2] * sz;
+    const rx = px * cosR - pz * sinR + tx;
+    const rz = px * sinR + pz * cosR + tz;
+    return [rx, py + ty, rz];
+  });
+  const projVerts = worldVerts.map((wv) => projectPoint(wv[0], wv[1], wv[2], shakeX, shakeY));
+  const lx = 0.45, ly = -0.82, lz = -0.35;
+  for (const [ia, ib, ic] of mesh.faces) {
+    const va = worldVerts[ia], vb = worldVerts[ib], vc = worldVerts[ic];
+    const ux = vb[0] - va[0], uy = vb[1] - va[1], uz = vb[2] - va[2];
+    const vx = vc[0] - va[0], vy = vc[1] - va[1], vz = vc[2] - va[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    const dot = (nx * lx + ny * ly + nz * lz) / len;
+    const pa = projVerts[ia], pb = projVerts[ib], pc = projVerts[ic];
+    const cross2d = (pb[0] - pa[0]) * (pc[1] - pa[1]) - (pb[1] - pa[1]) * (pc[0] - pa[0]);
+    if (cross2d > 0) continue;
+    const avgZ = (pa[2] + pb[2] + pc[2]) / 3;
+    const fill = shadeColor(baseRgb, 0.56 + dot * 0.44);
+    drawList.push({ z: avgZ, pa, pb, pc, fill, edgeColor });
   }
-  ctx.globalAlpha = 1;
+}
 
-  for (let ring = 0; ring < 2; ring++) {
+let simTime = 0, lastFrameMs = performance.now();
+function renderFrame(nowMs) {
+  const rawDt = Math.min(48, Math.max(4, nowMs - lastFrameMs));
+  lastFrameMs = nowMs;
+  if (hitstopMs > 0) {
+    hitstopMs = Math.max(0, hitstopMs - rawDt);
+  } else if (state.motionOn) {
+    simTime += rawDt * 0.001;
+  }
+
+  if (state.motionOn && !dragging) {
+    cam.targetYaw += rawDt * 0.00014;
+  }
+  cam.yaw += (cam.targetYaw - cam.yaw) * 0.12;
+  cam.pitch += (cam.targetPitch - cam.pitch) * 0.12;
+  cam.zoom += (cam.targetZoom - cam.zoom) * 0.14;
+  cam.trauma = Math.max(0, cam.trauma - rawDt * 0.0022);
+  const shakeAmt = cam.trauma * cam.trauma * 15;
+  const shakeX = shakeAmt ? (Math.random() - 0.5) * 2 * shakeAmt : 0;
+  const shakeY = shakeAmt ? (Math.random() - 0.5) * 2 * shakeAmt : 0;
+
+  const dark = state.theme === "dark";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sky = ctx.createRadialGradient(viewW * 0.5, viewH * 0.46, 20, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.72);
+  if (dark) {
+    sky.addColorStop(0, "#2C2029");
+    sky.addColorStop(0.45, "#1B151D");
+    sky.addColorStop(1, "#120D14");
+  } else {
+    sky.addColorStop(0, "#FFF9EE");
+    sky.addColorStop(0.55, "#F6E5C8");
+    sky.addColorStop(1, "#EBD0A4");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  const ringRadii = [1.65, 2.55, 3.25];
+  ringRadii.forEach((rad, ri) => {
     ctx.beginPath();
-    for (let i = 0; i <= 48; i++) {
-      const a = (i / 48) * Math.PI * 2;
-      const pts = ring === 0 ? [Math.cos(a) * 1.45, Math.sin(a) * 0.42, Math.sin(a) * 1.45] : [Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0];
-      const [px2, py2] = proj(pts, cx, cy, 62);
-      if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+    for (let i = 0; i <= 60; i++) {
+      const a = (i / 60) * Math.PI * 2;
+      const p = projectPoint(Math.cos(a) * rad, 0.25, Math.sin(a) * rad, shakeX, shakeY);
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
     }
-    ctx.strokeStyle = ring === 0 ? "rgba(243,193,90,0.45)" : "rgba(82,209,140,0.40)";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = dark
+      ? (ri === 2 ? "rgba(196,36,41,0.28)" : "rgba(217,155,38,0.22)")
+      : (ri === 2 ? "rgba(196,36,41,0.30)" : "rgba(142,91,22,0.24)");
+    ctx.lineWidth = ri === 1 ? 1.8 : 1.1;
+    ctx.stroke();
+  });
+
+  const drawList = [];
+  const islandRgb = dark ? [62, 47, 56] : [206, 173, 122];
+  const islandEdge = dark ? "rgba(217,155,38,0.45)" : "rgba(142,91,22,0.55)";
+  queueMesh(drawList, CITADEL_ISLAND, 0, 0, 0, 1, 1, 1, simTime * 0.08, islandRgb, islandEdge, shakeX, shakeY);
+
+  const rigActive = getRig();
+  const coreRgb = rigActive.rgb || (lvl >= 5 ? [82, 209, 140] : [243, 193, 90]);
+  const bob = state.motionOn ? Math.sin(simTime * 2.2) * 0.08 : 0;
+  queueMesh(drawList, CORE_OCTA, 0, -0.95 + bob, 0, 1, 1, 1, simTime * 0.9, coreRgb, dark ? "#FFF6E3" : "#231814", shakeX, shakeY);
+  const coreBadgePt = projectPoint(0, -1.78 + bob, 0, shakeX, shakeY);
+
+  const powerCoords = [
+    { label: `Q ${computeQualityDisplay()}`, a: 0.45, rgb: dark ? [82, 209, 140] : [20, 94, 57] },
+    { label: "S 100", a: 2.55, rgb: [217, 155, 38] },
+    { label: "C $0", a: 4.65, rgb: dark ? [110, 178, 255] : [34, 93, 168] }
+  ];
+  const powerOverlays = [];
+  powerCoords.forEach((pc, idx) => {
+    const px = Math.cos(pc.a + simTime * 0.08) * 2.15;
+    const pz = Math.sin(pc.a + simTime * 0.08) * 2.15;
+    const py = -0.35 + (state.motionOn ? Math.sin(simTime * 2.4 + idx) * 0.06 : 0);
+    queueMesh(drawList, POWER_CRYSTAL, px, py, pz, 1, 1, 1, -simTime * 1.1, pc.rgb, dark ? "rgba(255,246,227,0.45)" : "rgba(35,24,20,0.45)", shakeX, shakeY);
+    const pt = projectPoint(px, py - 0.42, pz, shakeX, shakeY);
+    powerOverlays.push({ x: pt[0], y: pt[1], label: pc.label });
+  });
+
+  const selId = getSelectedTarget().id;
+  const nodeOverlays = [];
+  for (const n of sceneNodes) {
+    n.squash += (1 - n.squash) * 0.16;
+    if (n.type !== "guard") {
+      const ang = n.baseAngle + simTime * 0.22;
+      n.wx = Math.cos(ang) * n.orbitRad;
+      n.wz = Math.sin(ang) * n.orbitRad;
+      n.wy = -0.78 + (state.motionOn ? Math.sin(simTime * 2.1 + n.baseAngle) * 0.12 : 0);
+    }
+    const isSel = n.id === selId;
+    const isHover = n.id === hoveredNodeId;
+    const sc = n.squash * (isSel ? 1.16 : isHover ? 1.09 : 1.0);
+    let mesh = GUARD_TOWER, rgb = [82, 209, 140], spin = simTime * 0.35;
+    if (n.type === "guard") {
+      mesh = n.ok ? GUARD_TOWER : GUARD_STUMP;
+      rgb = n.ok ? (dark ? [82, 209, 140] : [20, 94, 57]) : [196, 36, 41];
+      spin = simTime * 0.08;
+      if (!n.ok) {
+        queueMesh(drawList, POWER_CRYSTAL, n.wx, n.wy - 0.35, n.wz, sc, sc, sc, simTime * 1.9, [230, 57, 70], "#F3C15A", shakeX, shakeY);
+      }
+    } else if (n.type === "pr") {
+      mesh = PR_CUBE;
+      rgb = [217, 155, 38];
+      spin = simTime * 1.15;
+    } else if (n.type === "custom") {
+      mesh = ISSUE_CRYSTAL;
+      rgb = dark ? [110, 178, 255] : [34, 93, 168];
+      spin = simTime * 1.3;
+    } else {
+      mesh = ISSUE_CRYSTAL;
+      rgb = [196, 36, 41];
+      spin = simTime * 1.4;
+    }
+    const edge = isSel ? "#F3C15A" : isHover ? "#FFF6E3" : (dark ? "rgba(255,246,227,0.32)" : "rgba(35,24,20,0.42)");
+    queueMesh(drawList, mesh, n.wx, n.wy, n.wz, sc, n.squash < 1 ? sc : 2 - sc * 0.9, sc, spin, rgb, edge, shakeX, shakeY);
+
+    const pt = projectPoint(n.wx, n.wy, n.wz, shakeX, shakeY);
+    n.screenX = pt[0];
+    n.screenY = pt[1];
+    n.projZ = pt[2];
+    n.hitR = Math.max(22, pt[3] * 0.38);
+    nodeOverlays.push({ n, isSel, isHover, ptTop: projectPoint(n.wx, n.wy - 0.68, n.wz, shakeX, shakeY) });
+  }
+
+  drawList.sort((a, b) => b.z - a.z);
+  for (const tri of drawList) {
+    ctx.beginPath();
+    ctx.moveTo(tri.pa[0], tri.pa[1]);
+    ctx.lineTo(tri.pb[0], tri.pb[1]);
+    ctx.lineTo(tri.pc[0], tri.pc[1]);
+    ctx.closePath();
+    ctx.fillStyle = tri.fill;
+    ctx.fill();
+    ctx.strokeStyle = tri.edgeColor;
+    ctx.lineWidth = 0.85;
     ctx.stroke();
   }
 
-  const pts = VERTS.map((v) => proj(v, cx, cy, 68));
-  for (const [a, b] of EDGES) {
-    const p1 = pts[a], p2 = pts[b];
-    const depth = (p1[2] + p2[2]) * 0.5;
+  for (const em of embers) {
+    if (state.motionOn) {
+      em.y += em.vy;
+      if (em.y < -2.6) em.y = 0.85;
+    }
+    const ep = projectPoint(em.x, em.y, em.z, shakeX, shakeY);
+    ctx.fillStyle = dark ? "rgba(243,193,90,0.55)" : "rgba(163,107,22,0.42)";
     ctx.beginPath();
-    ctx.moveTo(p1[0], p1[1]);
-    ctx.lineTo(p2[0], p2[1]);
-    ctx.strokeStyle = depth > 0 ? "#F3C15A" : "#8E5B16";
-    ctx.lineWidth = depth > 0 ? 2.4 : 1.3;
-    ctx.stroke();
-  }
-  for (const [x, y, z] of pts) {
-    ctx.beginPath();
-    ctx.arc(x, y, z > 0 ? 4.2 : 2.6, 0, Math.PI * 2);
-    ctx.fillStyle = state.done.length >= 6 ? "#52D18C" : (z > 0 ? "#E63946" : "#C42429");
+    ctx.arc(ep[0], ep[1], em.r, 0, Math.PI * 2);
     ctx.fill();
   }
-  requestAnimationFrame(tick);
-}
-requestAnimationFrame(tick);
 
-const wQ = document.getElementById("w-q"), wS = document.getElementById("w-s"), wC = document.getElementById("w-c");
-function renderBars() {
-  document.getElementById("w-q-v").textContent = wQ.value + "%";
-  document.getElementById("w-s-v").textContent = wS.value + "%";
-  document.getElementById("w-c-v").textContent = wC.value + "%";
-  const qW = Number(wQ.value), sW = Number(wS.value), cW = Number(wC.value);
-  const sum = Math.max(1, qW + sW + cW);
-  const rows = MODELS
-    .filter((m) => modelFilter === "all" || m.kind === modelFilter)
-    .map((m) => {
-      const qN = (m.q / 60) * 100;
-      const sN = ((65 - m.t) / 40) * 100;
-      const cN = ((18 - m.c) / 18) * 100;
-      const score = (qN * qW + sN * sW + cN * cW) / sum;
-      return { ...m, score };
-    })
-    .sort((a, b) => b.score - a.score);
-  document.getElementById("model-bars").innerHTML = rows.map((r) => `
-    <div class="bar-row">
-      <div><b>${r.name}</b> <span class="pill" style="padding:1px 7px;font-size:10px">${r.badge}</span></div>
-      <div class="track"><div class="fill" style="width:${r.score.toFixed(1)}%"></div></div>
-      <div class="mono" style="text-align:right"><b>${r.score.toFixed(0)}</b> · Q:${r.q} · ${r.t}m · $${r.c}</div>
-    </div>`).join("");
+  beams = beams.filter((b) => b.life > 0.04);
+  for (const b of beams) {
+    if (state.motionOn) b.life -= rawDt * 0.0028; else b.life -= rawDt * 0.004;
+    const p0 = projectPoint(b.x0, b.y0, b.z0, shakeX, shakeY);
+    const p1 = projectPoint(b.x1, b.y1, b.z1, shakeX, shakeY);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, b.life);
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = 5 * b.life + 1.5;
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.quadraticCurveTo((p0[0] + p1[0]) * 0.5, Math.min(p0[1], p1[1]) - 55, p1[0], p1[1]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  sparks = sparks.filter((s) => s.life > 0.03);
+  for (const s of sparks) {
+    s.x += s.vx; s.y += s.vy; s.z += s.vz;
+    s.vy += 0.0025;
+    s.life -= rawDt * 0.0018;
+    const sp = projectPoint(s.x, s.y, s.z, shakeX, shakeY);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, s.life);
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(sp[0], sp[1], s.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.textAlign = "center";
+  for (const ov of nodeOverlays) {
+    const { n, isSel, isHover, ptTop } = ov;
+    if (isSel || isHover) {
+      const r = n.hitR * (isSel ? 1.15 : 0.95);
+      ctx.strokeStyle = isSel ? "#F3C15A" : (dark ? "#FFF6E3" : "#231814");
+      ctx.lineWidth = isSel ? 2.2 : 1.4;
+      const sx = n.screenX, sy = n.screenY;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, simTime * 2, simTime * 2 + Math.PI * 0.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, simTime * 2 + Math.PI, simTime * 2 + Math.PI * 1.7);
+      ctx.stroke();
+    }
+    if (isSel || isHover || n.type !== "guard" || !n.ok) {
+      const lx = ptTop[0], ly = ptTop[1] - 6;
+      const padW = ctx.measureText(n.label).width + 12;
+      ctx.fillStyle = dark ? "rgba(20,16,22,0.82)" : "rgba(255,248,235,0.92)";
+      ctx.strokeStyle = isSel ? "#F3C15A" : (n.ok ? "#52D18C" : "#C42429");
+      ctx.lineWidth = 1.2;
+      pillRect(ctx, lx - padW * 0.5, ly - 13, padW, 17, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = dark ? "#FFF6E3" : "#231814";
+      ctx.fillText(n.label, lx, ly - 1);
+    }
+  }
+
+  ctx.font = "800 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+  const heroTag = `${rigActive.icon} ${rigActive.short.toUpperCase()} CORE`;
+  const hW = ctx.measureText(heroTag).width + 14;
+  ctx.fillStyle = dark ? "rgba(20,16,22,0.85)" : "rgba(255,248,235,0.92)";
+  ctx.strokeStyle = "#D99B26";
+  ctx.lineWidth = 1.2;
+  pillRect(ctx, coreBadgePt[0] - hW * 0.5, coreBadgePt[1] - 12, hW, 16, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = dark ? "#F3C15A" : "#8E5B16";
+  ctx.fillText(heroTag, coreBadgePt[0], coreBadgePt[1]);
+
+  for (const po of powerOverlays) {
+    ctx.fillStyle = dark ? "rgba(20,16,22,0.72)" : "rgba(255,248,235,0.86)";
+    const pw = ctx.measureText(po.label).width + 10;
+    pillRect(ctx, po.x - pw * 0.5, po.y - 11, pw, 15, 7);
+    ctx.fill();
+    ctx.fillStyle = dark ? "#CBB99B" : "#665041";
+    ctx.fillText(po.label, po.x, po.y);
+  }
+
+  floaters = floaters.filter((f) => f.life > 0.04);
+  ctx.font = "800 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+  for (const f of floaters) {
+    f.y -= rawDt * 0.0009;
+    f.life -= rawDt * 0.0014;
+    const fp = projectPoint(f.x, f.y, f.z, shakeX, shakeY);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, f.life * 1.4);
+    ctx.fillStyle = dark ? "#141016" : "#FFF8EB";
+    ctx.fillText(f.text, fp[0] + 1, fp[1] + 1);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, fp[0], fp[1]);
+    ctx.restore();
+  }
+
+  requestAnimationFrame(renderFrame);
 }
-[wQ, wS, wC].forEach((el) => el.addEventListener("input", renderBars));
-document.querySelectorAll("#model-filters button[data-f]").forEach((b) => {
+
+function findHitNode(x, y) {
+  let best = null, bestZ = Infinity;
+  for (const n of sceneNodes) {
+    const d = Math.hypot(x - n.screenX, y - n.screenY);
+    if (d <= n.hitR && n.projZ < bestZ) {
+      best = n;
+      bestZ = n.projZ;
+    }
+  }
+  return best;
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  dragging = true;
+  downX = lastX = e.clientX;
+  downY = lastY = e.clientY;
+  movedDist = 0;
+});
+window.addEventListener("pointerup", (e) => {
+  if (!dragging) return;
+  dragging = false;
+  if (movedDist < 6) {
+    const hit = findHitNode(e.clientX, e.clientY);
+    if (hit) {
+      state.selectedTargetId = hit.id;
+      playTone("lock");
+      focusNodeById(hit.id);
+      renderTargetBar();
+      if (state.codexOpen) renderCodex();
+      showToast(`Locked ${hit.label}`);
+    }
+  }
+});
+window.addEventListener("pointermove", (e) => {
+  if (dragging) {
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    movedDist += Math.hypot(dx, dy);
+    cam.targetYaw += dx * 0.009;
+    cam.targetPitch = Math.max(-0.15, Math.min(1.15, cam.targetPitch + dy * 0.008));
+    lastX = e.clientX;
+    lastY = e.clientY;
+  } else {
+    const hit = findHitNode(e.clientX, e.clientY);
+    hoveredNodeId = hit ? hit.id : null;
+    canvas.classList.toggle("hovering", Boolean(hit));
+  }
+});
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  cam.targetZoom = Math.max(0.65, Math.min(1.65, cam.targetZoom - e.deltaY * 0.0008));
+}, { passive: false });
+canvas.addEventListener("dblclick", () => {
+  cam.targetYaw = 0.55; cam.targetPitch = 0.42; cam.targetZoom = 1.0;
+});
+
+document.getElementById("repo-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const val = document.getElementById("repo-input").value.trim();
+  if (!validRepo(val)) {
+    showToast("Use owner/repo format");
+    return;
+  }
+  playTone("lock");
+  fetchRepoLive(val, true);
+});
+document.getElementById("btn-sync").onclick = () => fetchRepoLive(snapshot.repo, true);
+document.querySelectorAll("#preset-row button[data-repo]").forEach((b) => {
   b.onclick = () => {
-    modelFilter = b.dataset.f;
-    document.querySelectorAll("#model-filters button[data-f]").forEach((x) => x.classList.toggle("active", x === b));
-    renderBars();
+    playTone("lock");
+    fetchRepoLive(b.dataset.repo, true);
   };
 });
-document.getElementById("btn-reset-w").onclick = () => { wQ.value = 50; wS.value = 25; wC.value = 25; renderBars(); };
-renderBars();
 
-document.getElementById("eco-grid").innerHTML = CRAFTERS.map((a) => `
-  <div class="app-card ${a.hl ? "hl" : ""}">
-    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${a.icon}</span><b>${a.name}</b></div>
-    <div class="mono mute">Role: ${a.cap}</div>
-    <div class="mono mute">Pack: ${a.skills}</div>
-    <div class="mono mute">Control: ${a.mcp}</div>
-    <div class="mono" style="color:var(--gold-hi)">Scope: ${a.source}</div>
-  </div>`).join("");
+document.getElementById("btn-prev-target").onclick = () => cycleTarget(-1);
+document.getElementById("btn-next-target").onclick = () => cycleTarget(1);
 
-function renderAuditCatalog() {
-  const rows = AUDITED_PLUGINS.filter((p) => auditFilter === "all" || p.cat === auditFilter);
-  document.getElementById("audit-grid").innerHTML = rows.map((p) => `
-    <div class="app-card ${p.cat === "safe" ? "hl" : ""}">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
-        <a href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener" style="color:var(--gold-hi);font-weight:700;text-decoration:none">${esc(p.repo)}</a>
-        <span class="pill ${esc(p.badgeCls)}" style="padding:1px 8px;font-size:11px">${esc(p.badge)}</span>
-      </div>
-      <div class="mono mute">SHA: ${esc(p.sha)} · ${esc(p.lic)} · ${esc(p.impact)}</div>
-      <div class="mute">${esc(p.note)}</div>
-    </div>`).join("");
+async function castSpell(spell, btnEl) {
+  const rig = getRig();
+  const target = getSelectedTarget();
+  const prompt = buildActionPrompt(spell, rig, target);
+  state.lastSpell = spell;
+  state.lastPrompt = prompt;
+  const tagMap = { plan: "PLAN ARMED!", fix: "WORKER ARMED!", ship: "SHIP ARMED!" };
+  triggerSpellEffect(spell, tagMap[spell] || "ARMED!");
+  playTone("cast");
+  const ok = await copyText(prompt);
+  if (btnEl) {
+    btnEl.classList.add("fired");
+    setTimeout(() => btnEl.classList.remove("fired"), 650);
+  }
+  if (state.codexOpen) renderCodex();
+  showToast(ok ? `Copied for ${rig.name}! Paste in agent` : `Armed for ${rig.name} (see Codex)`);
 }
-document.querySelectorAll("#audit-filters button[data-af]").forEach((b) => {
-  b.onclick = () => {
-    auditFilter = b.dataset.af;
-    document.querySelectorAll("#audit-filters button[data-af]").forEach((x) => x.classList.toggle("active", x === b));
-    renderAuditCatalog();
+
+document.querySelectorAll(".spell-card[data-spell]").forEach((cardBtn) => {
+  cardBtn.onclick = async (e) => {
+    const btn = e.currentTarget;
+    await castSpell(btn.dataset.spell, btn);
   };
 });
 
-renderHud();
-renderRigs();
-renderQuests();
-renderAuditCatalog();
+document.getElementById("btn-theme").onclick = () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  persistState();
+  playTone("tick");
+  renderHeader();
+};
+
+document.getElementById("btn-motion").onclick = () => {
+  state.motionOn = !state.motionOn;
+  const vid = document.getElementById("hero-video");
+  if (vid && typeof vid.pause === "function") {
+    if (state.motionOn) vid.play().catch(() => {}); else vid.pause();
+  }
+  playTone("tick");
+  renderHeader();
+};
+
+document.getElementById("btn-sfx").onclick = () => {
+  state.sfxOn = !state.sfxOn;
+  if (state.sfxOn) playTone("lock");
+  renderHeader();
+};
+
+document.getElementById("btn-install-rig").onclick = async (e) => {
+  const btn = e.currentTarget;
+  const rig = getRig();
+  playTone("victory");
+  spawnWorldSparks(0, -0.95, 0, state.motionOn ? 36 : 8, "#52D18C");
+  floaters.push({ x: 0, y: -1.45, z: 0, text: `${rig.short.toUpperCase()} EQUIPPED!`, color: "#52D18C", life: 1.0 });
+  cam.trauma = state.motionOn ? 0.35 : 0;
+  const ok = await copyText(rig.cmd);
+  btn.textContent = ok ? "Copied!" : "See Codex";
+  setTimeout(() => { btn.textContent = `Install ${getRig().short}`; }, 1200);
+  showToast(ok ? `Setup copied for ${rig.name}!` : `Open Codex for ${rig.name} command`);
+};
+
+document.getElementById("btn-codex").onclick = () => {
+  playTone("tick");
+  setCodexOpen(!state.codexOpen);
+};
+document.getElementById("btn-close-codex").onclick = () => setCodexOpen(false);
+document.getElementById("codex-backdrop").onclick = () => setCodexOpen(false);
+
+document.getElementById("btn-copy-setup").onclick = async (e) => {
+  const btn = e.currentTarget;
+  const ok = await copyText(getRig().cmd);
+  if (ok) {
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = "Copy Setup"; }, 1100);
+  }
+};
+document.getElementById("btn-copy-prompt").onclick = async (e) => {
+  const btn = e.currentTarget;
+  const rig = getRig();
+  const target = getSelectedTarget();
+  const prompt = state.lastPrompt || buildActionPrompt(state.lastSpell || "plan", rig, target);
+  const ok = await copyText(prompt);
+  if (ok) {
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = "Copy Prompt"; }, 1100);
+  }
+};
+
+document.getElementById("custom-quest-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("custom-quest-input");
+  const title = inp.value.trim();
+  if (!title) return;
+  const id = "custom:" + Date.now();
+  state.customQuests.unshift({ id, title: title.slice(0, 72) });
+  state.customQuests = state.customQuests.slice(0, 6);
+  state.selectedTargetId = id;
+  inp.value = "";
+  persistState();
+  syncSceneNodes(false);
+  focusNodeById(id);
+  renderTargetBar();
+  renderCodex();
+  playTone("lock");
+  showToast("Spawned 3D Target");
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+    if (e.code === "Escape") e.target.blur();
+    return;
+  }
+  if (e.code === "ArrowLeft") cycleTarget(-1);
+  else if (e.code === "ArrowRight") cycleTarget(1);
+  else if (e.code === "Digit1") castSpell("plan", document.querySelector('.spell-card[data-spell="plan"]'));
+  else if (e.code === "Digit2") castSpell("fix", document.querySelector('.spell-card[data-spell="fix"]'));
+  else if (e.code === "Digit3") castSpell("ship", document.querySelector('.spell-card[data-spell="ship"]'));
+  else if (e.code === "KeyC") setCodexOpen(!state.codexOpen);
+  else if (e.code === "Escape" && state.codexOpen) setCodexOpen(false);
+});
+
+if (!state.motionOn) {
+  const vid = document.getElementById("hero-video");
+  if (vid && typeof vid.pause === "function") vid.pause();
+}
+
+syncSceneNodes(false);
+renderHeader();
+renderTargetBar();
+requestAnimationFrame(renderFrame);
+fetchRepoLive(state.repo, false);
 </script>
 </body>
 </html>
