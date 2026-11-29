@@ -5,7 +5,7 @@ Thank you for helping. Every contribution takes the same path, and AI agents run
 ```mermaid
 flowchart LR
   I[Idea in Discussions] --> A[Issue] --> F[Fork and branch] --> PR[Pull request]
-  PR --> C[Checks after an approved run] --> R[Two AI reviews]
+  PR --> C[Checks after an approved run] --> R[One fresh AI review]
   R --> M{Paths}
   M -->|AI-mergeable| S[Squash merge]
   M -->|maintainer-only| B[Rebuilt with your credit]

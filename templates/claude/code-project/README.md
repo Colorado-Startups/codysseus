@@ -77,9 +77,9 @@ Run a local check on the machine holding project settings to save counts and tim
 
 | File | Collector keys |
 |---|---|
-| `quality/data/project-settings.json` | `{ "read_at": "<ISO>", "settings": [{ "name": "k", "expected": true, "actual": true }] }` |
-| `quality/data/environment.json` | `{ "read_at": "<ISO>", "items": [{ "name": "k", "present": true }] }` |
-| `quality/data/scheduled-tasks.json` | `{ "read_at": "<ISO>", "tasks": [{ "name": "t", "last_run_at": "<ISO>", "last_status": "ok" }] }` |
+| `quality/data/project-settings.json` | `{ "read_at": "<ISO>", "settings": [{ "expected": true, "actual": true }] }` |
+| `quality/data/environment.json` | `{ "read_at": "<ISO>", "items": [{ "present": true }] }` |
+| `quality/data/scheduled-tasks.json` | `{ "read_at": "<ISO>", "tasks": [{ "last_run_at": "<ISO>", "last_status": "ok" }] }` |
 | `quality/data/thread-tokens.json` | `{ "read_at": "<ISO>", "threads": [{ "tokens": 1200 }] }` |
 
 ## Limits

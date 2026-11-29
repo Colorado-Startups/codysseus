@@ -71,7 +71,10 @@ export const FX_JS = `(function(){
 
   const tabs = [...document.querySelectorAll(".tabnav a")].map((a) => {
     const label = a.querySelector(".nl")?.textContent?.trim() || a.textContent.trim();
-    const nums = [...a.querySelectorAll(".pip")].map((p) => Number(p.textContent.replace(/[^0-9.]/g, ""))).filter((n) => !Number.isNaN(n));
+    const nums = [...a.querySelectorAll(".pip")].map((p) => {
+      const raw = p.textContent.replace(/[^0-9.]/g, "");
+      return raw ? Number(raw) : NaN;
+    }).filter((n) => !Number.isNaN(n));
     const score = nums.length ? Math.round(nums.reduce((x, y) => x + y, 0) / nums.length) : 0;
     return { href: a.getAttribute("href") || "#", label, score };
   });
@@ -181,11 +184,23 @@ export const FX_JS = `(function(){
   let query = "";
   function filterRows() {
     const q = query.trim().toLowerCase();
+    const filtering = activeClass !== "all" || q.length > 0;
     for (const el of rows) {
       const clsMatch = activeClass === "all" || el.classList.contains(activeClass);
       const txtMatch = !q || el.textContent.toLowerCase().includes(q);
       el.hidden = !(clsMatch && txtMatch);
       if (q && clsMatch && txtMatch) el.open = true;
+    }
+    const views = [...document.querySelectorAll(".view")];
+    if (views.length) {
+      if (filtering) {
+        for (const v of views) {
+          const hasMatch = [...v.querySelectorAll("details.metric, details.goal")].some((r) => !r.hidden);
+          v.hidden = !hasMatch;
+        }
+      } else {
+        dispatchEvent(new Event("hashchange"));
+      }
     }
   }
   document.getElementById("cfx-search").addEventListener("input", (e) => {

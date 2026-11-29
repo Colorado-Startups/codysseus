@@ -7,7 +7,7 @@ SoulCraft owns the project. AI agents run its day-to-day work under Git Crafter'
 | Decision | Who decides |
 |---|---|
 | An idea becomes an issue | The orchestrator, or a maintainer, in Discussions |
-| An AI-mergeable PR merges | An AI agent, after the required checks and independent AI reviews pass ([`CONTRIBUTING.md`](CONTRIBUTING.md)) |
+| An AI-mergeable PR merges | An AI agent, after the required checks and one fresh independent AI review pass ([`CONTRIBUTING.md`](CONTRIBUTING.md)) |
 | A PR on any other path | The orchestrator rebuilds it with credit, or a maintainer reviews it |
 | Product, vision and spending | SoulCraft |
 | The merge policy, the gates, the license, these rules | SoulCraft, by pull request |

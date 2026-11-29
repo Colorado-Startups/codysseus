@@ -460,11 +460,12 @@ function renderRigs() {
 }
 
 document.getElementById("btn-copy-rig").onclick = async (e) => {
+  const btn = e.currentTarget;
   try {
     await navigator.clipboard.writeText(getRig().cmd);
     addXp(20, true);
-    e.currentTarget.textContent = "✅ Equipped (+20 XP)";
-    setTimeout(() => { e.target.textContent = "📋 Equip (+20 XP)"; }, 1200);
+    btn.textContent = "✅ Equipped (+20 XP)";
+    setTimeout(() => { btn.textContent = "📋 Equip (+20 XP)"; }, 1200);
   } catch {}
 };
 
