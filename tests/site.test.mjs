@@ -74,3 +74,17 @@ test('site deploy workflow: verifies bundle cleanly and guards production deploy
   assert.match(wf, /secrets\.CLOUDFLARE_ACCOUNT_ID/);
   assert.doesNotMatch(wf, /"account_id":|\b[0-9a-f]{32}\b/);
 });
+
+test('public quickstart site exposes v2.0.0 cross-platform installer, deploy button, and clean copy', () => {
+  const html = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8');
+  assert.ok(!html.includes('\u2014'), 'no em dash in docs/index.html');
+  assert.match(html, /tools\/install\.mjs --with-browser-mcp/);
+  assert.match(
+    html,
+    /https:\/\/deploy\.workers\.cloudflare\.com\/\?url=https:\/\/github\.com\/SoulCraft-Org\/codysseus\/tree\/main\/site/,
+  );
+  assert.match(html, /https:\/\/github\.com\/SoulCraft-Org\/codysseus\/releases\/tag\/v2\.0\.0/);
+  for (const client of ['antigravity', 'opencode', 'zed', 'goose', 'ollama', 'claude-desktop']) {
+    assert.ok(html.includes(client), `missing client quickstart for ${client}`);
+  }
+});
