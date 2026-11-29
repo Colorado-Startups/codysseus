@@ -77,8 +77,8 @@ input[type="text"]:focus{outline:none;border-color:var(--gold-hi)}
 
 .hud-bottom{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:780px;margin:0 auto}
 .target-bar{pointer-events:auto;display:flex;align-items:center;gap:8px;width:100%;background:var(--hud-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid var(--gold);border-radius:999px;padding:5px 10px;box-shadow:var(--shadow);min-width:0}
-.target-kind{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);flex:0 0 auto}
-.target-kind.threat{border-color:var(--crimson);color:var(--crimson-hi)}
+.target-kind{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink);flex:0 0 auto}
+.target-kind.threat{border-color:var(--gold);background:var(--crimson);color:#FFF6E3}
 .target-kind.pr{border-color:var(--gold);color:var(--gold-hi)}
 .target-kind.guard{border-color:var(--jade);color:var(--jade)}
 .target-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13px}
@@ -93,7 +93,7 @@ input[type="text"]:focus{outline:none;border-color:var(--gold-hi)}
 .spell-txt{display:grid;min-width:0}
 .spell-txt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spell-txt span{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hotkey-pill{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--gold-hi);flex:0 0 auto}
+.hotkey-pill{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--gold-hi);flex:0 0 auto}
 
 .toast{position:fixed;left:50%;top:82px;transform:translateX(-50%) translateY(-8px);opacity:0;pointer-events:none;z-index:20;background:var(--hud-bg);border:1.5px solid var(--gold-hi);color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:12px;box-shadow:var(--shadow);transition:opacity .18s,transform .18s}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -103,16 +103,18 @@ input[type="text"]:focus{outline:none;border-color:var(--gold-hi)}
 .codex-drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100vw);background:var(--surface);color:var(--ink);border-left:2px solid var(--gold);z-index:30;transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.9,.2,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
 .codex-drawer.open{transform:translateX(0)}
 .codex-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
-.codex-body{padding:14px 16px 28px;overflow-y:auto;display:grid;gap:14px;user-select:text;-webkit-user-select:text}
-.drawer-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;display:grid;gap:8px}
-.drawer-title{font-size:12px;font-weight:800;color:var(--gold-hi);text-transform:uppercase;letter-spacing:.05em}
-.code-pre{background:#141016;color:#FFF6E3;border:1px solid var(--bronze);border-radius:10px;padding:9px 10px;font-size:11px;line-height:1.45;white-space:pre-wrap;word-break:break-word;margin:0}
-.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.kv-tile{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 9px;display:grid;gap:2px}
+.codex-body{padding:14px 16px 28px;overflow-y:auto;overflow-x:hidden;display:grid;gap:14px;min-width:0;user-select:text;-webkit-user-select:text}
+.drawer-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px;display:grid;gap:8px;min-width:0;max-width:100%}
+.drawer-title{font-size:12px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.05em}
+.code-pre{background:#141016;color:#FFF6E3;border:1px solid var(--bronze);border-radius:10px;padding:9px 10px;font-size:11px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%;margin:0}
+.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.kv-tile{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 9px;display:grid;gap:2px;min-width:0}
 .kv-tile span{font-size:11px;color:var(--mute)}
-.kv-tile b{font-size:13px}
-.mini-list{display:grid;gap:6px}
-.mini-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12px}
+.kv-tile b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-list{display:grid;gap:6px;min-width:0}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--border);font-size:12px;min-width:0;max-width:100%}
+.mini-row > :first-child{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;justify-content:flex-start}
+.mini-row > :last-child{flex:0 0 auto}
 .mini-row a{color:var(--gold-hi);font-weight:700;text-decoration:none}
 .mini-row a:hover{text-decoration:underline}
 
@@ -369,10 +371,32 @@ const FALLBACK_REPO_SNAPSHOT = {
 const CITADEL_STATE_STORE = "codysseus.citadel.state.v1";
 const CITADEL_CACHE_STORE = "codysseus.citadel.cache.v1";
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const cleanSlug = (s) => encodeURIComponent(String(s ?? "").replace(/[^A-Za-z0-9_.-]/g, "")).slice(0, 100);
 const validRepo = (s) => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(s || "").trim());
-const safeRepo = (s) => (validRepo(s) ? String(s).trim() : "SoulCraft-Org/codysseus");
-const safeGhUrl = (u) => (/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[^\s"<>]*)?$/.test(String(u || "")) ? String(u) : "https://github.com/SoulCraft-Org/codysseus");
+function safeRepo(s) {
+  const parts = String(s || "").trim().split("/");
+  if (parts.length !== 2) return "SoulCraft-Org/codysseus";
+  const o = cleanSlug(parts[0]), n = cleanSlug(parts[1]);
+  return o && n && o === parts[0] && n === parts[1] ? `${o}/${n}` : "SoulCraft-Org/codysseus";
+}
+function safeGhUrl(u) {
+  try {
+    const parsed = new URL(String(u || ""), "https://github.com");
+    if (parsed.origin !== "https://github.com") return "https://github.com/SoulCraft-Org/codysseus";
+    const segs = parsed.pathname.split("/").filter(Boolean).slice(0, 4).map((p) => cleanSlug(p)).filter(Boolean);
+    if (segs.length < 2) return "https://github.com/SoulCraft-Org/codysseus";
+    return "https://github.com/" + segs.join("/");
+  } catch {
+    return "https://github.com/SoulCraft-Org/codysseus";
+  }
+}
+function mkEl(tag, opts = {}) {
+  const el = document.createElement(tag);
+  if (opts.cls) el.className = opts.cls;
+  if (opts.text !== undefined) el.textContent = String(opts.text);
+  if (opts.title !== undefined) el.title = String(opts.title);
+  return el;
+}
 
 function loadJson(store, fb) {
   try {
@@ -530,13 +554,15 @@ function buildTargetList() {
     });
   }
   for (const iss of (snapshot.issues || [])) {
+    const issNum = Number(iss.num || 0);
     list.push({
       id: iss.id,
       kind: iss.kind,
+      num: issNum,
       badgeClass: iss.kind === "PR" ? "pr" : "threat",
-      tag: `${iss.kind} #${iss.num}`,
+      tag: `${iss.kind} #${issNum}`,
       title: iss.title,
-      short: (iss.kind === "PR" ? "PR#" : "#") + iss.num,
+      short: (iss.kind === "PR" ? "PR#" : "#") + issNum,
       url: safeGhUrl(iss.url),
       ok: false
     });
@@ -631,22 +657,25 @@ function renderHeader() {
   });
 
   const rig = getRig();
-  document.getElementById("rig-strip").innerHTML = RIGS.map((item) => `
-    <button type="button" class="rig-btn ${item.id === rig.id ? "on" : ""}" data-rig="${item.id}" title="${esc(item.name)}: ${esc(item.rule)}" aria-label="${esc(item.name)}" aria-pressed="${item.id === rig.id}">
-      <span>${item.icon}</span><span class="rig-label">${esc(item.short)}</span>
-    </button>`).join("");
-  document.querySelectorAll("#rig-strip button[data-rig]").forEach((b) => {
+  const rigStrip = document.getElementById("rig-strip");
+  rigStrip.replaceChildren(...RIGS.map((item) => {
+    const b = mkEl("button", { cls: "rig-btn" + (item.id === rig.id ? " on" : ""), title: `${item.name}: ${item.rule}` });
+    b.type = "button";
+    b.setAttribute("aria-label", item.name);
+    b.setAttribute("aria-pressed", String(item.id === rig.id));
+    b.append(mkEl("span", { text: item.icon }), mkEl("span", { cls: "rig-label", text: item.short }));
     b.onclick = () => {
-      state.rigId = b.dataset.rig;
+      state.rigId = item.id;
       persistState();
       playTone("tick");
       spawnWorldSparks(0, -0.95, 0, state.motionOn ? 18 : 4, "#F3C15A");
-      floaters.push({ x: 0, y: -1.4, z: 0, text: getRig().short.toUpperCase() + " RIG", color: "#F3C15A", life: 0.9 });
+      floaters.push({ x: 0, y: -1.4, z: 0, text: item.short.toUpperCase() + " RIG", color: "#F3C15A", life: 0.9 });
       renderHeader();
       renderCodex();
-      showToast(`Rig: ${getRig().name}`);
+      showToast(`Rig: ${item.name}`);
     };
-  });
+    return b;
+  }));
 
   document.getElementById("btn-install-rig").textContent = `Install ${rig.short}`;
   document.getElementById("btn-theme").textContent = state.theme === "dark" ? "Dawn" : "Forge";
@@ -665,7 +694,14 @@ function renderTargetBar() {
   titleEl.textContent = t.title;
   titleEl.title = t.title;
   const linkEl = document.getElementById("target-link");
-  linkEl.href = safeGhUrl(t.url);
+  const repoParts = safeRepo(snapshot.repo).split("/");
+  const n = Number(t.num || 0);
+  const cleanHref = t.kind === "PR" && Number.isInteger(n) && n > 0
+    ? `https://github.com/${repoParts[0]}/${repoParts[1]}/pull/${n}`
+    : t.kind === "ISSUE" && Number.isInteger(n) && n > 0
+      ? `https://github.com/${repoParts[0]}/${repoParts[1]}/issues/${n}`
+      : `https://github.com/${repoParts[0]}/${repoParts[1]}`;
+  linkEl.setAttribute("href", cleanHref);
 }
 
 function renderCodex() {
@@ -679,46 +715,64 @@ function renderCodex() {
   document.getElementById("codex-prompt-text").textContent = promptText;
 
   const customList = document.getElementById("custom-quest-list");
-  customList.innerHTML = state.customQuests.map((q) => `
-    <div class="mini-row">
-      <button type="button" class="chip-sm" data-focus-custom="${esc(q.id)}">${esc(q.title)}</button>
-      <button type="button" class="chip-sm" data-del-custom="${esc(q.id)}">Shatter</button>
-    </div>`).join("");
-  customList.querySelectorAll("button[data-focus-custom]").forEach((b) => {
-    b.onclick = () => {
-      state.selectedTargetId = b.dataset.focusCustom;
-      focusNodeById(state.selectedTargetId);
+  customList.replaceChildren(...state.customQuests.map((q) => {
+    const row = mkEl("div", { cls: "mini-row" });
+    const focusBtn = mkEl("button", { cls: "chip-sm", text: q.title, title: q.title });
+    focusBtn.type = "button";
+    focusBtn.onclick = () => {
+      state.selectedTargetId = q.id;
+      focusNodeById(q.id);
       renderTargetBar();
     };
-  });
-  customList.querySelectorAll("button[data-del-custom]").forEach((b) => {
-    b.onclick = () => {
-      const id = b.dataset.delCustom;
-      spawnShatterForId(id);
-      state.customQuests = state.customQuests.filter((q) => q.id !== id);
-      if (state.selectedTargetId === id) state.selectedTargetId = null;
+    const delBtn = mkEl("button", { cls: "chip-sm", text: "Shatter" });
+    delBtn.type = "button";
+    delBtn.onclick = () => {
+      spawnShatterForId(q.id);
+      state.customQuests = state.customQuests.filter((item) => item.id !== q.id);
+      if (state.selectedTargetId === q.id) state.selectedTargetId = null;
       persistState();
       syncSceneNodes(false);
       renderTargetBar();
       renderCodex();
       playTone("victory");
     };
-  });
+    row.append(focusBtn, delBtn);
+    return row;
+  }));
 
   const ciGuard = (snapshot.guards || []).find((g) => g.file === "CI Run");
   const passingCount = (snapshot.guards || []).filter((g) => g.ok).length;
-  document.getElementById("codex-telemetry").innerHTML = `
-    <div class="kv-tile"><span>Guards + CI</span><b class="mono">${passingCount} / 5 Lit</b></div>
-    <div class="kv-tile"><span>Open Issues</span><b class="mono">${Number(snapshot.openIssuesCount || 0)}</b></div>
-    <div class="kv-tile"><span>Open PRs</span><b class="mono">${Number(snapshot.openPrsCount || 0)}</b></div>
-    <div class="kv-tile"><span>Latest CI / Stars</span><b class="mono">${esc(ciGuard?.conclusion || "none")} · ${Number(snapshot.stars || 0)} &#9733;</b></div>
-  `;
+  const telemetryData = [
+    ["Guards + CI", `${passingCount} / 5 Lit`],
+    ["Open Issues", String(Number(snapshot.openIssuesCount || 0))],
+    ["Open PRs", String(Number(snapshot.openPrsCount || 0))],
+    ["Latest CI / Stars", `${String(ciGuard?.conclusion || "none")} · ${Number(snapshot.stars || 0)} \u2605`]
+  ];
+  document.getElementById("codex-telemetry").replaceChildren(...telemetryData.map(([label, val]) => {
+    const tile = mkEl("div", { cls: "kv-tile" });
+    tile.append(mkEl("span", { text: label }), mkEl("b", { cls: "mono", text: val }));
+    return tile;
+  }));
 
-  document.getElementById("codex-models").innerHTML = MODEL_PEERS.map((m) => `
-    <div class="mini-row"><b>${esc(m.name)}</b><span class="mono" style="color:var(--mute)">${esc(m.note)}</span></div>`).join("");
+  document.getElementById("codex-models").replaceChildren(...MODEL_PEERS.map((m) => {
+    const row = mkEl("div", { cls: "mini-row" });
+    const note = mkEl("span", { cls: "mono", text: m.note });
+    note.style.color = "var(--mute)";
+    row.append(mkEl("b", { text: m.name }), note);
+    return row;
+  }));
 
-  document.getElementById("codex-plugins").innerHTML = SAFE_PLUGINS.map((p) => `
-    <div class="mini-row"><a href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener">${esc(p.repo)}</a><span class="mono" style="color:var(--jade)">${esc(p.sha)} · ${esc(p.tag)}</span></div>`).join("");
+  document.getElementById("codex-plugins").replaceChildren(...SAFE_PLUGINS.map((p) => {
+    const row = mkEl("div", { cls: "mini-row" });
+    const link = mkEl("a", { text: p.repo });
+    link.href = safeGhUrl("https://github.com/" + p.repo);
+    link.target = "_blank";
+    link.rel = "noopener";
+    const meta = mkEl("span", { cls: "mono", text: `${p.sha} · ${p.tag}` });
+    meta.style.color = "var(--jade)";
+    row.append(link, meta);
+    return row;
+  }));
 }
 
 function setCodexOpen(open) {
@@ -912,8 +966,8 @@ function createBoxMesh(w, h, d) {
 
 const CITADEL_ISLAND = createPrismMesh(2.45, 2.05, 0.42, 6, 0.28, 1.03);
 const CORE_OCTA = createOctaMesh(0.46, 0.72, 0.46);
-const GUARD_TOWER = createPrismMesh(0.22, 0.29, 1.02, 6, -0.14, 1.24);
-const GUARD_STUMP = createPrismMesh(0.24, 0.28, 0.24, 6, -0.14, 1.05);
+const GUARD_TOWER = createPrismMesh(0.22, 0.29, 1.02, 6, 0, 1.24);
+const GUARD_STUMP = createPrismMesh(0.24, 0.28, 0.24, 6, 0, 1.05);
 const ISSUE_CRYSTAL = createOctaMesh(0.32, 0.52, 0.32);
 const PR_CUBE = createBoxMesh(0.44, 0.44, 0.44);
 const POWER_CRYSTAL = createOctaMesh(0.21, 0.34, 0.21);
@@ -951,10 +1005,10 @@ function syncSceneNodes(celebrate = false, prevThreatIds = new Set()) {
       ok: g.ok,
       label: g.file.replace(".md", ""),
       wx: Math.cos(ang) * rad,
-      wy: g.ok ? -0.68 : -0.45,
+      wy: g.ok ? -0.74 : -0.68,
       wz: Math.sin(ang) * rad,
       squash: 1,
-      screenX: 0, screenY: 0, hitR: 26, projZ: 0
+      screenX: 0, screenY: 0, hitR: 28, projZ: 0
     });
   });
 
@@ -1167,6 +1221,7 @@ function renderFrame(nowMs) {
   queueMesh(drawList, CITADEL_ISLAND, 0, 0, 0, 1, 1, 1, simTime * 0.08, islandRgb, islandEdge, shakeX, shakeY);
 
   const rigActive = getRig();
+  const lvl = computeCitadelLevel();
   const coreRgb = rigActive.rgb || (lvl >= 5 ? [82, 209, 140] : [243, 193, 90]);
   const bob = state.motionOn ? Math.sin(simTime * 2.2) * 0.08 : 0;
   queueMesh(drawList, CORE_OCTA, 0, -0.95 + bob, 0, 1, 1, 1, simTime * 0.9, coreRgb, dark ? "#FFF6E3" : "#231814", shakeX, shakeY);
@@ -1200,13 +1255,14 @@ function renderFrame(nowMs) {
     const isSel = n.id === selId;
     const isHover = n.id === hoveredNodeId;
     const sc = n.squash * (isSel ? 1.16 : isHover ? 1.09 : 1.0);
-    let mesh = GUARD_TOWER, rgb = [82, 209, 140], spin = simTime * 0.35;
+    let mesh = GUARD_TOWER, rgb = [82, 209, 140], spin = simTime * 0.35, renderTy = n.wy;
     if (n.type === "guard") {
       mesh = n.ok ? GUARD_TOWER : GUARD_STUMP;
       rgb = n.ok ? (dark ? [82, 209, 140] : [20, 94, 57]) : [196, 36, 41];
       spin = simTime * 0.08;
+      renderTy = -0.14;
       if (!n.ok) {
-        queueMesh(drawList, POWER_CRYSTAL, n.wx, n.wy - 0.35, n.wz, sc, sc, sc, simTime * 1.9, [230, 57, 70], "#F3C15A", shakeX, shakeY);
+        queueMesh(drawList, POWER_CRYSTAL, n.wx, n.wy, n.wz, sc, sc, sc, simTime * 1.9, [230, 57, 70], "#F3C15A", shakeX, shakeY);
       }
     } else if (n.type === "pr") {
       mesh = PR_CUBE;
@@ -1222,14 +1278,15 @@ function renderFrame(nowMs) {
       spin = simTime * 1.4;
     }
     const edge = isSel ? "#F3C15A" : isHover ? "#FFF6E3" : (dark ? "rgba(255,246,227,0.32)" : "rgba(35,24,20,0.42)");
-    queueMesh(drawList, mesh, n.wx, n.wy, n.wz, sc, n.squash < 1 ? sc : 2 - sc * 0.9, sc, spin, rgb, edge, shakeX, shakeY);
+    const syScale = n.type === "guard" ? sc : (n.squash < 1 ? sc : 2 - sc * 0.9);
+    queueMesh(drawList, mesh, n.wx, renderTy, n.wz, sc, syScale, sc, spin, rgb, edge, shakeX, shakeY);
 
     const pt = projectPoint(n.wx, n.wy, n.wz, shakeX, shakeY);
     n.screenX = pt[0];
     n.screenY = pt[1];
     n.projZ = pt[2];
-    n.hitR = Math.max(22, pt[3] * 0.38);
-    nodeOverlays.push({ n, isSel, isHover, ptTop: projectPoint(n.wx, n.wy - 0.68, n.wz, shakeX, shakeY) });
+    n.hitR = Math.max(24, pt[3] * 0.42);
+    nodeOverlays.push({ n, isSel, isHover, ptTop: projectPoint(n.wx, n.wy - 0.72, n.wz, shakeX, shakeY) });
   }
 
   drawList.sort((a, b) => b.z - a.z);
