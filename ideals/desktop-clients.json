@@ -2,5 +2,22 @@
   "ideal": "Every desktop coding app shares compact rules, fast progressive skills, and readable local session telemetry without vendor lock-in.",
   "quality": "Rule files stay compact across all desktop clients with valid local links and neutral model rules.",
   "speed": "Skill descriptions stay concise for fast discovery and local client telemetry stores are ready.",
-  "consumption": "Always-on skill listings and instruction files stay small so session context stays light."
+  "consumption": "Always-on skill listings and instruction files stay small so session context stays light.",
+  "sources": [
+    {
+      "title": "Agent Skills specification",
+      "url": "https://agentskills.io/specification",
+      "date": "2026-11-28"
+    },
+    {
+      "title": "Claude Code memory docs",
+      "url": "https://code.claude.com/docs/en/memory",
+      "date": "2026-11-28"
+    },
+    {
+      "title": "Codysseus desktop adapters",
+      "url": "https://codysseus.dev",
+      "date": "2026-11-28"
+    }
+  ]
 }
