@@ -329,6 +329,7 @@ test('watch: --reset-watch clears _watch so the same workers list can run again 
   assert.match(reset.stdout, /reset _watch/);
   const restarted = spawnSync('python3', ['-I', SCRIPT, '--workers', workers, '--state', state, '--once', '--now', String(T0 + 120), '--max-minutes', '1'], { encoding: 'utf8' });
   assert.equal(restarted.status, 0, restarted.stderr);
+  assert.equal(JSON.parse(restarted.stdout.trim()).idle_min, 2);
 });
 
 test('watch: sustained failed reads surface after done or confirming-done grace', () => {
