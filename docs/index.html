@@ -215,15 +215,19 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
   <section class="panel" id="quickstart">
     <div class="controls">
       <div>
-        <h2 style="font-size:20px;color:var(--gold-hi)">Start in 30 Seconds: Setup &amp; Play the Codysseus Loop</h2>
-        <div class="mute">How installation spreads: 1) plug into your desktop app once, 2) connect chosen repos via PR, 3) play &amp; score every merge</div>
+        <h2 style="font-size:20px;color:var(--gold-hi)">Start in 30 Seconds: Setup &amp; Play the Codysseus v2.0.0 Loop</h2>
+        <div class="mute">How installation spreads: 1) plug into your 6 desktop apps once, 2) connect chosen repos via PR, 3) play &amp; deploy on Cloudflare</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn primary" href="https://deploy.workers.cloudflare.com/?url=https://github.com/SoulCraft-Org/codysseus/tree/main/site" target="_blank" rel="noopener">☁️ Deploy to Cloudflare</a>
+        <a class="btn" href="https://github.com/SoulCraft-Org/codysseus/releases/tag/v2.0.0" target="_blank" rel="noopener">📦 Release v2.0.0</a>
       </div>
     </div>
 
     <div class="scope-grid">
       <div class="card hl">
         <b>1. Plug Into Desktop App (Once)</b>
-        <div class="mute">Installs Codysseus's <code>6</code> progressive skills into your desktop agent (Antigravity, OpenCode, Zed, Goose, Ollama, or Claude). Every local project can use them immediately.</div>
+        <div class="mute">Installs Codysseus's <code>6</code> progressive skills and loopback browser MCP across Antigravity, OpenCode, Zed, Goose, Ollama, and Claude Desktop (macOS, Windows, Linux).</div>
       </div>
       <div class="card">
         <b>2. Wire Personal &amp; Org Repos (On Opt-In)</b>
@@ -351,27 +355,27 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
 const RIGS = {
   agy: {
     name: "Antigravity",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/"
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && node ~/.codysseus/tools/install.mjs --with-browser-mcp --clients antigravity"
   },
   opencode: {
     name: "OpenCode",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md ./AGENTS.md && ln -s ~/.codysseus/plugin/skills/* .opencode/skills/"
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && node ~/.codysseus/tools/install.mjs --with-browser-mcp --clients opencode"
   },
   zed: {
     name: "Zed",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .rules"
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && node ~/.codysseus/tools/install.mjs --with-browser-mcp --clients zed"
   },
   goose: {
     name: "Goose",
-    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .goosehints"
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && node ~/.codysseus/tools/install.mjs --with-browser-mcp --clients goose"
   },
   ollama: {
     name: "Ollama",
-    cmd: "ollama ls && curl -s http://localhost:11434/api/tags | head -c 200"
+    cmd: "ollama ls && git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && node ~/.codysseus/tools/install.mjs --clients ollama"
   },
   claude: {
     name: "Claude Desktop",
-    cmd: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus"
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && node ~/.codysseus/tools/install.mjs --with-browser-mcp --clients claude-desktop"
   }
 };
 
