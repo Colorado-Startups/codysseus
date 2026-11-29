@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import worker from '../site/worker.mjs';
 
@@ -56,4 +57,20 @@ test('site worker: codysseus.app root serves /command-center.html and codysseus.
   const devRes = await worker.fetch(new Request('https://codysseus.dev/'), makeEnv());
   assert.equal(devRes.status, 200);
   assert.equal(await devRes.text(), 'ASSET:/');
+});
+
+test('site deploy workflow: verifies bundle cleanly and guards production deploy on secrets', () => {
+  const wf = readFileSync(new URL('../.github/workflows/deploy-site.yml', import.meta.url), 'utf8');
+  assert.ok(!wf.includes('\u2014'), 'no em dash');
+  assert.match(wf, /^permissions:\n  contents: read/m);
+  assert.match(wf, /cancel-in-progress:\s*\$\{\{\s*github\.event_name == 'pull_request'\s*\}\}/);
+  assert.match(wf, /actions\/checkout@[0-9a-f]{40}\s+#\s+v\d+\.\d+\.\d+/);
+  assert.match(wf, /actions\/setup-node@[0-9a-f]{40}\s+#\s+v\d+\.\d+\.\d+/);
+  assert.match(wf, /cloudflare\/wrangler-action@[0-9a-f]{40}\s+#\s+v4\.1\.3/);
+  assert.match(wf, /workingDirectory:\s*site/);
+  assert.match(wf, /wranglerVersion:\s*"4\.\d+\.\d+"/);
+  assert.match(wf, /if:\s*github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(wf, /secrets\.CLOUDFLARE_API_TOKEN/);
+  assert.match(wf, /secrets\.CLOUDFLARE_ACCOUNT_ID/);
+  assert.doesNotMatch(wf, /"account_id":|\b[0-9a-f]{32}\b/);
 });
