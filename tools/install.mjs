@@ -185,12 +185,13 @@ export function mergeGooseYaml(rawText, browserUrl = 'http://127.0.0.1:9222') {
 function writeWithBackup(filePath, content, dryRun) {
   const existed = existsSync(filePath);
   const old = existed ? readFileSync(filePath, 'utf8') : '';
-  if (dryRun) return { backedUp: Boolean(existed && old.length > 0), changed: old !== content };
-  mkdirSync(path.dirname(filePath), { recursive: true });
+  if (existed && old === content) return { backedUp: false, changed: false };
   const backedUp = Boolean(existed && old.length > 0);
+  if (dryRun) return { backedUp, changed: true };
+  mkdirSync(path.dirname(filePath), { recursive: true });
   if (backedUp) copyFileSync(filePath, `${filePath}.bak`);
   writeFileSync(filePath, content);
-  return { backedUp, changed: old !== content };
+  return { backedUp, changed: true };
 }
 
 function displayPath(filePath, home) {
@@ -249,7 +250,8 @@ export function runInstall(options = {}) {
         ? mergeGooseYaml(existing, browserUrl)
         : mergeJsonMcpConfig(existing, client.sectionKey, 'chrome-devtools', browserEntryFor(client.id, browserUrl));
     const { backedUp, changed } = writeWithBackup(client.configPath, updated, dryRun);
-    results.push({ id: client.id, name: client.name, status: dryRun ? 'would_update' : changed ? 'updated' : 'unchanged', backedUp, config: displayPath(client.configPath, home) });
+    const status = dryRun ? (changed ? 'would_update' : 'unchanged') : changed ? 'updated' : 'unchanged';
+    results.push({ id: client.id, name: client.name, status, backedUp, config: displayPath(client.configPath, home) });
   }
 
   return { dryRun, withBrowserMcp, browserUrl, skillsPath: displayPath(skillsDest, home), clients: results };

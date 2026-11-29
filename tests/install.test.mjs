@@ -45,18 +45,29 @@ test('install: dry-run makes zero filesystem writes', () => {
   assert.equal(existsSync(join(home, '.gemini', 'config', 'mcp_config.json')), false);
 });
 
-test('install: creates .bak backup on overwrite and leaves corrupted JSON untouched on failure', () => {
+test('install: creates .bak backup on overwrite, preserves .bak on rerun, and leaves corrupted JSON untouched', () => {
   const home = mkdtempSync(join(tmpdir(), 'codysseus-bak-'));
   const cfgPath = join(home, '.gemini', 'config', 'mcp_config.json');
   mkdirSync(join(home, '.gemini', 'config'), { recursive: true });
   const initial = JSON.stringify({ mcpServers: { custom: { command: 'node' } } }, null, 2);
   writeFileSync(cfgPath, initial);
 
-  runInstall({ home, withBrowserMcp: true, clients: ['antigravity'] });
+  const first = runInstall({ home, withBrowserMcp: true, clients: ['antigravity'] });
+  assert.equal(first.clients[0].status, 'updated');
+  assert.equal(first.clients[0].backedUp, true);
   assert.equal(readFileSync(`${cfgPath}.bak`, 'utf8'), initial);
   const updated = JSON.parse(readFileSync(cfgPath, 'utf8'));
   assert.equal(updated.mcpServers.custom.command, 'node');
   assert.ok(updated.mcpServers['chrome-devtools']);
+
+  const dryRerun = runInstall({ home, withBrowserMcp: true, clients: ['antigravity'], dryRun: true });
+  assert.equal(dryRerun.clients[0].status, 'unchanged');
+  assert.equal(dryRerun.clients[0].backedUp, false);
+
+  const rerun = runInstall({ home, withBrowserMcp: true, clients: ['antigravity'] });
+  assert.equal(rerun.clients[0].status, 'unchanged');
+  assert.equal(rerun.clients[0].backedUp, false);
+  assert.equal(readFileSync(`${cfgPath}.bak`, 'utf8'), initial);
 
   writeFileSync(cfgPath, '{ invalid json');
   assert.throws(() => runInstall({ home, withBrowserMcp: true, clients: ['antigravity'] }));
