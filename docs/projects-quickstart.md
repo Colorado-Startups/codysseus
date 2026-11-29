@@ -1,6 +1,12 @@
 # Open it as a Code Project
 
-**Outcome:** Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces.
+**Outcome:** **Codysseus (`v2.0.0`)** sets up your desktop coding apps (**Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**) as an autonomous build system. You give the objective and vision, and agents plan, build, review, and merge while escalating only Owner's Queue items (product vision, paid billing, passwords/sign-ins, macOS admin dialogs, or irreversible deletes).
+
+| Step | Command / File | Result |
+|---|---|---|
+| Install across desktop apps | `node tools/install.mjs --with-browser-mcp` | Wires shared rules, Browser MCP, and OpenCode/Zed/Goose/Claude/Antigravity |
+| Add repo contract | `AGENTS.md` + `CLAUDE.md` | Loads project rules once per session across peers |
+| Track roadmap & quality | [Project #12](https://github.com/orgs/SoulCraft-Org/projects/12) · [Live Pages](https://soulcraft-org.github.io/codysseus/) | Visual cards, CI checks, and pinned-SHA merges |
 
 A Claude Code Project is a beta feature of the Claude desktop app and claude.ai/code. It needs a Pro, Max or Ultra plan ([Claude Code Projects](https://code.claude.com/docs/en/claude-projects), read 2026-11-26). Each thread is a cloud session on its own branch of an attached repo.
 
@@ -50,4 +56,4 @@ Paste this as the first message of the first thread. Each line is one step the t
 | Idle threads | A thread revived after the one-hour cache lifetime reads its whole context again ([Claude Code Projects](https://code.claude.com/docs/en/claude-projects), read 2026-11-25), so a fresh thread is cheaper |
 | Reviews | Local `/code-review` first. Per-push reviews multiply cost |
 
-The same files work in OpenCode Desktop, which reads `AGENTS.md`.
+The same `AGENTS.md` contract and rules work across **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Run `node tools/install.mjs --with-browser-mcp` once to install shared rules and Browser MCP configuration.
