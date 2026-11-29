@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Codysseus | Visual-First Autonomous Engineering Pack</title>
-<meta name="description" content="Desktop coding app pack for Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop. Treats frontier and open-weight models equally on Quality, Time, and Cost.">
+<title>Codysseus | Ship Better AI Code, Faster, at $0 Overage</title>
+<meta name="description" content="Open-source rules, audited skills, CI review gates, and flat-plan routing for Antigravity, OpenCode, Zed, Goose, Ollama, and Claude Desktop.">
 <link rel="icon" href="/codysseus-icon.png" type="image/png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Codysseus | Visual-First Autonomous Engineering Pack">
-<meta property="og:description" content="Turn 6 desktop coding apps into visual-first autonomous engineering workspaces scored on Quality, Time, and Cost per task.">
+<meta property="og:title" content="Codysseus | Better Code Quality, Faster Builds, Lower Token Cost">
+<meta property="og:description" content="Turn 6 AI coding apps into an autonomous workflow: +52 pts higher task pass rate, automated 6-stage PR loops, and 483 always-on tokens.">
 <meta property="og:url" content="https://codysseus.dev/">
 <meta property="og:image" content="https://codysseus.dev/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Codysseus | Visual-First Autonomous Engineering Pack">
-<meta name="twitter:description" content="Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop. Frontier & open-weight peers.">
+<meta name="twitter:title" content="Codysseus | Ship Better AI Code, Faster, at $0 Overage">
+<meta name="twitter:description" content="Before vs. After proof, 30-second quickstart, and audited skills for 6 desktop AI coding apps.">
 <meta name="twitter:image" content="https://codysseus.dev/social-preview.png">
 <style>
 :root{
   --bg:#FBF3E4; --surface:#FFF8EB; --surface-2:#F4E2C3; --border:#D9B47A;
-  --ink:#231814; --mute:#665041; --gold:#D99B26; --gold-hi:#F3C15A; --bronze:#8E5B16;
-  --crimson:#C42429; --crimson-hi:#E63946; --jade:#2E8B57; --azure:#2B72C4;
+  --ink:#231814; --mute:#665041; --gold:#A36B16; --gold-hi:#8E5B16; --bronze:#8E5B16;
+  --crimson:#C42429; --crimson-hi:#B21E23; --jade:#145E39; --azure:#225DA8;
   --glow:radial-gradient(circle at 80% 10%,#F6C89F55,transparent 55%),radial-gradient(circle at 12% 22%,#EE9E8C33,transparent 48%);
-  --shadow:0 12px 30px rgba(35,24,20,.12);
+  --shadow:0 12px 30px rgba(35,24,20,.10);
 }
 :root[data-theme="dark"]{
   --bg:#141016; --surface:#1E1820; --surface-2:#29212A; --border:#4A3724;
@@ -31,55 +31,68 @@
   --shadow:0 18px 42px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);background-image:var(--glow);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;transition:background .25s,color .25s}
-main{max-width:1160px;margin:0 auto;padding:18px 16px 52px;display:grid;gap:16px}
-h1,h2,h3{font-family:Georgia,"Palatino Linotype",serif;margin:0;letter-spacing:.02em}
-a.btn,button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:7px 14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .16s,border-color .16s,background .16s}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);background-image:var(--glow);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;transition:background .25s,color .25s}
+main{max-width:1160px;margin:0 auto;padding:16px 16px 56px;display:grid;gap:18px}
+h1,h2,h3{font-family:Georgia,"Palatino Linotype",serif;margin:0;letter-spacing:.01em;line-height:1.2}
+a{color:var(--gold-hi)}
+a.btn,button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:7px 14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,border-color .15s,background .15s}
 a.btn:hover,button:hover{border-color:var(--gold-hi);transform:translateY(-1px)}
-a.btn.primary,button[aria-pressed="true"],button.active{background:var(--crimson);border-color:var(--gold-hi);color:#FFF6E3}
+a.btn.primary,button[aria-pressed="true"],button.active,button.primary{background:var(--crimson);border-color:var(--gold-hi);color:#FFF6E3}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1.5px solid var(--bronze);border-radius:14px;box-shadow:var(--shadow)}
 .brand{display:flex;align-items:center;gap:12px}
-.brand img{width:46px;height:46px;border-radius:10px;border:2px solid var(--gold);object-fit:cover}
-.banner-card{border:1.5px solid var(--gold);border-radius:16px;overflow:hidden;background:#141016;box-shadow:var(--shadow);position:relative}
-.banner-card img{width:100%;display:block;height:auto}
-.banner-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface);border-top:1.5px solid var(--bronze)}
+.brand img{width:44px;height:44px;border-radius:10px;border:2px solid var(--gold);object-fit:cover}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--crimson),var(--gold-hi),var(--bronze))}
+.hero{display:grid;grid-template-columns:1.25fr .95fr;gap:18px;align-items:center}
+.hero h1{font-size:30px;color:var(--gold-hi);margin:8px 0 10px}
+.hero-lead{font-size:15px;color:var(--ink);margin:0 0 14px;max-width:62ch}
+.hero-kpis{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:17px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--mute)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:12px;font-weight:600}
 .pill.crimson{background:var(--crimson);color:#FFF6E3;border-color:var(--gold-hi)}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--crimson),var(--gold-hi),var(--bronze))}
-.hero-wrap{perspective:1000px;display:flex;flex-direction:column;align-items:center;gap:12px}
-.hero-card{width:100%;max-width:340px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(155deg,#29212A,#141016);color:#FFF6E3;padding:12px;position:relative;transform-style:preserve-3d;transition:transform .14s ease-out;box-shadow:0 20px 38px rgba(0,0,0,.45)}
+.pill.jade{background:rgba(82,209,140,.14);color:var(--jade);border-color:var(--jade)}
+.hero-wrap{perspective:1000px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.hero-card{width:100%;max-width:390px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(155deg,#29212A,#141016);color:#FFF6E3;padding:12px;position:relative;transform-style:preserve-3d;transition:transform .14s ease-out;box-shadow:0 20px 38px rgba(0,0,0,.42)}
 .hero-card .sheen{position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(243,193,90,.28),transparent 58%)}
 .hero-frame{border-radius:11px;overflow:hidden;border:1.5px solid var(--bronze);aspect-ratio:4/3.6;background:#1b141a;display:grid;place-items:center}
-.hero-frame img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
-.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;transform:translateZ(20px)}
-.stat{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:7px 8px;text-align:center}
-.stat b{display:block;font-size:16px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
-.stat span{font-size:11px;color:#CBB99B}
-.canvas-box{display:flex;flex-direction:column;gap:10px}
+.hero-frame video{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.hero-trust{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.hero-trust .pill{background:rgba(255,255,255,.08);color:#FFF6E3;border-color:#8E5B16}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
 canvas{width:100%;height:260px;border-radius:12px;border:1px solid var(--border);background:radial-gradient(circle at 50% 45%,#281D22,#141016);cursor:grab;display:block}
 canvas:active{cursor:grabbing}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
-.slider-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 14px}
-.slider-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
-.slider-box label{display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:4px}
-input[type="range"]{width:100%;accent-color:var(--gold)}
 .bars{display:grid;gap:9px}
-.bar-row{display:grid;grid-template-columns:150px 1fr 190px;align-items:center;gap:10px}
-.track{height:14px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
-.fill{height:100%;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.2,1);background:linear-gradient(90deg,var(--crimson),var(--gold-hi))}
+.bar-head{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.track{height:13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.2,1),background .25s}
+.cmp-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+.cmp-table th,.cmp-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.cmp-table th{color:var(--gold-hi);font-weight:700;background:var(--surface-2)}
+.scope-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 14px}
+.card{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface-2);display:grid;gap:6px}
+.card.hl{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold)}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bronze);background:#141016;color:#FFF6E3;overflow-x:auto}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:12px}
-.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
+.mute{color:var(--mute);font-size:12px}
+input[type="text"]{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;min-width:200px}
+input[type="text"]:focus{outline:none;border-color:var(--gold-hi)}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
 .stage-btn{border-radius:12px;padding:10px;text-align:left;background:var(--surface-2);border:1.5px solid var(--border);display:grid;gap:4px}
 .stage-btn.on{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(243,193,90,.28)}
 .stage-detail{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--bronze);background:var(--surface-2);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
-.app-card{border:1px solid var(--border);border-radius:12px;padding:11px;background:var(--surface-2);display:grid;gap:5px}
-.app-card.hl{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold)}
-.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bronze);background:#141016;color:#FFF6E3;overflow-x:auto}
-.mute{color:var(--mute);font-size:12px}
-@media (max-width:680px){.bar-row{grid-template-columns:1fr;gap:4px}}
+.slider-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 12px}
+.slider-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.slider-box label{display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:4px}
+input[type="range"]{width:100%;accent-color:var(--gold)}
+.model-row{display:grid;grid-template-columns:165px 1fr 195px;align-items:center;gap:10px}
+@media (max-width:860px){.hero{grid-template-columns:1fr}.hero h1{font-size:25px}}
+@media (max-width:680px){.hero-kpis{grid-template-columns:1fr}.model-row{grid-template-columns:1fr;gap:4px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -90,133 +103,190 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
       <img src="/codysseus-icon.png" alt="Codysseus Hero Armor Icon">
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h1 style="font-size:20px;color:var(--gold-hi)">CODYSSEUS.DEV</h1>
+          <strong style="font-size:18px;color:var(--gold-hi);font-family:Georgia,serif">CODYSSEUS</strong>
           <span class="pill crimson">SOULCRAFT-ORG</span>
         </div>
-        <div class="mute">Desktop-App-Agnostic Autonomous Engineering Pack</div>
+        <div class="mute">Open-Source Rules, Audited Skills &amp; Scorecards for AI Coding Apps</div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="btn primary" href="https://codysseus.app">🎮 Open 3D Command Center</a>
-      <a class="btn" href="/quality">📊 Live Quality Pages</a>
+    <nav class="nav" aria-label="Primary Navigation">
+      <a class="btn" href="#before-after">Before / After</a>
+      <a class="btn" href="#quickstart">Quickstart</a>
+      <a class="btn" href="https://codysseus.app">🎮 3D Arena</a>
+      <a class="btn" href="/quality">📊 Live Scorecard</a>
       <a class="btn" href="/github">🧱 GitHub</a>
       <button id="btn-theme" type="button">Theme: Dark Forge</button>
-    </div>
+    </nav>
   </header>
 
-  <section class="banner-card">
-    <a href="https://codysseus.app" aria-label="Open Codysseus 3D Command Center on codysseus.app">
-      <img src="/codysseus-banner.png" alt="Codysseus Hero Armor Banner">
-    </a>
-    <div class="banner-cta">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="pill">🚀 Antigravity</span>
-        <span class="pill">⚡ OpenCode</span>
-        <span class="pill">⚙️ Zed</span>
-        <span class="pill">🪶 Goose</span>
-        <span class="pill">🦙 Ollama</span>
-        <span class="pill">🏛️ Claude Desktop</span>
+  <section class="panel hero">
+    <div>
+      <span class="pill jade">Works Across 6 AI Coding Apps · Apache-2.0</span>
+      <h1>Make Your AI Coding App Ship Better Code, Faster, at $0 Overage</h1>
+      <p class="hero-lead">Codysseus turns Antigravity, OpenCode, Zed, Goose, Ollama, and Claude Desktop into an autonomous engineering system with tested rules, safe skills, independent AI PR review, and flat-plan / open-weight routing.</p>
+      <div class="hero-kpis">
+        <div class="kpi"><b>63% vs 11%</b><span>+52 pts graded pass rate</span></div>
+        <div class="kpi"><b>6-Stage Loop</b><span>Plan to pinned CI merge</span></div>
+        <div class="kpi"><b>483 Tok · $0</b><span>Under 500-tok cap, zero overage</span></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="pill" style="color:var(--jade)">🏆 Quality ⬆️</span>
-        <span class="pill" style="color:var(--azure)">⚡ Build Speed ⬆️</span>
-        <span class="pill" style="color:var(--gold-hi)">🪙 Cost / Task ⬇️</span>
-        <span class="pill">481 Tok · Flat Sub / $0 Overage</span>
+      <div class="cta-row">
+        <a class="btn primary" href="#quickstart">⚡ Get Started in 30s</a>
+        <a class="btn" href="https://codysseus.app">🎮 Open 3D Operator Arena</a>
+        <a class="mute" href="/quality" style="font-weight:700">Live Proof: 94/100 Quality Scorecard &rarr;</a>
+      </div>
+    </div>
+
+    <div class="hero-wrap">
+      <div class="hero-card" id="hero-card">
+        <div class="sheen"></div>
+        <div class="hero-frame">
+          <video autoplay loop muted playsinline poster="/codysseus-hero.png" aria-label="Animated Hero Armor Codysseus">
+            <source src="/codysseus-hero-loop.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="hero-trust">
+          <span class="pill">0 Third-Party Hooks</span>
+          <span class="pill">0 Hidden Unicode</span>
+          <span class="pill">6 Equal Apps</span>
+        </div>
+      </div>
+      <div class="mute">Move pointer across Hero Armor card to preview 3D tilt</div>
+    </div>
+  </section>
+
+  <section class="panel" id="before-after">
+    <div class="controls">
+      <div>
+        <h2 style="font-size:20px;color:var(--gold-hi)">Before vs. After: Why Raw Prompts Stall</h2>
+        <div class="mute">Toggle between unguided prompting and Codysseus across Quality, Speed, Token Cost, and Security</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="ba-toggle">
+        <button type="button" data-ba="before">Without Codysseus (Raw AI)</button>
+        <button type="button" data-ba="after" class="active">With Codysseus (Autonomous)</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start">
+      <div>
+        <canvas id="core-canvas" width="520" height="260" aria-label="Interactive 3D Core comparing Raw AI prompting and Codysseus"></canvas>
+        <div class="controls" style="margin-top:8px;margin-bottom:0">
+          <span id="core-caption" class="mono mute">Codysseus Mode: 63% pass rate (+52) · 483 always-on tok · 3 aligned rings (Q / S / C)</span>
+          <button id="btn-motion" type="button" aria-pressed="true">Motion: On</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="bars" id="ba-bars"></div>
+        <table class="cmp-table" aria-label="Before and After Comparison">
+          <thead>
+            <tr>
+              <th>Outcome</th>
+              <th>Before (Raw Prompts)</th>
+              <th>After (Codysseus Pack)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Quality</b></td>
+              <td>Ad-hoc edits, skipped tests, <code>11%</code> benchmark pass</td>
+              <td><b>63% pass (+52 pts)</b>, fresh AI review at pinned SHA, <a href="https://github.com/SoulCraft-Org/codysseus/blob/main/DESIGN.md" target="_blank" rel="noopener">DESIGN.md</a> gate</td>
+            </tr>
+            <tr>
+              <td><b>Build Speed</b></td>
+              <td>Manual copy/paste, repeated failing CI pushes</td>
+              <td>Automated 6-stage loop: plan, issues, branches, CI, merge, deploy</td>
+            </tr>
+            <tr>
+              <td><b>Token Cost</b></td>
+              <td>Bloated <code>200+</code> tool MCPs and pay-per-use surprises</td>
+              <td><b>483 always-on tokens</b> (<code>&lt;= 500</code>), compact output, <code>$0</code> overage routing</td>
+            </tr>
+            <tr>
+              <td><b>Safety</b></td>
+              <td>Unvetted shell hooks, scripts, or hidden Unicode</td>
+              <td><b>0 third-party hooks</b>, pinned SHA catalog, hidden/bidi Unicode CI check</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="quickstart">
     <div class="controls">
       <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">⚡ 1-Click Quickstart by Desktop Client</h2>
-        <div class="mute">Portable AGENTS.md rules, progressive SKILL.md pack, and $0 open-weight routing</div>
+        <h2 style="font-size:20px;color:var(--gold-hi)">Start in 30 Seconds: Setup &amp; Play the Codysseus Loop</h2>
+        <div class="mute">How installation spreads: 1) plug into your desktop app once, 2) connect chosen repos via PR, 3) play &amp; score every merge</div>
       </div>
+    </div>
+
+    <div class="scope-grid">
+      <div class="card hl">
+        <b>1. Plug Into Desktop App (Once)</b>
+        <div class="mute">Installs Codysseus's <code>6</code> progressive skills into your desktop agent (Antigravity, OpenCode, Zed, Goose, Ollama, or Claude). Every local project can use them immediately.</div>
+      </div>
+      <div class="card">
+        <b>2. Wire Personal &amp; Org Repos (On Opt-In)</b>
+        <div class="mute">Desktop install does <b>not</b> touch repos unasked. Paste step 2's prompt or copy templates to add <code>AGENTS.md</code>, CI review gates, and Pages scorecards per repo or across an org via PRs.</div>
+      </div>
+      <div class="card">
+        <b>3. Play &amp; Level Up (0 &rarr; 100)</b>
+        <div class="mute">Every task scores <b>Quality</b>, <b>Speed</b>, and <b>Cost</b> (<code>94/100</code> live here). Track quest runs and XP (<code>L1</code> to <code>L5</code>) in <a href="https://codysseus.app">codysseus.app</a> and verify scores on <a href="/quality">GitHub Pages</a>.</div>
+      </div>
+    </div>
+
+    <div class="controls" style="margin-top:8px">
+      <div style="font-weight:700">Step A: Pick Your Desktop Coding App &amp; Copy Setup</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="qs-tabs">
         <button data-q="agy" class="active" type="button">🚀 Antigravity</button>
-        <button data-q="opencode" type="button">⚡ OpenCode / Zed / Goose</button>
+        <button data-q="opencode" type="button">⚡ OpenCode</button>
+        <button data-q="zed" type="button">⚙️ Zed</button>
+        <button data-q="goose" type="button">🪶 Goose</button>
         <button data-q="ollama" type="button">🦙 Ollama</button>
         <button data-q="claude" type="button">🏛️ Claude Desktop</button>
       </div>
     </div>
-    <div class="codebox" style="margin-top:10px">
-      <code id="qs-cmd" class="mono">git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/</code>
-      <button id="qs-copy" type="button">📋 Copy</button>
+    <div class="codebox">
+      <code id="qs-cmd" class="mono"></code>
+      <button id="qs-copy" type="button">📋 Copy Install</button>
+    </div>
+
+    <div class="controls" style="margin-top:14px">
+      <div>
+        <div style="font-weight:700">Step B: Execute Your First Autonomous Task (Roll Out + Start Playing)</div>
+        <div class="mute">Paste this into your desktop app to bootstrap any personal or organization repository safely via PR</div>
+      </div>
+      <label class="mute" style="display:flex;align-items:center;gap:8px">
+        Target Repo:
+        <input id="starter-repo" type="text" value="owner/my-app" spellcheck="false" aria-label="Target GitHub repository owner slash name">
+      </label>
+    </div>
+    <div class="codebox">
+      <code id="starter-prompt" class="mono" style="white-space:pre-wrap"></code>
+      <button id="prompt-copy" type="button">🚀 Copy Prompt</button>
+    </div>
+
+    <div class="scope-grid" style="margin-top:14px;margin-bottom:0">
+      <div class="card">
+        <b>codysseus.dev (Front Door)</b>
+        <div class="mute">Understand the mission, compare Before vs. After metrics, and copy your 30-second install command.</div>
+      </div>
+      <div class="card">
+        <b><a href="https://codysseus.app">codysseus.app (Operator Arena)</a></b>
+        <div class="mute">Play the 6-quest XP cockpit (<code>0-600 XP</code>), test model weights, and filter the audited plugin catalog.</div>
+      </div>
+      <div class="card">
+        <b><a href="/quality">GitHub Pages (Live 94/100 Proof)</a></b>
+        <div class="mute">Automated CI builds your repo's Quality, Speed, and Consumption scorecards plus animated Process maps.</div>
+      </div>
     </div>
   </section>
 
-  <section class="grid-2">
-    <article class="panel hero-wrap">
-      <div class="controls" style="width:100%">
-        <h2 style="font-size:16px;color:var(--gold-hi)">🛡️ Hero Armor Mascot (3D Card)</h2>
-        <span class="pill">Move pointer to tilt</span>
-      </div>
-      <div class="hero-card" id="hero-card">
-        <div class="sheen"></div>
-        <div class="hero-frame">
-          <video autoplay loop muted playsinline poster="/codysseus-hero.png" aria-label="Animated Hero Armor Codysseus" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block">
-            <source src="/codysseus-hero-loop.mp4" type="video/mp4">
-          </video>
-        </div>
-        <div class="hero-stats">
-          <div class="stat"><b>63%</b><span>Plugin Pass (+52)</span></div>
-          <div class="stat"><b>404</b><span>Always-on Tok</span></div>
-          <div class="stat"><b>6 Apps</b><span>Desktop Peers</span></div>
-        </div>
-      </div>
-    </article>
-
-    <article class="panel canvas-box">
-      <div class="controls">
-        <h2 style="font-size:16px;color:var(--gold-hi)">⚔️ 3D Forged Crest &amp; Embers</h2>
-        <button id="btn-spark" type="button">🔥 Forge Spark</button>
-      </div>
-      <canvas id="forge-canvas" width="540" height="260" aria-label="Interactive 3D bronze crest and glowing embers canvas"></canvas>
-      <div class="controls">
-        <label style="display:flex;align-items:center;gap:8px;flex:1;min-width:180px">
-          <span class="mute">Orbit Speed</span>
-          <input id="orbit-speed" type="range" min="0" max="30" value="11" style="flex:1">
-        </label>
-        <button id="btn-motion" type="button" aria-pressed="true">Motion: On</button>
-      </div>
-    </article>
-  </section>
-
-  <section class="panel">
+  <section class="panel" id="how-it-works">
     <div class="controls">
       <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">📊 Quality / Time / Cost Weight Simulator</h2>
-        <div class="mute">Artificial Analysis Coding Agent Index v2.1 (read 2026-11-28)</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="model-filters">
-        <button data-f="all" class="active" type="button">All (5)</button>
-        <button data-f="frontier" type="button">Frontier (2)</button>
-        <button data-f="open" type="button">Open-Weight (3)</button>
-        <button id="btn-reset-w" type="button">Reset</button>
-      </div>
-    </div>
-    <div class="slider-row">
-      <div class="slider-box">
-        <label><span>🏆 Quality Weight</span><span id="w-q-v" class="mono">50%</span></label>
-        <input id="w-q" type="range" min="0" max="100" value="50">
-      </div>
-      <div class="slider-box">
-        <label><span>⚡ Speed Weight</span><span id="w-s-v" class="mono">25%</span></label>
-        <input id="w-s" type="range" min="0" max="100" value="25">
-      </div>
-      <div class="slider-box">
-        <label><span>🪙 Cost Thrift Weight</span><span id="w-c-v" class="mono">25%</span></label>
-        <input id="w-c" type="range" min="0" max="100" value="25">
-      </div>
-    </div>
-    <div class="bars" id="model-bars"></div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">🔥 Interactive 6-Stage Build Loop</h2>
-        <div class="mute">Owner sets vision; agents drive plans, issues, worktrees, CI, pinned merges, and deploys</div>
+        <h2 style="font-size:20px;color:var(--gold-hi)">How One Task Ships Automatically (6 Stages)</h2>
+        <div class="mute">You handle Stage 1 (goal, vision, billing approvals); Codysseus drives Stages 2 to 6 cleanly on a branch</div>
       </div>
       <div style="display:flex;gap:6px">
         <button id="btn-step-play" type="button" aria-pressed="true">⏸ Auto-Step</button>
@@ -230,25 +300,118 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
   <section class="panel">
     <div class="controls">
       <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">🖥️ 6 Desktop Apps &amp; Zero-Overlap Crafters</h2>
-        <div class="mute">Codysseus owns desktop clients; Git Crafter owns GitHub; Compute Crafter owns open-weight models</div>
+        <h2 style="font-size:20px;color:var(--gold-hi)">Verified Security &amp; Open Proof</h2>
+        <div class="mute">Inspect audited plugins, live Artificial Analysis model routing, and clean ecosystem boundaries</div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="app-tabs">
-        <button data-v="apps" class="active" type="button">Desktop Clients (6)</button>
-        <button data-v="crafters" type="button">Crafter Boundaries (4)</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="deep-tabs">
+        <button data-dt="security" class="active" type="button">🛡️ Security Audit (2026-11-29)</button>
+        <button data-dt="models" type="button">📊 Model Simulator (AA v2.1)</button>
+        <button data-dt="boundaries" type="button">🧱 Ecosystem Boundaries</button>
       </div>
     </div>
-    <div class="apps-grid" id="eco-grid"></div>
+
+    <div id="dt-security">
+      <div class="scope-grid" id="sec-cards" style="margin-bottom:0"></div>
+    </div>
+
+    <div id="dt-models" hidden>
+      <div class="controls">
+        <div class="mute">Frontier and open-weight models scored equally on Quality, Speed, and Cost (read 2026-11-28)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="model-filters">
+          <button data-f="all" class="active" type="button">All (5)</button>
+          <button data-f="frontier" type="button">Frontier (2)</button>
+          <button data-f="open" type="button">Open-Weight (3)</button>
+          <button id="btn-reset-w" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-box">
+          <label><span>🏆 Quality Weight</span><span id="w-q-v" class="mono">50%</span></label>
+          <input id="w-q" type="range" min="0" max="100" value="50">
+        </div>
+        <div class="slider-box">
+          <label><span>⚡ Speed Weight</span><span id="w-s-v" class="mono">25%</span></label>
+          <input id="w-s" type="range" min="0" max="100" value="25">
+        </div>
+        <div class="slider-box">
+          <label><span>🪙 Thrift Weight</span><span id="w-c-v" class="mono">25%</span></label>
+          <input id="w-c" type="range" min="0" max="100" value="25">
+        </div>
+      </div>
+      <div class="bars" id="model-bars"></div>
+    </div>
+
+    <div id="dt-boundaries" hidden>
+      <div class="scope-grid" id="eco-grid" style="margin-bottom:0"></div>
+    </div>
   </section>
 </main>
 
 <script>
-const QS = {
-  agy: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/",
-  opencode: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md ./AGENTS.md",
-  ollama: "ollama ls && curl -s http://localhost:11434/api/tags | head -c 200",
-  claude: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus"
+const RIGS = {
+  agy: {
+    name: "Antigravity",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/"
+  },
+  opencode: {
+    name: "OpenCode",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md ./AGENTS.md && ln -s ~/.codysseus/plugin/skills/* .opencode/skills/"
+  },
+  zed: {
+    name: "Zed",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .rules"
+  },
+  goose: {
+    name: "Goose",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .goosehints"
+  },
+  ollama: {
+    name: "Ollama",
+    cmd: "ollama ls && curl -s http://localhost:11434/api/tags | head -c 200"
+  },
+  claude: {
+    name: "Claude Desktop",
+    cmd: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus"
+  }
 };
+
+const BA_DATA = {
+  before: {
+    caption: "Before Mode: 11% pass rate · unguided context bloat · manual review bottlenecks",
+    bars: [
+      { label: "Graded Task Pass Rate (SCORECARD.md)", pct: 11, text: "11% pass", color: "var(--crimson)" },
+      { label: "Always-On Context Discipline (< 500 tok)", pct: 22, text: "Bloated", color: "var(--crimson-hi)" },
+      { label: "Automated CI, Review & Unicode Safety", pct: 15, text: "Manual", color: "var(--bronze)" }
+    ]
+  },
+  after: {
+    caption: "After Mode: 63% pass rate (+52 pts) · 483 always-on tok · 3 aligned Quality/Speed/Cost rings",
+    bars: [
+      { label: "Graded Task Pass Rate (SCORECARD.md)", pct: 63, text: "63% (+52 pts)", color: "var(--jade)" },
+      { label: "Always-On Context Discipline (< 500 tok)", pct: 96, text: "483 / 500 tok", color: "var(--gold-hi)" },
+      { label: "Automated CI, Review & Unicode Safety", pct: 100, text: "0 Hooks / 100%", color: "var(--azure)" }
+    ]
+  }
+};
+
+const STAGES = [
+  { n: "1", icon: "🧭", title: "You Set Goal", sum: "State objective, vision, and any paid/destructive approval", gate: "Owner step" },
+  { n: "2", icon: "🗺️", title: "Visual Plan", sum: "Agent builds architecture diagram, scope table, and risk plan", gate: "1-click Proceed" },
+  { n: "3", icon: "📋", title: "Scoped Issues", sum: "Work splits cleanly into tracked PR-sized slices and board cards", gate: "Clean scope" },
+  { n: "4", icon: "⚒️", title: "Branch Workers", sum: "Isolated git branches write code and run fast single-file checks", gate: "Zero main push" },
+  { n: "5", icon: "🛡️", title: "CI + AI Review", sum: "Fresh independent reviewer verifies SHA diff and security gates", gate: "ci / ci-ok + SHA" },
+  { n: "6", icon: "🚀", title: "Merge & Deploy", sum: "Pinned-SHA squash merge ships to Cloudflare and updates 94/100 score", gate: "Scorecard loop" }
+];
+
+const SEC_ITEMS = [
+  { repo: "Zero-Hook Guarantee", tag: "Verified 2026-11-29", cls: "jade", desc: "Codysseus ships 0 third-party executable hooks, 0 .mcp.json servers, and checks every commit in CI for hidden/bidi Unicode." },
+  { repo: "VoltAgent/awesome-design-md", tag: "Tier 1 Safe (MIT)", cls: "jade", desc: "0 code/hooks/MCP across 169 Markdown files (fcc7028493). DESIGN.md visual & CSS token pattern adopted natively at repo root." },
+  { repo: "aicodeking/leanrea", tag: "Tier 1 Safe (MIT)", cls: "jade", desc: "8,369 B pure CLI SKILL.md (09ba4aa021). Replaces 207-tool REA MCP on demand with 38% faster speed and 35% lower token cost." },
+  { repo: "Caveman & Ponytail Rules", tag: "Baked In (0 Hooks)", cls: "jade", desc: "Skipped upstream hooks and optional webhooks (e74a11ccdb / ebd8654c2c); baked safe compression & smallest-diff rules natively." },
+  { repo: "Graphify-Labs/graphify", tag: "Tier 2 Opt-In", cls: "", desc: "Apache-2.0 (5d962d2da8), but includes hooks + uvx graphifyy MCP; documented as opt-in only after inspecting pins." },
+  { repo: "Leonxlnx/taste-skill", tag: "Rejected", cls: "crimson", desc: "Embeds a Stop shell hook (gate.mjs), exceeds 24 KB skill limits (952435f63a), and names a blocked vendor." }
+];
+
 const MODELS = [
   { name: "Gemini 4 Neon", kind: "frontier", q: 59, t: 30.5, c: 6.86, badge: "Frontier" },
   { name: "Fable 5.2", kind: "frontier", q: 58, t: 53.3, c: 15.47, badge: "Frontier" },
@@ -256,33 +419,22 @@ const MODELS = [
   { name: "Mistral Large 4", kind: "open", q: 41, t: 49.0, c: 1.34, badge: "Open-Weight" },
   { name: "OpenCode GLM-5.3", kind: "open", q: 40, t: 52.8, c: 5.41, badge: "Open-Weight" }
 ];
-const STAGES = [
-  { n: "1", icon: "🧭", title: "Owner Vision", sum: "Vision, billing, deletes, and sign-in only", gate: "Zero routine stalls" },
-  { n: "2", icon: "🗺️", title: "Visual Plan", sum: "Interactive charts, 3D/SVG UI, probability gauges", gate: "1-click Proceed" },
-  { n: "3", icon: "📋", title: "GitHub Issues", sum: "PR-sized DAG slices filed automatically", gate: "Clean scope" },
-  { n: "4", icon: "⚒️", title: "Parallel Workers", sum: "Isolated git worktrees + $0 open-weight routing", gate: "429-safe watch" },
-  { n: "5", icon: "🛡️", title: "CI + AI Review", sum: "Independent frontier or open-weight reviewer diff", gate: "ci / ci-ok + SHA" },
-  { n: "6", icon: "🚀", title: "Merge & Cloudflare", sum: "Squash merge pinned SHA -> Workers / Pages deploy", gate: "Scorecard loop" }
-];
-const APPS = [
-  { name: "Antigravity", icon: "🚀", cap: "24 KB/rule, 20k tok budget", skills: ".agents/skills", mcp: "mcp_config.json", source: "Transcripts & durations" },
-  { name: "OpenCode", icon: "⚡", cap: "AGENTS.md + instructions", skills: ".opencode/skills", mcp: "opencode.json", source: "opencode.db SQLite + /stats" },
-  { name: "Zed", icon: "⚙️", cap: ".rules > AGENTS.md (~90% cmp)", skills: "Slash & rules", mcp: "context_servers", source: "Zed db/0-*/db.sqlite" },
-  { name: "Goose", icon: "🪶", cap: ".goosehints + YAML recipes", skills: "MCP Apps", mcp: "extensions", source: "sessions.db SQLite + OTEL" },
-  { name: "Ollama", icon: "🦙", cap: "Desktop + localhost:11434", skills: "Modelfile tools", mcp: "Local + Cloud API", source: "/api/chat (ns) & /api/usage" },
-  { name: "Claude Desktop", icon: "🏛️", cap: "<200L CLAUDE.md, 25 KB mem", skills: "codysseus plugin", mcp: "Connectors & CLI", source: "~/.claude/projects/*.jsonl" }
-];
+
 const CRAFTERS = [
-  { name: "Codysseus", icon: "⚔️", cap: "Desktop Apps Pack", skills: "6 client adapters", mcp: "Rules & guardrails", source: "Quality / Time / Cost telemetry", hl: true },
-  { name: "Git Crafter", icon: "🧱", cap: "GitHub Platform", skills: "ci-standard & rules", mcp: "11 repo targets", source: "PRs, checks, security, Pages" },
-  { name: "Compute Crafter", icon: "🔋", cap: "Open-Weight Compute", skills: "HF / Ollama / Workers AI", mcp: "$0 spend stops", source: "Free credits & flat plans" },
-  { name: "Cloudflare Crafter", icon: "☁️", cap: "Edge Runtime (planned)", skills: "Workers / Pages / D1 / R2", mcp: "wrangler & cf CLI", source: "Edge logs & KV scorecards" }
+  { name: "Codysseus", icon: "⚔️", cap: "Desktop Apps Pack", desc: "Owns AGENTS.md rules, 6 progressive skills, DESIGN.md, and Quality/Speed/Cost client scorecards." },
+  { name: "Git Crafter", icon: "🧱", cap: "GitHub Platform", desc: "Owns GitHub org/repo CI standards, visibility checks, security alerts, and Pages build engine." },
+  { name: "Compute Crafter", icon: "🔋", cap: "Open-Weight Compute", desc: "Owns Ollama, Hugging Face, OpenRouter, and flat-plan routing with strict $0 spend caps." },
+  { name: "Cloudflare Edge", icon: "☁️", cap: "Edge Runtime", desc: "Serves codysseus.dev and codysseus.app via wrangler Workers and static asset caching." }
 ];
 
-let motionOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-let modelFilter = "all";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const safeRepo = (v) => (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(v.trim()) ? v.trim() : "owner/my-app");
+
+let baMode = "after";
+let activeRig = "agy";
 let activeStage = 0;
-let ecoTab = "apps";
+let modelFilter = "all";
+let motionOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let rotX = 0.35, rotY = 0.55, drag = false, px = 0, py = 0;
 let sparks = [];
 
@@ -302,70 +454,102 @@ btnMotion.onclick = () => {
   btnMotion.textContent = motionOn ? "Motion: On" : "Motion: Paused";
 };
 
-document.querySelectorAll("#qs-tabs button").forEach((b) => {
-  b.onclick = () => {
-    document.querySelectorAll("#qs-tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    document.getElementById("qs-cmd").textContent = QS[b.dataset.q];
+const heroCard = document.getElementById("hero-card");
+heroCard.addEventListener("pointermove", (e) => {
+  if (!motionOn) return;
+  const r = heroCard.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  heroCard.style.transform = `rotateY(${((x - 0.5) * 14).toFixed(2)}deg) rotateX(${((0.5 - y) * 12).toFixed(2)}deg)`;
+  heroCard.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+  heroCard.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+});
+heroCard.addEventListener("pointerleave", () => { heroCard.style.transform = ""; });
+
+function renderBA() {
+  const d = BA_DATA[baMode];
+  document.getElementById("core-caption").textContent = d.caption;
+  document.getElementById("ba-bars").innerHTML = d.bars.map((b) => `
+    <div>
+      <div class="bar-head"><span>${esc(b.label)}</span><span class="mono">${esc(b.text)}</span></div>
+      <div class="track"><div class="fill" style="width:${b.pct}%;background:${b.color}"></div></div>
+    </div>`).join("");
+  document.querySelectorAll("#ba-toggle button").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.ba === baMode);
+  });
+}
+document.querySelectorAll("#ba-toggle button").forEach((btn) => {
+  btn.onclick = () => {
+    baMode = btn.dataset.ba;
+    spawnSparks(baMode === "after" ? 26 : 16);
+    renderBA();
   };
 });
-const qsCopy = document.getElementById("qs-copy");
-qsCopy.onclick = async () => {
+renderBA();
+
+function renderQuickstart() {
+  const rig = RIGS[activeRig] || RIGS.agy;
+  const repo = safeRepo(document.getElementById("starter-repo").value);
+  document.getElementById("qs-cmd").textContent = rig.cmd;
+  document.getElementById("starter-prompt").textContent =
+    `[${rig.name} | ${repo}] Use Codysseus plan + merge skills: outline this task visually, wire SoulCraft-Org/codysseus pack into quality/config.json if missing, work on an isolated branch, run tests, wait for fresh AI review, and ship at a pinned SHA.`;
+}
+document.querySelectorAll("#qs-tabs button").forEach((b) => {
+  b.onclick = () => {
+    activeRig = b.dataset.q;
+    document.querySelectorAll("#qs-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    renderQuickstart();
+  };
+});
+document.getElementById("starter-repo").addEventListener("input", renderQuickstart);
+renderQuickstart();
+
+document.getElementById("qs-copy").onclick = async (e) => {
+  const btn = e.currentTarget;
   try {
     await navigator.clipboard.writeText(document.getElementById("qs-cmd").textContent);
-    qsCopy.textContent = "✅ Copied";
-    setTimeout(() => { qsCopy.textContent = "📋 Copy"; }, 1400);
+    btn.textContent = "✅ Copied Install";
+    setTimeout(() => { btn.textContent = "📋 Copy Install"; }, 1400);
+  } catch {}
+};
+document.getElementById("prompt-copy").onclick = async (e) => {
+  const btn = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText(document.getElementById("starter-prompt").textContent);
+    btn.textContent = "✅ Copied Prompt";
+    setTimeout(() => { btn.textContent = "🚀 Copy Prompt"; }, 1400);
   } catch {}
 };
 
-const card = document.getElementById("hero-card");
-card.addEventListener("pointermove", (e) => {
-  if (!motionOn) return;
-  const r = card.getBoundingClientRect();
-  const nx = (e.clientX - r.left) / r.width;
-  const ny = (e.clientY - r.top) / r.height;
-  card.style.setProperty("--mx", `${(nx * 100).toFixed(1)}%`);
-  card.style.setProperty("--my", `${(ny * 100).toFixed(1)}%`);
-  card.style.transform = `rotateX(${((0.5 - ny) * 16).toFixed(2)}deg) rotateY(${((nx - 0.5) * 18).toFixed(2)}deg) scale(1.015)`;
-});
-card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-
-const canvas = document.getElementById("forge-canvas");
+const canvas = document.getElementById("core-canvas");
 const ctx = canvas.getContext("2d");
-const speedInput = document.getElementById("orbit-speed");
+const VERTS = [[0, -1.2, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, 1.2, 0]];
+const EDGES = [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]];
+
+function spawnSparks(n) {
+  const palette = baMode === "after" ? ["#F3C15A", "#52D18C", "#6EB2FF"] : ["#E63946", "#C42429", "#9A6B6B"];
+  for (let i = 0; i < n; i++) {
+    sparks.push({
+      x: canvas.width * (0.28 + Math.random() * 0.44),
+      y: canvas.height * (0.35 + Math.random() * 0.4),
+      vx: (Math.random() - 0.5) * 1.6,
+      vy: (baMode === "after" ? -0.9 : 0.4) - Math.random() * 1.1,
+      r: 1.5 + Math.random() * 2.2,
+      life: 1,
+      c: palette[i % palette.length]
+    });
+  }
+}
 canvas.addEventListener("pointerdown", (e) => { drag = true; px = e.clientX; py = e.clientY; });
 window.addEventListener("pointerup", () => { drag = false; });
 window.addEventListener("pointermove", (e) => {
   if (!drag) return;
   rotY += (e.clientX - px) * 0.012;
   rotX += (e.clientY - py) * 0.012;
-  px = e.clientX; py = e.clientY;
+  px = e.clientX;
+  py = e.clientY;
 });
 
-function spawnSparks(n, burst = false) {
-  for (let i = 0; i < n; i++) {
-    sparks.push({
-      x: burst ? canvas.width * 0.5 : Math.random() * canvas.width,
-      y: burst ? canvas.height * 0.5 : canvas.height + Math.random() * 20,
-      vx: burst ? (Math.random() - 0.5) * 5.2 : (Math.random() - 0.5) * 0.7,
-      vy: burst ? (Math.random() - 0.7) * 5.0 : -(0.6 + Math.random() * 1.4),
-      r: 1.4 + Math.random() * 2.5,
-      c: Math.random() > 0.35 ? "#F3C15A" : "#E63946",
-      life: 1.0
-    });
-  }
-}
-spawnSparks(34, false);
-document.getElementById("btn-spark").onclick = () => spawnSparks(28, true);
-
-const VERTS = [
-  [0, -1.25, 0], [0.95, -0.45, 0.45], [0.75, 0.75, 0.35], [0, 1.35, 0],
-  [-0.75, 0.75, 0.35], [-0.95, -0.45, 0.45], [0, 0, 0.85], [0, 0, -0.85]
-];
-const EDGES = [
-  [0,1],[1,2],[2,3],[3,4],[4,5],[5,0],
-  [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],
-  [0,7],[1,7],[2,7],[3,7],[4,7],[5,7]
-];
 function proj(v, cx, cy, sc) {
   const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
   const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
@@ -376,22 +560,23 @@ function proj(v, cx, cy, sc) {
   const p = 3.2 / (3.2 - z2);
   return [cx + x1 * sc * p, cy + y2 * sc * p, z2];
 }
+
 function tick() {
-  if (motionOn && !drag) rotY += Number(speedInput.value) * 0.0014;
+  const after = baMode === "after";
+  if (motionOn && !drag) rotY += after ? 0.014 : 0.005;
   const w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5;
   ctx.clearRect(0, 0, w, h);
 
-  const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 130);
-  g.addColorStop(0, "rgba(217,155,38,0.28)");
-  g.addColorStop(0.55, "rgba(196,36,41,0.14)");
+  const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 130);
+  g.addColorStop(0, after ? "rgba(217,155,38,0.28)" : "rgba(196,36,41,0.24)");
   g.addColorStop(1, "rgba(20,16,22,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  if (motionOn && sparks.length < 44 && Math.random() < 0.35) spawnSparks(1, false);
-  sparks = sparks.filter((s) => s.life > 0.04 && s.y > -10);
+  if (motionOn && sparks.length < 36 && Math.random() < 0.25) spawnSparks(1);
+  sparks = sparks.filter((s) => s.life > 0.04 && s.y > -10 && s.y < h + 10);
   for (const s of sparks) {
-    if (motionOn) { s.x += s.vx; s.y += s.vy; s.life -= 0.009; }
+    if (motionOn) { s.x += s.vx; s.y += s.vy; s.life -= 0.011; }
     ctx.globalAlpha = Math.max(0, s.life);
     ctx.fillStyle = s.c;
     ctx.beginPath();
@@ -400,39 +585,94 @@ function tick() {
   }
   ctx.globalAlpha = 1;
 
-  for (let ring = 0; ring < 2; ring++) {
-    ctx.beginPath();
-    for (let i = 0; i <= 48; i++) {
-      const a = (i / 48) * Math.PI * 2;
-      const pts = ring === 0 ? [Math.cos(a) * 1.45, Math.sin(a) * 0.42, Math.sin(a) * 1.45] : [Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0];
-      const [px2, py2] = proj(pts, cx, cy, 62);
-      if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+  if (after) {
+    const ringColors = ["rgba(82,209,140,0.48)", "rgba(243,193,90,0.52)", "rgba(110,178,255,0.42)"];
+    for (let ring = 0; ring < 3; ring++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const pts = ring === 0
+          ? [Math.cos(a) * 1.48, Math.sin(a) * 0.36, Math.sin(a) * 1.48]
+          : ring === 1
+            ? [Math.cos(a) * 1.32, Math.sin(a) * 1.32, 0]
+            : [0, Math.cos(a) * 1.38, Math.sin(a) * 1.38];
+        const [px2, py2] = proj(pts, cx, cy, 62);
+        if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+      }
+      ctx.strokeStyle = ringColors[ring];
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
     }
-    ctx.strokeStyle = ring === 0 ? "rgba(243,193,90,0.45)" : "rgba(230,57,70,0.45)";
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
   }
 
-  const pts = VERTS.map((v) => proj(v, cx, cy, 68));
-  for (const [a, b] of EDGES) {
+  const pts = VERTS.map((v, idx) => {
+    const jitter = !after && motionOn ? (Math.sin(Date.now() * 0.008 + idx) * 0.08) : 0;
+    return proj([v[0] + jitter, v[1] - jitter, v[2]], cx, cy, after ? 68 : 54);
+  });
+  for (let ei = 0; ei < EDGES.length; ei++) {
+    const [a, b] = EDGES[ei];
     const p1 = pts[a], p2 = pts[b];
     const depth = (p1[2] + p2[2]) * 0.5;
     ctx.beginPath();
     ctx.moveTo(p1[0], p1[1]);
     ctx.lineTo(p2[0], p2[1]);
-    ctx.strokeStyle = depth > 0 ? "#F3C15A" : "#8E5B16";
-    ctx.lineWidth = depth > 0 ? 2.4 : 1.3;
+    ctx.strokeStyle = after ? (depth > 0 ? "#F3C15A" : "#8E5B16") : (ei % 3 === 0 ? "#E63946" : "#6D4F54");
+    ctx.lineWidth = depth > 0 ? 2.3 : 1.2;
     ctx.stroke();
   }
   for (const [x, y, z] of pts) {
     ctx.beginPath();
     ctx.arc(x, y, z > 0 ? 4.2 : 2.6, 0, Math.PI * 2);
-    ctx.fillStyle = z > 0 ? "#E63946" : "#C42429";
+    ctx.fillStyle = after ? (z > 0 ? "#52D18C" : "#F3C15A") : "#E63946";
     ctx.fill();
   }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
+
+function renderStages() {
+  document.getElementById("stages").innerHTML = STAGES.map((s, idx) => `
+    <button type="button" class="stage-btn ${idx === activeStage ? "on" : ""}" data-s="${idx}">
+      <span style="font-size:18px">${s.icon}</span>
+      <b>${esc(s.n)}. ${esc(s.title)}</b>
+      <span class="mute">${esc(s.gate)}</span>
+    </button>`).join("");
+  document.querySelectorAll(".stage-btn").forEach((b) => {
+    b.onclick = () => { activeStage = Number(b.dataset.s); renderStages(); };
+  });
+  const cur = STAGES[activeStage];
+  document.getElementById("stage-detail").innerHTML = `
+    <div><b>Stage ${esc(cur.n)}: ${cur.icon} ${esc(cur.title)}</b> · <span class="mute">${esc(cur.sum)}</span></div>
+    <span class="pill crimson">${esc(cur.gate)}</span>`;
+}
+renderStages();
+
+let autoStep = motionOn;
+const btnPlay = document.getElementById("btn-step-play");
+btnPlay.setAttribute("aria-pressed", String(autoStep));
+btnPlay.onclick = () => {
+  autoStep = !autoStep;
+  btnPlay.setAttribute("aria-pressed", String(autoStep));
+  btnPlay.textContent = autoStep ? "⏸ Auto-Step" : "▶ Play";
+};
+document.getElementById("btn-step-next").onclick = () => { activeStage = (activeStage + 1) % STAGES.length; renderStages(); };
+setInterval(() => { if (autoStep && motionOn) { activeStage = (activeStage + 1) % STAGES.length; renderStages(); } }, 2800);
+
+document.getElementById("sec-cards").innerHTML = SEC_ITEMS.map((item) => `
+  <div class="card ${item.cls === "jade" ? "hl" : ""}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+      <b>${esc(item.repo)}</b>
+      <span class="pill ${esc(item.cls)}" style="padding:1px 8px;font-size:11px">${esc(item.tag)}</span>
+    </div>
+    <div class="mute">${esc(item.desc)}</div>
+  </div>`).join("");
+
+document.getElementById("eco-grid").innerHTML = CRAFTERS.map((c) => `
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${c.icon}</span><b>${esc(c.name)}</b></div>
+    <div class="mono" style="color:var(--gold-hi)">${esc(c.cap)}</div>
+    <div class="mute">${esc(c.desc)}</div>
+  </div>`).join("");
 
 const wQ = document.getElementById("w-q"), wS = document.getElementById("w-s"), wC = document.getElementById("w-c");
 function renderBars() {
@@ -452,9 +692,9 @@ function renderBars() {
     })
     .sort((a, b) => b.score - a.score);
   document.getElementById("model-bars").innerHTML = rows.map((r) => `
-    <div class="bar-row">
-      <div><b>${r.name}</b> <span class="pill" style="padding:1px 7px;font-size:10px">${r.badge}</span></div>
-      <div class="track"><div class="fill" style="width:${r.score.toFixed(1)}%"></div></div>
+    <div class="model-row">
+      <div><b>${esc(r.name)}</b> <span class="pill" style="padding:1px 7px;font-size:10px">${esc(r.badge)}</span></div>
+      <div class="track"><div class="fill" style="width:${r.score.toFixed(1)}%;background:linear-gradient(90deg,var(--crimson),var(--gold-hi))"></div></div>
       <div class="mono" style="text-align:right"><b>${r.score.toFixed(0)}</b> · Q:${r.q} · ${r.t}m · $${r.c}</div>
     </div>`).join("");
 }
@@ -469,50 +709,15 @@ document.querySelectorAll("#model-filters button[data-f]").forEach((b) => {
 document.getElementById("btn-reset-w").onclick = () => { wQ.value = 50; wS.value = 25; wC.value = 25; renderBars(); };
 renderBars();
 
-function renderStages() {
-  document.getElementById("stages").innerHTML = STAGES.map((s, idx) => `
-    <button type="button" class="stage-btn ${idx === activeStage ? "on" : ""}" data-s="${idx}">
-      <span style="font-size:18px">${s.icon}</span>
-      <b>${s.n}. ${s.title}</b>
-      <span class="mute">${s.gate}</span>
-    </button>`).join("");
-  document.querySelectorAll(".stage-btn").forEach((b) => { b.onclick = () => { activeStage = Number(b.dataset.s); renderStages(); }; });
-  const cur = STAGES[activeStage];
-  document.getElementById("stage-detail").innerHTML = `
-    <div><b>Stage ${cur.n}: ${cur.icon} ${cur.title}</b> · <span class="mute">${cur.sum}</span></div>
-    <span class="pill crimson">${cur.gate}</span>`;
-}
-renderStages();
-let autoStep = motionOn;
-const btnPlay = document.getElementById("btn-step-play");
-btnPlay.setAttribute("aria-pressed", String(autoStep));
-btnPlay.onclick = () => {
-  autoStep = !autoStep;
-  btnPlay.setAttribute("aria-pressed", String(autoStep));
-  btnPlay.textContent = autoStep ? "⏸ Auto-Step" : "▶ Play";
-};
-document.getElementById("btn-step-next").onclick = () => { activeStage = (activeStage + 1) % STAGES.length; renderStages(); };
-setInterval(() => { if (autoStep && motionOn) { activeStage = (activeStage + 1) % STAGES.length; renderStages(); } }, 2800);
-
-function renderEco() {
-  const list = ecoTab === "apps" ? APPS : CRAFTERS;
-  document.getElementById("eco-grid").innerHTML = list.map((a) => `
-    <div class="app-card ${a.hl ? "hl" : ""}">
-      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${a.icon}</span><b>${a.name}</b></div>
-      <div class="mono mute">Rule: ${a.cap}</div>
-      <div class="mono mute">Skills: ${a.skills}</div>
-      <div class="mono mute">MCP: ${a.mcp}</div>
-      <div class="mono" style="color:var(--gold-hi)">Data: ${a.source}</div>
-    </div>`).join("");
-}
-document.querySelectorAll("#app-tabs button").forEach((b) => {
+document.querySelectorAll("#deep-tabs button").forEach((b) => {
   b.onclick = () => {
-    ecoTab = b.dataset.v;
-    document.querySelectorAll("#app-tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    renderEco();
+    const dt = b.dataset.dt;
+    document.querySelectorAll("#deep-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    document.getElementById("dt-security").hidden = dt !== "security";
+    document.getElementById("dt-models").hidden = dt !== "models";
+    document.getElementById("dt-boundaries").hidden = dt !== "boundaries";
   };
 });
-renderEco();
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@ Visual and CSS token contract for Codysseus dashboards, interactive docs, and we
 
 ## 1. Visual Theme & Palette Tokens
 
-Exact CSS tokens from [docs/command-center.html](docs/command-center.html):
+Exact CSS tokens from [docs/index.html](docs/index.html) and [docs/command-center.html](docs/command-center.html):
 
 | Token | Dark Forge (Default) | Warm Dawn (Light Mode) | Role |
 |---|---|---|---|
@@ -14,11 +14,11 @@ Exact CSS tokens from [docs/command-center.html](docs/command-center.html):
 | `--border` | `#4A3724` | `#D9B47A` | Hairline container and control borders |
 | `--ink` | `#FFF6E3` | `#231814` | Primary readable foreground |
 | `--mute` | `#CBB99B` | `#665041` | Secondary labels and metadata |
-| `--gold` | `#D99B26` | `#D99B26` | Primary forge highlight and slider accent |
-| `--gold-hi` | `#F3C15A` | `#F3C15A` | Heading, KPI value, and badge emphasis |
+| `--gold` | `#D99B26` | `#A36B16` | Primary forge highlight and slider accent |
+| `--gold-hi` | `#F3C15A` | `#8E5B16` | Heading, KPI value, and badge emphasis |
 | `--bronze` | `#8E5B16` | `#8E5B16` | Topbar border and secondary metal trim |
 | `--crimson` | `#C42429` | `#C42429` | Hero crest gradient start and active pill fill |
-| `--jade` | `#52D18C` | `#2E8B57` | Passing metric fills and verified safety pills |
+| `--jade` | `#52D18C` | `#145E39` | Passing metric fills and verified safety pills |
 
 ## 2. Typography & Numeric Hierarchy
 
