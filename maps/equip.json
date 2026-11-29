@@ -92,7 +92,7 @@
     "/mcp",
     "Settings, Connectors"
    ],
-   "rule": "A connector that fails or needs a sign-in is repaired or signed in, never turned off.",
+   "rule": "A used connector that fails or needs sign-in is repaired, never turned off; unused ones show unscored.",
    "rule_ref": "https://code.claude.com/docs/en/mcp",
    "metric": "desktop_app.connectors_broken"
   },
