@@ -101,7 +101,7 @@
     "kind": "quality",
     "group": "Connectors",
     "label": "Desktop MCP hosts with browser driving configured",
-    "means": "Share of installed desktop MCP hosts (Antigravity, Claude Desktop, OpenCode, Zed, Goose) with a browser MCP server configured.",
+    "means": "Installed desktop MCP hosts (Antigravity, Claude Desktop, OpenCode, Zed, Goose) with browser driving set.",
     "unit": "%",
     "goal": 100,
     "near": 50,

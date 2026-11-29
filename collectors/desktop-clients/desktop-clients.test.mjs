@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { loadTargets } from '../lib/engine.mjs';
 import { area, collect, metricIds } from './desktop-clients.mjs';
 
 function makeRepo({ agentsText = '# Agents\n\nFollow portable checks.\n', claudeText = '# Claude\n\nSee [AGENTS](AGENTS.md).\n', desc = 'Compact progressive skill for desktop coding workflows.' } = {}) {
@@ -20,6 +22,8 @@ function makeRepo({ agentsText = '# Agents\n\nFollow portable checks.\n', claude
 test('desktop-clients: exports area and every target metric id', () => {
   assert.equal(area, 'desktop_clients');
   assert.equal(metricIds.length, 7);
+  const defs = loadTargets(fileURLToPath(new URL('../../targets', import.meta.url)));
+  for (const id of metricIds) assert.ok(defs.some((d) => d.id === id), id);
 });
 
 test('desktop-clients: ci mode scores all repo metrics and defers local_telemetry_ready safely', async () => {
