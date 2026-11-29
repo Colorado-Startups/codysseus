@@ -8,7 +8,7 @@ import path from 'node:path';
 import { after, test } from 'node:test';
 import { CHARTS, loadTargets } from '../lib/engine.mjs';
 import { area, collect, metricIds } from './code-project.mjs';
-import { draftFirst, mergedByWeek, openedAsDraft, threadPulls } from './code-project-pulls.mjs';
+import { draftFirst, mergedByWeek, openedAsDraft, readMergedRest, threadPulls } from './code-project-pulls.mjs';
 
 const THREAD_IDS = ['code_project.draft_first_share', 'code_project.idle_revivals', 'code_project.tokens_per_merged_pr'];
 const PARAMS = Object.assign({}, ...JSON.parse(fs.readFileSync(new URL('../../targets/code-project.json', import.meta.url), 'utf8')).map((t) => t.params ?? {}));
@@ -171,4 +171,47 @@ test('privacy: the output holds counts only, never a prompt, a reply, a home pat
   const r = await collect({ root: path.join(tmp, 'acme-site'), mode: 'local', params: { ...PARAMS, repo: 'acme/site', project_match: 'acme-site' }, gh: gh(), now: new Date(NOW), home });
   const text = JSON.stringify(r);
   for (const leak of ['secret', 's1', 's2', home, tmp]) assert.ok(!text.includes(leak), leak);
+});
+
+test('REST fallback: reads draft_first_share over REST when GraphQL is blocked or absent', async () => {
+  const seen = [];
+  const restPr = (number, { branch = 'claude/thread-x', mergedDaysAgo }) => ({
+    number,
+    head: { ref: branch },
+    created_at: iso(mergedDaysAgo + 1),
+    merged_at: iso(mergedDaysAgo),
+  });
+  const restPulls = [
+    restPr(1, { mergedDaysAgo: 1 }),
+    restPr(2, { mergedDaysAgo: 2 }),
+    restPr(3, { mergedDaysAgo: 3 }),
+    restPr(4, { mergedDaysAgo: 5, branch: 'feature/by-hand' }),
+    restPr(5, { mergedDaysAgo: 40 }),
+  ];
+  const restEvents = {
+    1: [{ event: 'ready_for_review', created_at: iso(1.5) }],
+    2: [{ event: 'convert_to_draft', created_at: iso(2.5) }, { event: 'ready_for_review', created_at: iso(2.2) }],
+    3: [],
+  };
+  const restOnly = {
+    graphql: async () => { throw new Error('cloud proxy blocked graphql'); },
+    rest: async (route) => {
+      seen.push(route);
+      if (route.startsWith('repos/acme/site/pulls?')) return restPulls;
+      const c = /pulls\/(\d+)\/commits/.exec(route);
+      if (c) return [{ commit: { author: { date: iso(Number(c[1]) + 1.1) } } }];
+      const e = /issues\/(\d+)\/events/.exec(route);
+      if (e) return restEvents[e[1]] ?? [];
+      throw new Error(`unexpected ${route}`);
+    },
+  };
+  const out = await collect({ root: tmp, mode: 'ci', params: { ...PARAMS, repo: 'acme/site' }, gh: restOnly, now: new Date(NOW), home });
+  assert.equal(out['code_project.draft_first_share'].value, 33.3, 'PR 1 opened draft, PR 2 converted to draft later, PR 3 opened ready');
+  assert.deepEqual(out['code_project.draft_first_share'].detail.map((d) => d.value), [1, 2]);
+  // Reused pulls list: 1 pulls + 3 commits + 1 failed graphql attempt + 3 events = 8
+  assert.equal(out['code_project.requests'].value, 8);
+  assert.ok(!seen.some((r) => r.includes('issues/4/events') || r.includes('issues/5/events')), 'non-thread and out-of-window PRs skip events read');
+
+  const direct = await readMergedRest(restOnly, 'acme/site', { prefix: 'claude/', since: NOW - 30 * DAY, maxDraftPrs: 1 });
+  assert.equal(direct.filter((p) => p.timelineItems.nodes.length > 0).length, 1, 'maxDraftPrs caps event calls');
 });

@@ -10,7 +10,7 @@
 // a session id or a path.
 import os from 'node:os';
 import { ghClient, ownRepo, projectMatch, resolvePath } from '../lib/engine.mjs';
-import { draftFirst, mergedByWeek, readMerged, threadPulls } from './code-project-pulls.mjs';
+import { draftFirst, mergedByWeek, readMerged, readMergedRest, threadPulls } from './code-project-pulls.mjs';
 import { idleRevivals, weeklyTokens } from './code-project-transcripts.mjs';
 
 const DRAFTS = 'code_project.draft_first_share';
@@ -20,8 +20,8 @@ const CI_REASON = 'transcripts live on the machine that ran the sessions; refres
 const failure = (err) => String(err?.message ?? err).split('\n')[0].slice(0, 160);
 
 // val(id, value, source, detail) and cnc(id, reason, source) write one metric into the collector's output.
-export async function threadMetrics({ root, p, gh, mode, now, home = os.homedir(), projectsDir, val, cnc, count }) {
-  const pulls = await mergedPulls({ root, p, gh, count });
+export async function threadMetrics({ root, p, gh, restPulls, mode, now, home = os.homedir(), projectsDir, val, cnc, count }) {
+  const pulls = await mergedPulls({ root, p, gh, restPulls, now, count });
   const mine = pulls.error ? [] : threadPulls(pulls.list, { prefix: p.branch_prefix, now });
   draftMetric({ pulls, mine, p, now, val, cnc });
   if (mode !== 'local') {
@@ -39,16 +39,37 @@ export async function threadMetrics({ root, p, gh, mode, now, home = os.homedir(
   localMetrics({ dir, match, p, now, pulls: pulls.error ? pulls : { list: mine }, val, cnc });
 }
 
-// The latest 100 merged PRs of this repo, or the reason they could not be read.
-async function mergedPulls({ root, p, gh, count }) {
-  try {
-    const repo = p.repo || (await ownRepo(root, {}));
-    if (!repo) return { error: 'no GitHub repo: set params.repo, or give the checkout a GitHub origin' };
-    count?.();
-    return { list: await readMerged(gh ?? ghClient(), repo) };
-  } catch (err) {
-    return { error: `gh api graphql failed: ${failure(err)}` };
+// The latest 100 merged PRs of this repo via GraphQL, falling back to REST when GraphQL is unavailable or blocked.
+async function mergedPulls({ root, p, gh, restPulls, now, count }) {
+  const client = gh ?? ghClient();
+  const repo = p.repo || (await ownRepo(root, {}).catch(() => ''));
+  if (!repo) return { error: 'no GitHub repo: set params.repo, or give the checkout a GitHub origin' };
+  let gqlErr = null;
+  if (typeof client.graphql === 'function') {
+    try {
+      count?.();
+      return { list: await readMerged(client, repo) };
+    } catch (err) {
+      gqlErr = err;
+    }
   }
+  if (typeof client.rest === 'function') {
+    try {
+      const since = now - Math.max(Number(p.window_days ?? 30), Number(p.weeks ?? 4) * 7) * 864e5;
+      return {
+        list: await readMergedRest(client, repo, {
+          prefix: p.branch_prefix ?? '',
+          since,
+          pulls: restPulls,
+          maxDraftPrs: p.max_draft_prs ?? 20,
+          count,
+        }),
+      };
+    } catch (err) {
+      return { error: `gh api rest failed: ${failure(err)}` };
+    }
+  }
+  return { error: `gh api graphql failed: ${failure(gqlErr ?? 'no client')}` };
 }
 
 function draftMetric({ pulls, mine, p, now, val, cnc }) {

@@ -153,10 +153,10 @@
     "label": "API requests per read",
     "means": "gh api requests one read of the thread metrics spends.",
     "unit": "requests",
-    "goal": 15,
-    "near": 30,
+    "goal": 25,
+    "near": 40,
     "direction": "lower",
-    "goal_source": "template goal: one pull request list and one commit read per pull request, ten at most, a small share of the workflow token's 1,000 requests an hour (GitHub Docs, Rate limits for the REST API, read 2026-11-19)",
+    "goal_source": "template goal: one pull request list, up to ten commit reads, and either one GraphQL read or up to params.max_draft_prs REST event reads when a cloud proxy blocks GraphQL (GitHub Docs, Rate limits for the REST API, read 2026-11-26)",
     "source": "gh api requests collectors/code-project/code-project.mjs made",
     "needs": "gh",
     "chart": "number"
@@ -164,9 +164,10 @@
   {
     "id": "code_project.draft_first_share",
     "params": {
-      "comment": "weeks: how many 7-day buckets tokens_per_merged_pr compares. idle_minutes: the project cache lifetime, one hour. projects_dir: where Claude Code keeps session transcripts; a ~/ path is under home. project_match: names no path here, the default is the repo's own project folder. subagents_dir: the folder of a session's subagent transcripts. human_origin: the origin kind of a record a person typed. repo, branch_prefix and window_days are set on the first target.",
+      "comment": "weeks: how many 7-day buckets tokens_per_merged_pr compares. idle_minutes: the project cache lifetime, one hour. projects_dir: where Claude Code keeps session transcripts; a ~/ path is under home. project_match: names no path here, the default is the repo's own project folder. subagents_dir: the folder of a session's subagent transcripts. human_origin: the origin kind of a record a person typed. max_draft_prs: cap on REST issue event reads when GraphQL is unavailable. repo, branch_prefix and window_days are set on the first target.",
       "weeks": 4,
       "idle_minutes": 60,
+      "max_draft_prs": 20,
       "projects_dir": "~/.claude/projects",
       "subagents_dir": "subagents",
       "human_origin": "human"
@@ -181,7 +182,7 @@
     "near": 80,
     "direction": "higher",
     "goal_source": "goal from the Projects docs: the example project instructions say \"Branch from main and open one draft pull request per thread\" (code.claude.com/docs/en/claude-projects, Write project instructions, read 2026-11-26), so every thread's PR starts as a draft",
-    "source": "gh api graphql: the merged pullRequests of the last params.window_days (30) days whose branch starts with params.branch_prefix, up to the latest 100 by update; a PR counts as opened as a draft when its first ready-for-review or convert-to-draft event is ready-for-review (state, N = 100 PRs at most) (collectors/code-project/code-project-threads.mjs)",
+    "source": "gh api graphql (with REST fallback via pulls and issues/<n>/events when GraphQL is unavailable): the merged pull requests of the last params.window_days (30) days whose branch starts with params.branch_prefix, up to the latest 100 by update; a PR counts as opened as a draft when its first ready-for-review or convert-to-draft event is ready-for-review (state, N = 100 PRs at most) (collectors/code-project/code-project-threads.mjs)",
     "needs": "gh",
     "chart": "gauge",
     "defined": "2026-11-25"
