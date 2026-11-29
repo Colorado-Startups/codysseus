@@ -10,7 +10,7 @@
   "license": "Apache-2.0",
   "homepage": "https://github.com/SoulCraft-Org/codysseus/tree/main/plugin",
   "repository": "https://github.com/SoulCraft-Org/codysseus",
-  "icon": "./assets/claudius-icon.png",
+  "icon": "./assets/codysseus-icon.png",
   "documentationUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/plugin/README.md",
   "supportUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/SUPPORT.md",
   "privacyPolicyUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/PRIVACY.md",

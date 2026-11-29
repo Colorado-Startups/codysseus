@@ -7,46 +7,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Project Pages</title>
+<title>Codysseus Project Pages</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#17202c;--mute:#5d6878;--line:#dfe4ec;--q:#2563eb;--s:#0f9d58;--c:#c2410c;--off:#cfd5df}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#18202b;--ink:#e8edf5;--mute:#9aa5b5;--line:#2a3441;--q:#60a5fa;--s:#4ade80;--c:#fb923c;--off:#364152}}
-:root[data-theme="dark"]{--bg:#0f141c;--card:#18202b;--ink:#e8edf5;--mute:#9aa5b5;--line:#2a3441;--q:#60a5fa;--s:#4ade80;--c:#fb923c;--off:#364152}
+:root{--bg:#FBF3E4;--card:#FFF8EB;--ink:#231814;--mute:#665041;--line:#D9B47A;--gold:#D99B26;--crimson:#C42429;--q:#D99B26;--s:#2E8B57;--c:#C42429;--off:#E6D2B2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141016;--card:#1E1820;--ink:#FFF6E3;--mute:#CBB99B;--line:#4A3724;--gold:#F3C15A;--crimson:#E63946;--q:#F3C15A;--s:#52D18C;--c:#E63946;--off:#362B38}}
+:root[data-theme="dark"]{--bg:#141016;--card:#1E1820;--ink:#FFF6E3;--mute:#CBB99B;--line:#4A3724;--gold:#F3C15A;--crimson:#E63946;--q:#F3C15A;--s:#52D18C;--c:#E63946;--off:#362B38}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .2s,color .2s}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
-h1{margin:0 0 4px;font-size:1.6rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--line)}
+h1{margin:0 0 4px;font:700 1.6rem Georgia,"Palatino Linotype",serif;color:var(--ink)}
 .mute{color:var(--mute);font-size:.85rem}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.bar button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 .85rem system-ui;cursor:pointer}
-.bar button[aria-pressed="true"]{border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:inherit;font:inherit}
-.tile:focus-visible,.bar button:focus-visible{outline:2px solid var(--q);outline-offset:2px}
+.bar button,.theme-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:600 .85rem system-ui;cursor:pointer;transition:transform .15s,border-color .15s}
+.bar button:hover,.theme-btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.bar button[aria-pressed="true"]{background:var(--crimson);color:#FFF6E3;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:transform .16s,border-color .16s,box-shadow .16s;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--crimson),var(--gold))}
+.tile:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.tile:focus-visible,.bar button:focus-visible,.theme-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tile b{display:block;margin:4px 0 8px}
 .dots{display:flex;gap:6px}
-.dot{width:14px;height:14px;border-radius:50%;background:var(--off)}
-.dot.q.on{background:var(--q)}.dot.s.on{background:var(--s)}.dot.c.on{background:var(--c)}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(720px,calc(100vw - 32px));width:100%;padding:18px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--off);transition:transform .2s}
+.dot.q.on{background:var(--q);box-shadow:0 0 6px var(--q)}.dot.s.on{background:var(--s);box-shadow:0 0 6px var(--s)}.dot.c.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+dialog{border:2px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(720px,calc(100vw - 32px));width:100%;padding:18px}
 dialog::backdrop{background:#0008}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
-.col{border-top:4px solid var(--k);border-radius:8px;background:var(--bg);padding:10px}
+.col{border-top:4px solid var(--k);border-radius:8px;background:var(--bg);border:1px solid var(--line);padding:10px}
 .col h3{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--k)}
 .val{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
-.legend{display:flex;gap:14px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--k)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <h1 id="title">Project Pages</h1>
-  <p class="mute" id="sub">Loading page-index.json</p>
+  <header>
+    <div>
+      <h1 id="title">⚔️ Codysseus Project Pages</h1>
+      <p class="mute" id="sub">Loading page-index.json</p>
+    </div>
+    <button class="theme-btn" id="theme-toggle" type="button">Theme</button>
+  </header>
   <div class="legend mute"><span style="--k:var(--q)">Quality</span><span style="--k:var(--s)">Speed</span><span style="--k:var(--c)">Consumption</span><span style="--k:var(--off)">not read</span></div>
   <div class="bar" id="bar"></div>
   <div class="grid" id="grid"></div>
 </main>
 <dialog id="pane"><div id="detail"></div><form method="dialog"><button class="tile" style="margin-top:12px">Close</button></form></dialog>
 <script>
+const root = document.documentElement;
+const themeBtn = document.getElementById('theme-toggle');
+const isDark = () => root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches);
+const syncTheme = () => { themeBtn.textContent = isDark() ? 'Dawn Mode' : 'Obsidian Mode'; };
+themeBtn.onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; syncTheme(); };
+syncTheme();
+
 const KINDS = [['quality', 'q', 'Quality'], ['speed', 's', 'Speed'], ['consumption', 'c', 'Consumption']];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const load = (f) => fetch(f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -84,7 +101,7 @@ Promise.all([load('page-index.json'), load('readings.json'), ...TARGETS.map(load
     document.getElementById('detail').innerHTML = `<h2>${esc(p.icon)} ${esc(p.name)}</h2>
       <p class="mute">Process map: <code>${esc(p.map)}</code>. Tabs: ${p.tabs.map(esc).join(', ')}</p>
       <div class="cols">${KINDS.map(([k, c, n]) => `<div class="col" style="--k:var(--${c})"><h3>${n}</h3>
-        ${ids(p, k).map((id) => `<div class="val">${esc(read[id]?.value ?? '–')}</div>
+        ${ids(p, k).map((id) => `<div class="val">${esc(read[id]?.value ?? '-')}</div>
         <div>${esc(def[id]?.label ?? id)}</div><div class="mute">Goal ${esc(def[id] ? `${def[id].goal}${def[id].unit && def[id].unit !== '%' ? ' ' : ''}${def[id].unit ?? ''}` : 'in targets')}</div>`).join('')}</div>`).join('')}</div>`;
     document.getElementById('pane').showModal();
   }

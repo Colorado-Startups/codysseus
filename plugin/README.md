@@ -1,6 +1,8 @@
-![Codysseus, an AI agent character](assets/claudius-icon.png)
+<p align="center">
+  <img src="assets/codysseus-icon.png" width="180" alt="Codysseus Hero Armor Champion">
+</p>
 
-# Codysseus by SoulCraft
+# 🛡️ Codysseus by SoulCraft
 
 **Outcome:** Codysseus turns AI coding desktop apps (Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop) into visual-first autonomous engineering workspaces, treating frontier models (Gemini, Claude) and open-weight models (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) as equal first-class peers.
 

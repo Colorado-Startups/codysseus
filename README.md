@@ -1,68 +1,90 @@
-# Codysseus
+<p align="center">
+  <a href="docs/command-center.html">
+    <img src="docs/codysseus-banner.png" alt="Codysseus Hero Banner" width="100%">
+  </a>
+</p>
 
-The desktop coding app pack for **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Codysseus treats frontier models (Gemini, Claude) and open-weight models (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) as equal peers and measures outcomes on **Quality**, **Time per Task**, and **Cost per Task**.
+<p align="center">
+  <a href="docs/command-center.html"><img src="https://img.shields.io/badge/3D_Command_Center-Open_Interactive-D99B26?style=for-the-badge&logoColor=141016" alt="Interactive Command Center"></a>
+  <a href="https://soulcraft-org.github.io/codysseus/"><img src="https://img.shields.io/badge/Quality_Pages-Live-2E8B57?style=for-the-badge" alt="Live Quality Pages"></a>
+  <a href="#quality-time-and-cost-per-task-scorecard"><img src="https://img.shields.io/badge/Plugin_Lift-+52_pts_(63%25)-C42429?style=for-the-badge" alt="Plugin Lift +52 pts"></a>
+  <a href="#desktop-coding-apps"><img src="https://img.shields.io/badge/Desktop_Apps-6_Peers-1E1820?style=for-the-badge" alt="6 Desktop Apps"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-8E5B16?style=for-the-badge" alt="Apache 2.0 License"></a>
+</p>
 
-```mermaid
-flowchart LR
-  C["Desktop Apps: Antigravity · OpenCode · Ollama · Zed · Goose · Claude Desktop"] --> P["Codysseus (this): rules, visual plans, Quality/Time/Cost telemetry"]
-  G["Git Crafter: GitHub repo, user, org, enterprise & CI"] --> P
-  O["Compute Crafter: Open-weight models & free tiers"] --> P
-  F["Cloudflare Crafter (planned): Workers & Pages scorecards"] -.-> P
-```
+<p align="center">
+  <img src="docs/codysseus-workflow.svg" alt="Codysseus 6-Stage Autonomous Build Loop" width="100%">
+</p>
 
-## Ecosystem Boundaries
+**Outcome:** Visual-first autonomous engineering pack for **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Treats frontier models (Gemini, Claude) and open-weight models (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) equally on **Quality**, **Time per Task**, and **Cost per Task**.
+
+<p align="center">
+  <img src="docs/codysseus-scorecard.svg" alt="Quality, Time, and Cost per Task Scorecard" width="100%">
+</p>
+
+## ⚔️ Ownership & Ecosystem Boundaries
 
 | Layer | Repository | Owns |
 |---|---|---|
-| **Desktop Coding Apps** | `SoulCraft-Org/codysseus` (this) | Rules (`AGENTS.md`), progressive `SKILL.md` workflows, MCP/guardrails, Quality/Time/Cost per task telemetry |
-| **GitHub Platform** | [SoulCraft-Org/git-crafter](https://github.com/SoulCraft-Org/git-crafter) | GitHub repo, user account, org, enterprise settings, CI gates, security, visibility |
-| **Open-Weight Compute** | [SoulCraft-Org/compute-crafter](https://github.com/SoulCraft-Org/compute-crafter) | Open-weight provider setup, free credits, flat plans, `$0` spend stops |
-| **Cloudflare *(planned)*** | `cloudflare-crafter` *(planned)* | Cloudflare Workers, Pages, D1, R2, and KV Quality, Speed, Consumption pages and process maps |
+| 🛡️ **Desktop Coding Apps** | `SoulCraft-Org/codysseus` (this) | Rules (`AGENTS.md`), progressive `SKILL.md` packs, MCP/guardrails, Quality / Time / Cost telemetry |
+| 🧱 **GitHub Platform** | [SoulCraft-Org/git-crafter](https://github.com/SoulCraft-Org/git-crafter) | GitHub repo, user account, org, enterprise settings, CI gates, security, visibility |
+| 🔋 **Open-Weight Compute** | [SoulCraft-Org/compute-crafter](https://github.com/SoulCraft-Org/compute-crafter) | Open-weight provider setup, free credits, flat plans, `$0` spend stops |
+| ☁️ **Cloudflare *(planned)*** | `cloudflare-crafter` *(planned)* | Workers, Pages, D1, R2, and KV Quality, Speed, Consumption scorecards and maps |
 
-| Who | Does |
+| 👤 Who | ⚡ Action |
 |---|---|
-| You | Give the objective and vision. Answer only vision, billing, irreversible deletes/visibility changes, or platform-forced sign-in/CAPTCHA steps |
-| Agent | Everything else: visual plans, issues, isolated worktrees, tests, independent frontier/open-weight reviews, pinned-SHA merges, deploys, and Quality fixes |
+| **You** | Set objective & vision; approve only vision, billing, irreversible deletes/visibility, or forced sign-ins |
+| **Agent** | Visual plans, issues, isolated worktrees, tests, independent frontier/open-weight reviews, pinned-SHA merges, deploys |
 
-Every rule here removes human bottlenecks. A gate that waits for a person, vendor lock-in, or prose where a visual works better is a defect to fix.
+## Desktop Coding Apps
 
-Organization: [SoulCraft-Org](https://github.com/SoulCraft-Org) · Mascot icon: [plugin/assets/claudius-icon.png](plugin/assets/claudius-icon.png)
+| Client | Adapter / Config | Interactive / Telemetry Surface |
+|---|---|---|
+| 🚀 **Antigravity** | [adapters/antigravity/README.md](adapters/antigravity/README.md) · `.agents/skills/` | `generative_ui` 3D/HTML/SVG + transcripts |
+| ⚡ **OpenCode** | Root `AGENTS.md` · `.agents/skills/` | `opencode.db` SQLite + `/stats` |
+| ⚙️ **Zed** | `.rules` / `AGENTS.md` · `context_servers` | `db.sqlite` + slash prompts |
+| 🪶 **Goose** | `.goosehints` · MCP extensions & recipes | `sessions.db` + OTEL telemetry |
+| 🦙 **Ollama** | Desktop app · `localhost:11434` | `/api/chat` ns timings + Cloud `/api/usage` |
+| 🏛️ **Claude Desktop** | `templates/claude/.claude` · [claude-artifact-apps.md](templates/claude/guides/claude-artifact-apps.md) | Hero command artifact + `~/.claude/projects/*.jsonl` |
 
-[Live Quality and Process pages](https://soulcraft-org.github.io/codysseus/)
+<p align="center">
+  <a href="https://soulcraft-org.github.io/codysseus/">Live Quality &amp; Process Pages</a> ·
+  <a href="docs/command-center.html">3D Hero Command Center</a> ·
+  <a href="SCORECARD.md">Full Scorecard</a> ·
+  Mascot: <a href="plugin/assets/codysseus-icon.png">codysseus-icon.png</a>
+</p>
 
 ## Quality, Time, and Cost per Task Scorecard
 
-Calibrated around the three Artificial Analysis Coding Agent Index v2.1 categories (chart read `2026-11-28`):
+Calibrated on Artificial Analysis Coding Agent Index v2.1 (read `2026-11-28`):
 
-| Category | Codysseus Tracked Metrics & Goals | Reference Baselines (Artificial Analysis v2.1, `2026-11-28`) |
+| Axis | Tracked Metrics & Goals | Baselines (Artificial Analysis v2.1, `2026-11-28`) |
 |---|---|---|
-| **Quality of Task** | `claude.pr_merge_share` (`90%`), `claude.first_push_green_share` (`90%`), `claude.escaped_bugs_per_10_prs` (`0.5`), `tokens.waste_share` (`10%`) | Antigravity CLI Gemini 4 Neon `59`, Claude Code Fable 5.2 `58`, Kimi K3.1 Pro `49`, Mistral Large 4 `41`, OpenCode GLM-5.3 `40` |
-| **Time per Task** | `lead_time.hours` (`24h` end-to-end), `claude.hours_session_to_pr` (`2h`) | Gemini 4 Neon `30.5m`, Kimi K3.1 Pro `41.8m`, Mistral Large 4 `49.0m`, GLM-5.3 `52.8m`, Fable 5.2 `53.3m` |
-| **Cost per Task** | `claude.cost_per_merged_pr_usd` (`$10` USD), `claude.tokens_per_merged_pr` (`2M`), `$0` overage via free open-weight lanes | Mistral Large 4 `$1.34`, Kimi K3.1 Pro `$2.94`, GLM-5.3 `$5.41`, Gemini 4 Neon `$6.86`, Fable 5.2 `$15.47` |
+| 🏆 **Quality** | `pr_merge_share` (`90%`), `first_push_green` (`90%`), `escaped_bugs` (`0.5`), `waste_share` (`10%`) | Gemini 4 Neon `59`, Fable 5.2 `58`, Kimi K3.1 Pro `49`, Mistral Large 4 `41`, GLM-5.3 `40` |
+| ⚡ **Time** | `lead_time.hours` (`24h`), `hours_session_to_pr` (`2h`) | Gemini 4 Neon `30.5m`, Kimi K3.1 Pro `41.8m`, Mistral Large 4 `49.0m`, GLM-5.3 `52.8m`, Fable 5.2 `53.3m` |
+| 🪙 **Cost** | `cost_per_merged_pr_usd` (`$10`), `tokens_per_merged_pr` (`2M`), `$0` open-weight lanes | Mistral Large 4 `$1.34`, Kimi K3.1 Pro `$2.94`, GLM-5.3 `$5.41`, Gemini 4 Neon `$6.86`, Fable 5.2 `$15.47` |
 
-| Metric | With plugin | Without | Lift | Always-on tokens |
+| 📈 Metric | 🧩 With Plugin | ⬜ Without | 🚀 Lift | 🪙 Always-On Tokens |
 |---|---|---|---|---|
-| Graded tasks passed | **63%** | 11% | **+52 points**, ± 12 at 95% | 404 |
+| **Graded tasks passed** | **63%** | 11% | **+52 points**, ± 12 at 95% | 404 |
 
-[Scorecard](SCORECARD.md): baseline measured on 18 tasks across three models on 2026-11-15 (`plan` and `visibility` measured 2026-11-19 at plugin 0.4.1 under previous name Claudius).
+[Scorecard](SCORECARD.md): 18 tasks across 3 models (`2026-11-15`; `plan` & `visibility` updated `2026-11-19` at 0.4.1 under prior name Claudius).
 
 | [Best practices tab](https://soulcraft-org.github.io/codysseus/#practices): 11 of 11 at goal | [Publish map](https://soulcraft-org.github.io/codysseus/process.html#map-publish): 6 of 6 steps |
 |---|---|
 | ![Best practices tab: quality, speed and consumption all 100](docs/best-practices-tab.jpg) | ![Publish map: Write, Trim, Test, Measure, Validate, Clear, all at goal](docs/publish-map.jpg) |
 
-Live page, 2026-11-15, commit 116d655.
+Live page proof, `2026-11-15`, commit `116d655`. Independent open-source project by [SoulCraft-Org](https://github.com/SoulCraft-Org) (transferred from Colorado Startups on `2026-11-28`); not affiliated with Anthropic, Google, or any model vendor.
 
-Codysseus is an independent open-source project by SoulCraft (transferred from Colorado Startups on `2026-11-28`) and is not affiliated with Anthropic, Google, or any model vendor.
+## 🚀 Quickstart: 3 Steps
 
-## Quickstart: 3 steps
+`../codysseus` and `../git-crafter` sit beside your repo:
 
-`../codysseus` and `../git-crafter` are clones beside your repo.
-
-| # | Do | Where |
+| # | Step | Target |
 |---|---|---|
-| 1 | Adopt Git Crafter: CI, open-repo files, and `AGENTS.md` | Git Crafter's [quickstart](https://github.com/SoulCraft-Org/git-crafter#quickstart-3-steps) |
-| 2 | Connect your client adapter (`adapters/antigravity/README.md`, OpenCode `AGENTS.md`, or `templates/claude/.claude`) | [adapters/antigravity/README.md](adapters/antigravity/README.md) |
-| 3 | Pin the latest Codysseus release into `quality/config.json` and run a local collect ([the command](#the-one-local-command)) | your repo's root |
+| `1` | Adopt **Git Crafter** CI, open-repo files, and `AGENTS.md` | [Git Crafter quickstart](https://github.com/SoulCraft-Org/git-crafter#quickstart-3-steps) |
+| `2` | Connect client adapter (`adapters/antigravity/`, OpenCode `AGENTS.md`, or `templates/claude/`) | [adapters/antigravity/README.md](adapters/antigravity/README.md) |
+| `3` | Pin latest Codysseus release SHA in `quality/config.json` & collect | [the one local command](#the-one-local-command) |
 
 ```bash
 U=https://github.com/SoulCraft-Org/codysseus
@@ -83,99 +105,38 @@ for l in .code-os-packs/ quality/data/ quality/history/; do grep -qxF $l .gitign
 node ../git-crafter/quality/collect.mjs --config quality/config.json --local
 ```
 
-Optional additions:
+## 🧩 Repository Layout & Skills
 
-| Add | Do |
-|---|---|
-| Process maps | Add `{ "use": "<id>" }` to your Process config's `maps` for each map in [`maps/`](maps/). See [`quality/process/config.json`](quality/process/config.json) and [maps/README.md](maps/README.md) |
-| Page maps | Add the fifteen page maps plus `brief` and `runtime` (`{ "use": "<id>" }` each): [maps/README.md](maps/README.md#page-maps-one-per-page) |
-| Antigravity / OpenCode / Cloudflare | See [adapters/antigravity/README.md](adapters/antigravity/README.md) for skill discovery, `generative_ui` visuals, multi-model subagents, and `wrangler` deploys |
+| Path | Role | Details |
+|---|---|---|
+| `plugin/` | Skill pack (`plan`, `merge`, `equip`, `find-plugin`, `plain-voice`, `visibility`) | [plugin/README.md](plugin/README.md) · Hero icon [codysseus-icon.png](plugin/assets/codysseus-icon.png) |
+| `adapters/antigravity/` | Native Antigravity, OpenCode, and Cloudflare guide | [adapters/antigravity/README.md](adapters/antigravity/README.md) |
+| `docs/` | 3D interactive Command Center, hero banner, SVGs, social preview | [docs/command-center.html](docs/command-center.html) |
+| `templates/claude/` | Re-themed Hero Armor [artifact app](templates/claude/guides/artifact-app/claudius.html), [pages.html](templates/claude/code-project/pages.html), root parity | [tests/templates.test.mjs](tests/templates.test.mjs) |
+| `pack.json`, `targets/`, `ideals/`, `maps/` | 33 current Quality tabs & Process maps (pinned `6ad6259` Git Crafter engine) | [maps/README.md](maps/README.md) |
+| `quality/` & `tests/` | Public Pages build (`quality/public.mjs`), privacy gate (`tests/privacy.mjs`) | [NOTICE](NOTICE) · [TRADEMARKS.md](TRADEMARKS.md) |
 
-## Build an app
+## The One Local Command
 
-```mermaid
-flowchart LR
-  O[Outline] --> Q[Up to 4 vision questions] --> A[Visual Plan: 3D/HTML/SVG/Mermaid] --> OK[Go]
-  OK --> S[Parallel workers per step] --> PR[PR in one push] --> R[Independent review and merge] --> L[Live]
-  R -. BLOCK .-> S
-```
-
-| Owner | Agent |
-|---|---|
-| Outlines the product and answers up to 4 vision questions. May veto the plan, never required to babysit engineering details | The rest, via the Codysseus `plan` skill ([plugin/](plugin/README.md)): visual plan, issues, parallel worktrees, independent review, pinned merge, deploy |
-
-## What it is
-
-| Part | Is |
-| --- | --- |
-| Adapters | `adapters/antigravity/`: native integration guide for Antigravity, OpenCode, and Cloudflare Workers/Pages |
-| Plugin | `plugin/`: the `codysseus` portable skill pack (`plan`, `merge`, `equip`, `find-plugin`, `plain-voice`, `visibility`). Marketplace: `SoulCraft-Org/codysseus`, plugin `codysseus@codysseus` |
-| Templates | `templates/claude/`: optional client settings and templates. This repo verifies root parity via `tests/templates.test.mjs` |
-| Pack | 33 Quality tabs, Process maps (`guard`, `decide`, `equip`, `publish`, `visibility`, `project`, `ship`, `environment`, `remember`, `setup`, `memory`, `schedule`, 15 page maps, `brief`, `runtime`) |
-| Engine | Git Crafter `actions/pages` and CI standard, pinned by full commit SHA. No engine code lives here |
-| Public pages | Built in CI from `quality/public/`. Only GitHub and committed repo metrics publish; all local transcript metrics drop before upload (`tests/privacy.mjs`) |
-| Licence | Apache-2.0. Moved-file attribution: [NOTICE](NOTICE). Trademarks: [TRADEMARKS.md](TRADEMARKS.md) |
-
-## Layout
-
-| Path | Holds |
-| --- | --- |
-| `adapters/antigravity/` | Native Antigravity, OpenCode, and Cloudflare adapter docs |
-| `plugin/` | Portable `codysseus` plugin skills, evals, and manifest |
-| `templates/claude/` | Client templates; `AGENTS.md`, `CLAUDE.md`, and `.claude/` at the root mirror what this repo runs |
-| `pack.json` | The 33 tabs |
-| `targets/`, `ideals/`, `maps/` | Metric definitions, ideal states, and Process maps |
-| `collectors/<tab>/`, `fixtures/` | Collectors, tests, and synthetic test fixtures |
-| `quality/process/config.json` | Process page config naming the pack's maps by `use` |
-| `quality/public.mjs`, `quality/public-params.json` | Generates `quality/public/` for CI page builds with local-file metrics stripped |
-| `tests/moved.json` | Origin map for files moved from Git Crafter |
-| `tests/engine-tests.sh` | CI fidelity check and pack tests against the pinned Git Crafter engine |
-
-## Add the pack
-
-| Step | Do |
-| --- | --- |
-| 1 | Adopt Git Crafter: `templates/ci/README.md` |
-| 2 | In `quality/config.json`, add `"packs": ["SoulCraft-Org/codysseus@<40-hex sha>"]` from the latest [release](https://github.com/SoulCraft-Org/codysseus/releases) |
-| 3 | If `quality/config.json` lists `tabs`, include the pack tab ids from [`pack.json`](pack.json) |
-| 4 | Pass that config to `actions/pages` as `quality-config` and reference it from `quality_config` in your Process config |
-| 5 | `actions/pages` checks out the pack at that SHA and runs its collectors |
-| 6 | For `--local` runs, clone the pack into `$CODE_OS_PACKS/SoulCraft-Org/codysseus` (default `.code-os-packs/`) |
-| 7 | Move pins later with the `bump-pins` skill |
-
-| Pin | Works |
-| --- | --- |
-| Git Crafter engine up to `d3c15df` (v4.6.4) | No. That engine still shipped these tabs internally |
-| Git Crafter engine from `70ccd19` (v5.0.0) onward | Yes: collectors take helpers from `collectors/lib/engine.mjs`. This repo pins `6ad6259` (v7.2.0) |
-
-## The one local command
-
-| Command | Writes | Uploaded |
-| --- | --- | --- |
-| Optional plan-usage snapshot in `quality/data/plan-usage.json` (`{"read_at": "<ISO time>", "windows": [...]}`) | Plan windows read by `tokens.plan_used` | Never |
-| `node <git-crafter>/quality/collect.mjs --config quality/config.json --local` | `quality/data/local.json` and `quality/history/`, both gitignored | Never |
-
-## Privacy gate
-
-| Check | Fails when |
-| --- | --- |
-| [tests/privacy.mjs](tests/privacy.mjs), on every page build | Run mode is not `ci`, or a local-only metric id, home path, email, or `PRIVACY_NAMES` entry appears in `latest.json` or `quality/public/dist` |
-| Names | `PRIVACY_NAMES`, comma separated: repo Actions secret in CI or local env var. Skipped on fork PRs where secrets are absent |
+| Command / Gate | Purpose | Uploaded |
+|---|---|---|
+| `node <git-crafter>/quality/collect.mjs --config quality/config.json --local` | Writes `quality/data/local.json` & `quality/history/` (`tokens.plan_used` via optional `plan-usage.json`) | Never |
+| [tests/privacy.mjs](tests/privacy.mjs) | Blocks `mode != ci`, local-only IDs, `/Users/` paths, emails, or `PRIVACY_NAMES` hits in `quality/public/dist` | CI / Pages |
 
 | Process map | Public steps | Why |
 | --- | --- | --- |
-| Guard | `change` | its other three steps read local-only metrics |
-| Decide | none, omitted publicly | all five steps read local-only metrics |
-| Equip | none, omitted publicly | all six steps read local-only metrics |
-| Publish | all six | every step reads committed repo files |
-| Visibility | all five | reads GitHub (two need an admin-read token) |
-| Project | all six | reads repo files or merged pull requests |
-| Ship | `ready`, `check` | the other four steps read local-only metrics |
-| Environment | `say` | the other four steps read local-only metrics |
-| Remember | `say`, `schedule` | the other three steps read local-only metrics |
-| Setup / Memory / Local thread / Connectors / Notifications / Library / Newer features / Allow cards / Projects list | none, omitted publicly | all steps read local-only metrics |
-| Schedule | `threads`, `pr-auto-fix` | the other four lanes read local-only metrics |
-| Context / Setup check / Scheduled task / Plugins / Skills / Subagents / Hooks / Brief / Runtime | partial public steps | remaining steps read local-only metrics |
-| Pull request flow | all six | every step reads GitHub |
+| Guard | `change` | remaining steps read local-only metrics |
+| Decide | none | all 5 steps read local-only metrics |
+| Equip | none | all 6 steps read local-only metrics |
+| Publish | all 6 | every step reads committed repo files |
+| Visibility | all 5 | reads GitHub (2 need admin-read token) |
+| Project | all 6 | reads repo files or merged pull requests |
+| Ship | `ready`, `check` | remaining 4 steps read local-only metrics |
+| Environment | `say` | remaining 4 steps read local-only metrics |
+| Remember | `say`, `schedule` | remaining 3 steps read local-only metrics |
+| Setup / Memory / Local thread / Connectors / Notifications / Library / Newer features / Allow cards / Projects list | none | all steps read local-only metrics |
+| Schedule | `threads`, `pr-auto-fix` | remaining 4 lanes read local-only metrics |
+| Context / Setup check / Scheduled task / Plugins / Skills / Subagents / Hooks / Brief / Runtime | partial | remaining steps read local-only metrics |
+| Pull request flow | all 6 | every step reads GitHub |
 
-The table reflects `node quality/public.mjs` output (measured 2026-11-26): see [maps/README.md](maps/README.md) and `needs` in `targets/`.
+Measured `2026-11-26` via `node quality/public.mjs` (see [maps/README.md](maps/README.md) and `targets/`).

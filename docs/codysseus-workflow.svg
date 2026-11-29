@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 190" role="img" aria-labelledby="wf-title wf-desc">
+  <title id="wf-title">Codysseus Autonomous Build Loop</title>
+  <desc id="wf-desc">Six forged stages from Owner Vision to Visual Plan, GitHub Issues, Parallel Agents, CI and Review, and Pinned Merge plus Cloudflare Deploy.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141016"/>
+      <stop offset="65%" stop-color="#1E1820"/>
+      <stop offset="100%" stop-color="#291A18"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#29212A"/>
+      <stop offset="100%" stop-color="#18131A"/>
+    </linearGradient>
+    <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C42429"/>
+      <stop offset="50%" stop-color="#D99B26"/>
+      <stop offset="100%" stop-color="#F3C15A"/>
+    </linearGradient>
+    <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <style>
+      .t-eyebrow{font:700 10px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#CBB99B;letter-spacing:1.6px}
+      .t-head{font:700 14px/1.2 Georgia,"Times New Roman",serif;fill:#F3C15A;letter-spacing:0.6px}
+      .t-num{font:700 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;fill:#FFF6E3}
+      .t-name{font:700 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#FFF6E3}
+      .t-sub{font:500 10.5px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#CBB99B}
+      .t-foot{font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;fill:#F3C15A}
+      .pulse-ring{animation:pulse 2.4s ease-in-out infinite;transform-origin:870px 98px}
+      @keyframes pulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.95;transform:scale(1.04)}}
+      @media (prefers-reduced-motion:reduce){.pulse-ring{animation:none}}
+    </style>
+  </defs>
+
+  <rect width="960" height="190" rx="14" fill="url(#bgGrad)"/>
+  <rect x="4" y="4" width="952" height="182" rx="11" fill="none" stroke="#8E5B16" stroke-width="1.5"/>
+  <rect x="8" y="8" width="944" height="174" rx="8" fill="none" stroke="#D99B26" stroke-opacity="0.35" stroke-width="1"/>
+
+  <text x="24" y="29" class="t-eyebrow">BUILD LOOP</text>
+  <text x="116" y="29" class="t-head">AUTONOMOUS EXECUTION RAIL</text>
+  <rect x="735" y="16" width="201" height="20" rx="10" fill="#29212A" stroke="#C42429" stroke-width="1.2"/>
+  <text x="835.5" y="29.5" text-anchor="middle" class="t-eyebrow" fill="#FFF6E3">PINNED SHA · ZERO LOCK-IN</text>
+
+  <line x1="88" y1="98" x2="872" y2="98" stroke="#4A3724" stroke-width="4" stroke-linecap="round"/>
+  <line x1="88" y1="98" x2="872" y2="98" stroke="url(#goldBar)" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <circle r="4.5" fill="#F3C15A" filter="url(#glowGold)">
+    <animateMotion dur="4.2s" begin="0s" repeatCount="indefinite" path="M 88 98 L 872 98"/>
+  </circle>
+  <circle r="3.5" fill="#E63946" filter="url(#glowGold)">
+    <animateMotion dur="4.2s" begin="-2.1s" repeatCount="indefinite" path="M 88 98 L 872 98"/>
+  </circle>
+
+  <!-- Stage 1 -->
+  <g transform="translate(22,48)">
+    <rect width="134" height="100" rx="10" fill="url(#cardGrad)" stroke="#D99B26" stroke-width="1.4"/>
+    <circle cx="22" cy="22" r="11" fill="#C42429" stroke="#F3C15A" stroke-width="1.2"/>
+    <text x="22" y="26" text-anchor="middle" class="t-num">1</text>
+    <text x="41" y="26" class="t-name">Vision</text>
+    <text x="14" y="53" class="t-sub">Owner goal</text>
+    <text x="14" y="69" class="t-sub">Single cue only</text>
+    <text x="14" y="88" class="t-foot">0 routine stalls</text>
+  </g>
+
+  <!-- Stage 2 -->
+  <g transform="translate(178,48)">
+    <rect width="134" height="100" rx="10" fill="url(#cardGrad)" stroke="#8E5B16" stroke-width="1.4"/>
+    <circle cx="22" cy="22" r="11" fill="#8E5B16" stroke="#F3C15A" stroke-width="1.2"/>
+    <text x="22" y="26" text-anchor="middle" class="t-num">2</text>
+    <text x="41" y="26" class="t-name">Visual Plan</text>
+    <text x="14" y="53" class="t-sub">3D + charts + UI</text>
+    <text x="14" y="69" class="t-sub">Probability gauges</text>
+    <text x="14" y="88" class="t-foot">1-click go</text>
+  </g>
+
+  <!-- Stage 3 -->
+  <g transform="translate(334,48)">
+    <rect width="134" height="100" rx="10" fill="url(#cardGrad)" stroke="#8E5B16" stroke-width="1.4"/>
+    <circle cx="22" cy="22" r="11" fill="#8E5B16" stroke="#F3C15A" stroke-width="1.2"/>
+    <text x="22" y="26" text-anchor="middle" class="t-num">3</text>
+    <text x="41" y="26" class="t-name">Issues</text>
+    <text x="14" y="53" class="t-sub">PR-sized slices</text>
+    <text x="14" y="69" class="t-sub">Clean DAG order</text>
+    <text x="14" y="88" class="t-foot">GitHub tracked</text>
+  </g>
+
+  <!-- Stage 4 -->
+  <g transform="translate(490,48)">
+    <rect width="134" height="100" rx="10" fill="url(#cardGrad)" stroke="#8E5B16" stroke-width="1.4"/>
+    <circle cx="22" cy="22" r="11" fill="#8E5B16" stroke="#F3C15A" stroke-width="1.2"/>
+    <text x="22" y="26" text-anchor="middle" class="t-num">4</text>
+    <text x="41" y="26" class="t-name">Workers</text>
+    <text x="14" y="53" class="t-sub">Isolated worktrees</text>
+    <text x="14" y="69" class="t-sub">6 desktop clients</text>
+    <text x="14" y="88" class="t-foot">$0 open-weight</text>
+  </g>
+
+  <!-- Stage 5 -->
+  <g transform="translate(646,48)">
+    <rect width="134" height="100" rx="10" fill="url(#cardGrad)" stroke="#8E5B16" stroke-width="1.4"/>
+    <circle cx="22" cy="22" r="11" fill="#2E8B57" stroke="#52D18C" stroke-width="1.2"/>
+    <text x="22" y="26" text-anchor="middle" class="t-num">5</text>
+    <text x="41" y="26" class="t-name">CI + Review</text>
+    <text x="14" y="53" class="t-sub">Independent diff</text>
+    <text x="14" y="69" class="t-sub">Pinned SHA gate</text>
+    <text x="14" y="88" class="t-foot" fill="#52D18C">Green checks</text>
+  </g>
+
+  <!-- Stage 6 -->
+  <g transform="translate(802,48)">
+    <rect x="-3" y="-3" width="142" height="106" rx="12" fill="none" stroke="#F3C15A" stroke-width="1.5" class="pulse-ring"/>
+    <rect width="136" height="100" rx="10" fill="url(#cardGrad)" stroke="#F3C15A" stroke-width="1.8"/>
+    <circle cx="22" cy="22" r="11" fill="#C42429" stroke="#F3C15A" stroke-width="1.2"/>
+    <text x="22" y="26" text-anchor="middle" class="t-num">6</text>
+    <text x="41" y="26" class="t-name">Merge &amp; Ship</text>
+    <text x="14" y="53" class="t-sub">Squash pinned SHA</text>
+    <text x="14" y="69" class="t-sub">Pages / Cloudflare</text>
+    <text x="14" y="88" class="t-foot">Scorecard loop</text>
+  </g>
+
+  <text x="24" y="172" class="t-sub">Desktop apps first: Antigravity · OpenCode · Ollama · Zed · Goose · Claude Desktop</text>
+  <text x="936" y="172" text-anchor="end" class="t-sub">Frontier &amp; Open-Weight Peers</text>
+</svg>

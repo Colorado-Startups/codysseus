@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-labelledby="sc-title sc-desc">
+  <title id="sc-title">Codysseus Quality, Time, and Cost Scorecard</title>
+  <desc id="sc-desc">Artificial Analysis Coding Agent Index v2.1 baselines read 2026-11-28 alongside 2026-11-15 plugin lift from 11% to 63% across 18 graded tasks.</desc>
+  <defs>
+    <linearGradient id="scBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141016"/>
+      <stop offset="70%" stop-color="#1E1820"/>
+      <stop offset="100%" stop-color="#281B18"/>
+    </linearGradient>
+    <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8E5B16"/>
+      <stop offset="100%" stop-color="#F3C15A"/>
+    </linearGradient>
+    <linearGradient id="jadeFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1F6641"/>
+      <stop offset="100%" stop-color="#52D18C"/>
+    </linearGradient>
+    <linearGradient id="crimsonFill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7F161B"/>
+      <stop offset="100%" stop-color="#E63946"/>
+    </linearGradient>
+    <style>
+      .ey{font:700 10px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#CBB99B;letter-spacing:1.4px}
+      .hd{font:700 15px/1.2 Georgia,"Times New Roman",serif;fill:#F3C15A}
+      .pt{font:700 13px/1.2 Georgia,"Times New Roman",serif;fill:#FFF6E3}
+      .ps{font:500 10px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#CBB99B}
+      .lbl{font:600 10.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#FFF6E3}
+      .val{font:700 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;fill:#FFF6E3}
+      .shimmer{animation:shimmer 3.2s ease-in-out infinite}
+      @keyframes shimmer{0%,100%{opacity:1}50%{opacity:.78}}
+      @media (prefers-reduced-motion:reduce){.shimmer{animation:none}}
+    </style>
+  </defs>
+
+  <rect width="960" height="320" rx="14" fill="url(#scBg)"/>
+  <rect x="4" y="4" width="952" height="312" rx="11" fill="none" stroke="#8E5B16" stroke-width="1.5"/>
+
+  <text x="24" y="28" class="ey">ARTIFICIAL ANALYSIS INDEX v2.1 (READ 2026-11-28)</text>
+  <text x="24" y="47" class="hd">QUALITY, TIME, AND COST PER TASK</text>
+  <rect x="752" y="18" width="184" height="24" rx="12" fill="#29212A" stroke="#D99B26" stroke-width="1.2"/>
+  <text x="844" y="34" text-anchor="middle" class="val" fill="#F3C15A">FRONTIER + OPEN-WEIGHT</text>
+
+  <!-- Panel 1: Quality -->
+  <g transform="translate(22,64)">
+    <rect width="292" height="176" rx="10" fill="#1C161E" stroke="#4A3724" stroke-width="1.2"/>
+    <rect width="292" height="4" rx="2" fill="#D99B26"/>
+    <text x="14" y="24" class="pt">QUALITY SCORE (HIGHER = BETTER)</text>
+    <text x="14" y="39" class="ps">Target: 90% merge &amp; first-push green</text>
+
+    <text x="14" y="64" class="lbl">Gemini 4 Neon</text>
+    <rect x="128" y="54" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="54" width="110" height="11" rx="5.5" fill="url(#goldFill)" class="shimmer"/>
+    <text x="278" y="64" text-anchor="end" class="val" fill="#F3C15A">59</text>
+
+    <text x="14" y="90" class="lbl">Fable 5.2</text>
+    <rect x="128" y="80" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="80" width="108" height="11" rx="5.5" fill="url(#goldFill)" class="shimmer"/>
+    <text x="278" y="90" text-anchor="end" class="val">58</text>
+
+    <text x="14" y="116" class="lbl">Kimi K3.1 Pro</text>
+    <rect x="128" y="106" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="106" width="91" height="11" rx="5.5" fill="#C42429"/>
+    <text x="278" y="116" text-anchor="end" class="val">49</text>
+
+    <text x="14" y="142" class="lbl">Mistral Large 4</text>
+    <rect x="128" y="132" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="132" width="76" height="11" rx="5.5" fill="#8E5B16"/>
+    <text x="278" y="142" text-anchor="end" class="val">41</text>
+
+    <text x="14" y="168" class="lbl">OpenCode GLM-5.3</text>
+    <rect x="128" y="158" width="118" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="158" width="74" height="11" rx="5.5" fill="#8E5B16"/>
+    <text x="278" y="168" text-anchor="end" class="val">40</text>
+  </g>
+
+  <!-- Panel 2: Time per Task -->
+  <g transform="translate(334,64)">
+    <rect width="292" height="176" rx="10" fill="#1C161E" stroke="#4A3724" stroke-width="1.2"/>
+    <rect width="292" height="4" rx="2" fill="#52D18C"/>
+    <text x="14" y="24" class="pt">TIME PER TASK (LOWER = FASTER)</text>
+    <text x="14" y="39" class="ps">Target: 2h session-to-PR, 24h lead</text>
+
+    <text x="14" y="64" class="lbl">Gemini 4 Neon</text>
+    <rect x="128" y="54" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="54" width="54" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
+    <text x="278" y="64" text-anchor="end" class="val" fill="#52D18C">30.5m</text>
+
+    <text x="14" y="90" class="lbl">Kimi K3.1 Pro</text>
+    <rect x="128" y="80" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="80" width="74" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
+    <text x="278" y="90" text-anchor="end" class="val">41.8m</text>
+
+    <text x="14" y="116" class="lbl">Mistral Large 4</text>
+    <rect x="128" y="106" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="106" width="87" height="11" rx="5.5" fill="#D99B26"/>
+    <text x="278" y="116" text-anchor="end" class="val">49.0m</text>
+
+    <text x="14" y="142" class="lbl">OpenCode GLM-5.3</text>
+    <rect x="128" y="132" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="132" width="94" height="11" rx="5.5" fill="#C42429"/>
+    <text x="278" y="142" text-anchor="end" class="val">52.8m</text>
+
+    <text x="14" y="168" class="lbl">Fable 5.2</text>
+    <rect x="128" y="158" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="158" width="96" height="11" rx="5.5" fill="#C42429"/>
+    <text x="278" y="168" text-anchor="end" class="val">53.3m</text>
+  </g>
+
+  <!-- Panel 3: Cost per Task -->
+  <g transform="translate(646,64)">
+    <rect width="292" height="176" rx="10" fill="#1C161E" stroke="#4A3724" stroke-width="1.2"/>
+    <rect width="292" height="4" rx="2" fill="#E63946"/>
+    <text x="14" y="24" class="pt">COST PER TASK (LOWER = THRIFTY)</text>
+    <text x="14" y="39" class="ps">Target: &lt;$10 API eq. + $0 open-weight</text>
+
+    <text x="14" y="64" class="lbl">Mistral Large 4</text>
+    <rect x="128" y="54" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="54" width="12" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
+    <text x="278" y="64" text-anchor="end" class="val" fill="#52D18C">$1.34</text>
+
+    <text x="14" y="90" class="lbl">Kimi K3.1 Pro</text>
+    <rect x="128" y="80" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="80" width="21" height="11" rx="5.5" fill="url(#jadeFill)" class="shimmer"/>
+    <text x="278" y="90" text-anchor="end" class="val">$2.94</text>
+
+    <text x="14" y="116" class="lbl">OpenCode GLM-5.3</text>
+    <rect x="128" y="106" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="106" width="38" height="11" rx="5.5" fill="url(#goldFill)"/>
+    <text x="278" y="116" text-anchor="end" class="val">$5.41</text>
+
+    <text x="14" y="142" class="lbl">Gemini 4 Neon</text>
+    <rect x="128" y="132" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="132" width="46" height="11" rx="5.5" fill="url(#goldFill)"/>
+    <text x="278" y="142" text-anchor="end" class="val">$6.86</text>
+
+    <text x="14" y="168" class="lbl">Fable 5.2</text>
+    <rect x="128" y="158" width="102" height="11" rx="5.5" fill="#2E2530"/>
+    <rect x="128" y="158" width="102" height="11" rx="5.5" fill="url(#crimsonFill)"/>
+    <text x="278" y="168" text-anchor="end" class="val" fill="#E63946">$15.47</text>
+  </g>
+
+  <!-- Bottom Plugin Lift Strip -->
+  <g transform="translate(22,254)">
+    <rect width="916" height="48" rx="10" fill="#1C161E" stroke="#8E5B16" stroke-width="1.2"/>
+    <text x="16" y="21" class="ey">PLUGIN BASELINE LIFT (2026-11-15, 18 TASKS)</text>
+    <text x="16" y="38" class="val" fill="#F3C15A">WITH PLUGIN: 63% (+52 PTS VS 11% BASELINE) · ALWAYS-ON TOKENS: 404</text>
+
+    <rect x="595" y="13" width="210" height="10" rx="5" fill="#2E2530"/>
+    <rect x="595" y="13" width="132" height="10" rx="5" fill="url(#goldFill)" class="shimmer"/>
+    <rect x="595" y="27" width="210" height="10" rx="5" fill="#2E2530"/>
+    <rect x="595" y="27" width="23" height="10" rx="5" fill="#C42429"/>
+    <text x="816" y="21" class="val" fill="#F3C15A">63% ON</text>
+    <text x="816" y="36" class="ps">11% OFF</text>
+  </g>
+</svg>

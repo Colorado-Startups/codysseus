@@ -1,6 +1,12 @@
-# Codysseus Scorecard
+# ⚔️ Codysseus Scorecard
 
-<img src="plugin/assets/claudius-icon.png" width="96" alt="Codysseus, an AI agent character">
+<p align="center">
+  <img src="plugin/assets/codysseus-icon.png" width="112" alt="Codysseus Hero Armor Champion">
+</p>
+
+<p align="center">
+  <img src="docs/codysseus-scorecard.svg" alt="Quality, Time, and Cost per Task Scorecard" width="100%">
+</p>
 
 Historical plugin baseline measured 2026-11-15 at 0.3.0; `plan` re-measured and `visibility` measured 2026-11-19 at 0.4.1 under previous name Claudius · Haiku 5.5, Sonnet 5.5, Opus 5.5 · judged by Sonnet 5.5
 
