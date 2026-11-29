@@ -18,7 +18,7 @@ Exact CSS tokens from [docs/index.html](docs/index.html) and [docs/command-cente
 | `--gold-hi` | `#F3C15A` | `#8E5B16` | Heading, KPI value, and badge emphasis |
 | `--bronze` | `#8E5B16` | `#8E5B16` | Topbar border and secondary metal trim |
 | `--crimson` | `#C42429` | `#C42429` | Hero crest gradient start and active pill fill |
-| `--jade` | `#52D18C` | `#2E8B57` | Passing metric fills and verified safety pills |
+| `--jade` | `#52D18C` | `#145E39` | Passing metric fills and verified safety pills |
 
 ## 2. Typography & Numeric Hierarchy
 
