@@ -26,7 +26,7 @@ flowchart LR
 
 Every rule here removes human bottlenecks. A gate that waits for a person, vendor lock-in, or prose where a visual works better is a defect to fix.
 
-Brand: [SoulCraft brand assets](https://github.com/SoulCraft-Org/brand-assets)
+Organization: [SoulCraft-Org](https://github.com/SoulCraft-Org) · Mascot icon: [plugin/assets/claudius-icon.png](plugin/assets/claudius-icon.png)
 
 [Live Quality and Process pages](https://soulcraft-org.github.io/codysseus/)
 
