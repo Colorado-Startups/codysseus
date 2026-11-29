@@ -80,8 +80,9 @@
         "healthcare"
       ],
       "own_marketplaces": [],
+      "trusted_marketplaces": [],
       "kept_plugins": {
-        "comfy-cloud@comfy-skills": "Claudius's own exception: Comfy-Org's own plugin for Comfy Cloud, used in 16 sessions in 30 days, no official equivalent (2026-11-14); a repo replaces this map with its own"
+        "comfy-cloud@comfy-skills": "Codysseus example exception: Comfy-Org's own plugin for Comfy Cloud, used in 16 sessions in 30 days, no built-in equivalent (2026-11-14); a repo replaces this map with its own"
       },
       "stale_days": 180,
       "claude_dir_name": ".claude",
@@ -249,14 +250,14 @@
     "tab": "desktop-app",
     "kind": "quality",
     "group": "Plugins",
-    "label": "Plugins from community or third-party sources",
-    "means": "Enabled plugins from a marketplace Anthropic neither runs nor reviews, so their code and updates go unchecked.",
+    "label": "Plugins from unverified sources",
+    "means": "Enabled plugins lacking an official, community, owner, or verifiable remote marketplace source.",
     "unit": "plugins",
     "goal": 0,
     "near": 2,
     "direction": "lower",
-    "goal_source": "goal from the plugin security docs: a plugin runs code with your privileges, and only the official and community names come from Anthropic (code.claude.com/docs/en/plugins/security, read 2026-11-14); this template prefers the official tier and Anthropic's directory, so none from elsewhere unless kept by name",
-    "source": "state: Claude Code install records with the settings that enable them, plus the desktop app's plugin manifest, each placed by marketplace name (params.official_marketplaces, directory_marketplaces, community_marketplaces, else third-party); the repo owner's own marketplaces and params.kept_plugins set aside",
+    "goal_source": "goal from plugin security hygiene: plugins run code with local privileges, so enabled plugins come from official, directory, community, owner, or registered GitHub or HTTPS marketplaces unless named in params.kept_plugins",
+    "source": "state: Claude Code install records with the settings that enable them, plus the desktop app's plugin manifest, trusting official, directory, community, owner, params.trusted_marketplaces, and registered GitHub or HTTPS marketplaces in known_marketplaces.json, plus params.kept_plugins",
     "needs": "local-files",
     "chart": "table"
   },

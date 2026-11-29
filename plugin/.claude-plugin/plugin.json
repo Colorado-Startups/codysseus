@@ -1,24 +1,27 @@
 {
-  "name": "claudius",
-  "displayName": "Claudius by Colorado Startups",
-  "description": "Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces.",
+  "name": "codysseus",
+  "displayName": "Codysseus by Colorado Startups",
+  "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally.",
   "version": "0.4.6",
   "author": {
     "name": "Colorado Startups",
     "url": "https://github.com/Colorado-Startups"
   },
   "license": "Apache-2.0",
-  "homepage": "https://github.com/Colorado-Startups/claudius/tree/main/plugin",
-  "repository": "https://github.com/Colorado-Startups/claudius",
+  "homepage": "https://github.com/Colorado-Startups/codysseus/tree/main/plugin",
+  "repository": "https://github.com/Colorado-Startups/codysseus",
   "icon": "./assets/claudius-icon.png",
-  "documentationUrl": "https://github.com/Colorado-Startups/claudius/blob/main/plugin/README.md",
-  "supportUrl": "https://github.com/Colorado-Startups/claudius/blob/main/SUPPORT.md",
-  "privacyPolicyUrl": "https://github.com/Colorado-Startups/claudius/blob/main/PRIVACY.md",
-  "termsOfServiceUrl": "https://github.com/Colorado-Startups/claudius/blob/main/LICENSE",
+  "documentationUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/SUPPORT.md",
+  "privacyPolicyUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/LICENSE",
   "keywords": [
     "workflow",
     "pull-requests",
     "plugins",
-    "desktop-app"
+    "antigravity",
+    "opencode",
+    "cloudflare",
+    "open-weight"
   ]
 }

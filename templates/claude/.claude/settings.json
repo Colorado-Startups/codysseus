@@ -1,18 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "enabledPlugins": {
-    "feature-dev@claude-plugins-official": true,
-    "code-review@claude-plugins-official": true,
-    "pr-review-toolkit@claude-plugins-official": true,
-    "session-report@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": true,
-    "claudius@claudius": true
+    "codysseus@codysseus": true
   },
   "extraKnownMarketplaces": {
-    "claudius": {
+    "codysseus": {
       "source": {
         "source": "github",
-        "repo": "Colorado-Startups/claudius"
+        "repo": "Colorado-Startups/codysseus"
       },
       "autoUpdate": true
     }

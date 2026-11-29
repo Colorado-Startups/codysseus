@@ -262,7 +262,7 @@ test('every result names the server, and resources/list names a SKILL.md by its 
   const list = await ok(await call('resources/list'));
   const equip = list.resources.find((r) => r.uri === 'skill://equip/SKILL.md');
   assert.equal(equip.name, 'equip');
-  assert.match(equip.description, /^Keeps every plugin/);
+  assert.match(equip.description, /^Audits installed plugins/);
 });
 
 test('catalog: an unquoted value a YAML parser would read differently fails the build', () => {

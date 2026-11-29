@@ -13,5 +13,5 @@ const maps = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON
 
 test('maps: every pack map passes the engine check a repo that uses it runs', () => {
   assert.ok(maps.length >= 5, `${maps.length} maps`);
-  assert.deepEqual(checkMaps({ repo_url: 'https://github.com/Colorado-Startups/claudius', maps }), []);
+  assert.deepEqual(checkMaps({ repo_url: 'https://github.com/Colorado-Startups/codysseus', maps }), []);
 });

@@ -1,5 +1,5 @@
 {
-  "ideal": "Every plugin, skill and connector stays on app-wide; each session loads only what it uses, delegates in parallel and gets short summaries.",
+  "ideal": "Every configured plugin, skill and connector works cleanly; each session loads tools on demand, delegates in parallel, and writes short summaries.",
   "sources": [
     {
       "title": "Desktop application",
@@ -57,7 +57,7 @@
       "date": "2026-11-14"
     }
   ],
-  "quality": "Every connector works, plugins come from Anthropic first, and each work turn keeps a task list and ends with a recap.",
+  "quality": "Every connector works, enabled plugins come from verified official, open-source or owner marketplaces, and work turns keep task lists and recaps.",
   "speed": "Independent subagents start together, and no tool is still connecting when work begins.",
-  "consumption": "Listings fit the skill listing budget with every plugin on; a subagent gets the full suite, loading schemas and skill bodies only when used."
+  "consumption": "Listings fit the skill listing budget with plugins enabled; subagents load schemas and skill bodies only on demand."
 }

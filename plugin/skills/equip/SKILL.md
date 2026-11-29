@@ -1,47 +1,44 @@
 ---
 name: equip
-description: Keeps every plugin, skill and connector on, app-wide, and puts each to use; adds the official one beside a custom copy; fixes ones that fail. Never turns one off. Use when sessions feel slow or heavy, or when setting up an account.
-compatibility: Needs the Claude Code CLI (claude plugin). Without a shell it gives a checklist for Customize > Plugins. It reports a change table, then acts on it.
+description: Audits installed plugins, skills, and MCP servers across Antigravity, OpenCode, and Claude; enables progressive on-demand loading; repairs broken connectors; and trims unused baseline load. Use when sessions feel heavy or when setting up an agent workspace.
+compatibility: Supports Antigravity, OpenCode, and Claude Code CLI (claude, agy, opencode). Without a shell it writes a setup and token-budget checklist.
 ---
 
 # Equip
 
-**Outcome:** Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces.
+**Outcome:** Codysseus sets up desktop and CLI coding agents (Antigravity, OpenCode, Claude) as an autonomous engineering system across GitHub and Cloudflare using frontier and open-weight models.
 
-Every plugin, skill, connector and agent stays on for the whole desktop app; a session only skips loading what it doesn't need ([All on, app-wide](https://github.com/Colorado-Startups/claudius/blob/main/templates/claude/README.md#all-on-app-wide)). Put each one to work.
+Treat official marketplaces, Antigravity plugins, OpenCode skills, MCP servers, and open-source community plugins equally. Prefer progressive on-demand loading (compact names up front, skill bodies and MCP schemas loaded on use) over forcing unused tools permanently into every turn or locking into one vendor.
 
-Requires the Claude Code CLI (`claude plugin`).
+Requires no single client: uses `claude`, `agy`, or `opencode` configuration when available.
 
-No `claude` (no shell tool, or `command -v claude` finds nothing), as in chat or Cowork without the tool: give the step 4 table as a checklist for Customize > Plugins, one row per plugin the person names, filled with what they told you and `?` where use is unknown, for them to click through. Change nothing yourself.
+No shell (`command -v claude`, `agy`, and `opencode` unavailable): output the step 4 audit table as a checklist for the client's plugin and connector settings, with `?` where recent use is unknown, and change nothing yourself.
 
 ```mermaid
 flowchart LR
-  I[Inventory] --> U[Use] --> D[Adopt] --> T[Table] --> A[Add, fix] --> B[Budget] --> M[Measure]
+  I[Inventory] --> U[Usage] --> L[On-demand load] --> T[Report table] --> F[Add, fix, or trim] --> B[Budget] --> M[Measure]
 ```
 
-| Tier | Marketplace name | Rule |
+| Ecosystem | Where | Rule |
 |---|---|---|
-| 🅰 Anthropic | `claude-plugins-official`, `knowledge-work-plugins`, `claude-for-legal`, `claude-for-financial-services`, `life-sciences` | prefer, keep on |
-| 🅱 Reviewed | Anthropic's directory on claude.ai (`anthropic-plugin-directory` in the desktop app manifest) | allow, keep on |
-| 🅲 Community | `claude-community` | add only with no 🅰 or 🅱 equivalent; keep on |
-| 🅳 Third-party or user-built | anything else | add the official listing beside it, or name a reason; keep on |
-
-Tiers are enforced by name: Claude Code accepts the official and community names only from `github.com/anthropics/` (code.claude.com/docs/en/plugins/security).
+| Official & first-party | Antigravity marketplace, OpenCode registries, Claude directories | Evaluate on capability and fit; load on demand |
+| Open-source & community | GitHub repos, `agentskills.io`, `.agents/skills/`, MCP servers | Inspect repo and license; trust equally with official packs |
+| Workspace & local | `.claude/skills/`, `.agents/skills/`, custom adapters | Keep scoped cleanly alongside upstream skills |
 
 | # | Step | Do |
 |---|---|---|
-| 1 | Inventory | `claude plugin list --json` for Claude Code installs; the desktop app's own plugins show in the session's skill listing and as `<name>@synced`. A connector can also bring skills (Skills over MCP); check where your session lists them |
-| 2 | Use | Count calls by plugin over the account's recent sessions (Skill, Agent and `mcp__plugin_<name>_` tool calls in `~/.claude/projects`). `/plugin` Installed shows "Not used recently" after 14 days and 10 sessions |
-| 3 | Adopt | For each unused plugin, name the task and the project it fits, and keep it on. Say what it is for |
-| 4 | Report | One table: plugin, tier, use in the last 30 days, action (use, add, fix), tokens. It is the record of what steps 5 to 7 do next, not a question: each is reversible, so act on every row |
-| 5 | Add | A 🅳 plugin or custom piece with an official equivalent: `claude plugin install <name>@claude-plugins-official` and put it to work. The old copy stays on |
-| 6 | Fix | A plugin or connector that fails to load or waits for a sign-in: make the repair yourself through config files, the CLI, the API or a local session, never by entering a password or code or by turning anything off. Name a step for the owner only when the platform forces it (a passkey or sign-in, a billing purchase, a CAPTCHA or typed-word confirmation), as one exact line. A connector whose skills are missing on a Team plan waits for an admin to enable Skills over MCP: name that step. The plugin or connector stays on meanwhile |
-| 7 | Restore | An install left turned off is turned back on. A project install record whose folder is gone loads in no session; only that record is removed (`--scope project` runs inside that folder) |
-| 8 | Budget | If `/doctor` or `/skill-doctor` says skill descriptions are dropped, `skillListingBudgetFraction` raises the listing budget, at a token cost on every turn. Set it, since a dropped description is a skill that never triggers, and put the token cost in the step 4 table |
-| 9 | Measure | `claude plugin details <name>` for each plugin's always-on tokens; `/context` or `/usage`; in a Claudius repo, the Claude desktop app tab. Report the cost; save tokens elsewhere (batched reviews, fresh sessions), never by turning one off |
+| 1 | Inventory | Inspect active skills, plugins, and MCP servers via `claude plugin list --json`, workspace `.agents/skills/`, `~/.gemini/config/plugins/`, OpenCode config, or the session tool listing |
+| 2 | Usage | Count recent Skill, Agent, and MCP calls across session transcripts or logs; flag items unused for 14+ days or project records whose folder no longer exists |
+| 3 | On-demand load | Keep always-on metadata compact and defer skill bodies and MCP tool schemas until invoked (`ENABLE_TOOL_SEARCH` on, progressive skill loading) |
+| 4 | Report | Output one table: component, ecosystem/license, recent use, action (`keep`, `load-on-demand`, `fix`, `toggle`, `remove`), always-on tokens. Act on reversible fixes right away |
+| 5 | Add or adopt | Install missing needed capabilities from open-source, Antigravity, OpenCode, or Claude registries by merit and license |
+| 6 | Fix | Repair broken plugins, stale project records whose path is gone (`claude plugin uninstall --scope project` inside or cleaned from records), or unauthenticated connectors via config or CLI. Escalate only platform-forced sign-in, billing, or CAPTCHA as one exact line |
+| 7 | Trim safely | Disable, scope to a workspace, or remove genuinely unused, duplicate, or noisy plugins when progressive deferral is unavailable or the user prefers a leaner workspace |
+| 8 | Budget | Check listing truncation (`/doctor`, `/skill-doctor`, or client budget checks); tune `skillListingBudgetFraction` or trim verbose descriptions when skills drop |
+| 9 | Measure | Report per-plugin always-on tokens (`claude plugin details <name>`, `/context`, or listing size) and verified active tools; suggest fresh sessions or batched runs to keep context light |
 
 | Never | Why |
 |---|---|
-| Turn off, disable, uninstall, scope to one repo or disconnect a plugin, skill, connector or agent, in settings, the Code tab connector switch or `syncClaudeAiPlugins` | [All on, app-wide](https://github.com/Colorado-Startups/claudius/blob/main/templates/claude/README.md#all-on-app-wide): other sessions need it |
-| Change the account's default permission mode | it's the owner's choice |
-| Open files that hold keys to inspect servers | `claude mcp list` and `/mcp` show what is needed |
+| Force proprietary packs or penalize open-source plugins | Judge every tool by capability, security, and license |
+| Open secret files to inspect servers | Use CLI status commands or config metadata |
+| Change default approval modes silently | Respect the owner's security and approval policy |

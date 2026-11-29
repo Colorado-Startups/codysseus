@@ -6,7 +6,7 @@ compatibility: Needs the gh CLI signed in as an org owner, so private repos and 
 
 # Visibility
 
-**Outcome:** Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces.
+**Outcome:** Codysseus sets up desktop and CLI coding agents (Antigravity, OpenCode, Claude) as an autonomous engineering system across GitHub and Cloudflare using frontier and open-weight models.
 
 One audit per org: every repo, both sides checked, counts reported. It reads, then fixes what is reversible and safe (scanning on, a private repo's site private). Publishing a repo or deleting one is a one-way change, left to the owner as one exact line.
 
@@ -19,7 +19,7 @@ No `gh` (no shell tool, or `command -v gh` finds nothing): give the table below 
 | 1 | List | `gh api --paginate 'orgs/ORG/repos?per_page=100&type=all' --jq '.[] \| [.name, .visibility, .archived, .has_pages, .forks_count] \| @tsv'` |
 | 2 | Count | `gh api orgs/ORG --jq .total_private_repos` equals the private rows. Fewer, or none: this login cannot see them all, so say so and stop |
 | 3 | Pages | Each private repo with a site: `gh api repos/ORG/REPO/pages --jq .public` is `false`, and `curl -sL -o /dev/null -w '%{http_code} %{url_effective}' URL` signed out lands on a sign-in, not a 200 page |
-| 4 | Emails | Every commit of every branch of each public repo, every page: `gh api --paginate 'repos/ORG/REPO/commits?sha=BRANCH&per_page=100' --jq '.[].commit.author.email'`. Count addresses that are none of these: `users.noreply.github.com`, the org's domain, or a tool address such as `noreply@anthropic.com` (Claude Code cloud sessions; the collector's `params.bot_emails`). Report counts, never an address |
+| 4 | Emails | Every commit of every branch of each public repo, every page: `gh api --paginate 'repos/ORG/REPO/commits?sha=BRANCH&per_page=100' --jq '.[].commit.author.email'`. Count addresses that are none of these: `users.noreply.github.com`, the org's domain, or a known tool bot address (such as `params.bot_emails`). Report counts, never an address |
 | 5 | Scanning | Each public, unarchived repo: `.security_and_analysis.secret_scanning.status` and `.secret_scanning_push_protection.status` from check 1's list are `enabled` |
 | 6 | Private terms | The term list comes from a local file path the person gives at run time, never from chat or the repo. `git clone --no-checkout` the repo, then `git -C DIR grep -c -i -F -f PATH $(git -C DIR for-each-ref --format='%(refname)' refs/remotes/origin)`. Report counts per branch and file, never a term |
 | 7 | Retire | Check every branch, not only the default, before calling a repo retired: `gh api --paginate 'repos/ORG/REPO/branches?per_page=100' --jq '.[].name'`, then each branch's commits ahead of the default |
@@ -30,7 +30,7 @@ No `gh` (no shell tool, or `command -v gh` finds nothing): give the table below 
 
 | Measure | Where |
 |---|---|
-| Checks 1 to 5 | The Visibility tab of the Claudius Quality page, one collector run. Goals: 0 private repos with a public page, 0 public repos without scanning, 0 personal emails in public history |
+| Checks 1 to 5 | The Visibility tab of the Codysseus Quality page, one collector run. Goals: 0 private repos with a public page, 0 public repos without scanning, 0 personal emails in public history |
 | Not measured in CI | Checks 2, 3 and 5 need an admin token; without one they read not measured, never 0 |
 
 | Never | Why |

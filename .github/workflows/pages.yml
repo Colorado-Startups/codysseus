@@ -1,6 +1,6 @@
 name: pages
 
-# Claudius's public Process page and Quality page, built by Git Crafter's actions/pages at a full commit SHA
+# Codysseus's public Process page and Quality page, built by Git Crafter's actions/pages at a full commit SHA
 # (Git Crafter templates/ci/pages.yml). A pull request builds them and runs the privacy gate; only a push to main
 # publishes. The build runs in CI mode from quality/public/, which drops every metric that needs local files and
 # every map step one scores, so the pages hold no reading from a maintainer's machine; tests/privacy.mjs checks.
@@ -64,7 +64,7 @@ jobs:
       - name: Public config
         run: node quality/public.mjs
 
-      # The claudius-quality-reader App's one-hour token, read-only and installed on this repo alone, for the metrics
+      # The codysseus-quality-reader App's one-hour token, read-only and installed on this repo alone, for the metrics
       # marked needs github-admin (settings, scanning and alert state). Main only: a pull request builds without it,
       # and those metrics read not measured there. Its key went from the App's manifest conversion straight into the
       # quality-read environment secret (Git Crafter guard route key-issuer-to-store); no one holds it.
@@ -74,7 +74,7 @@ jobs:
         with:
           client-id: ${{ vars.QUALITY_APP_CLIENT_ID }}
           private-key: ${{ secrets.QUALITY_APP_KEY }}
-          repositories: claudius
+          repositories: codysseus
           permission-administration: read
           permission-secret-scanning-alerts: read
           permission-security-events: read

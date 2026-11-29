@@ -15,15 +15,15 @@ test('templates: the settings template parses and denies the credential paths', 
   for (const rule of ['Read(./.env)', 'Read(./.env.*)', 'Read(./**/*.pem)', 'Read(./**/*.key)', 'Read(~/.ssh/**)']) assert.ok(deny.includes(rule), rule);
 });
 
-test('templates: the settings template enables claude-plugins-official plugins, plus this repo\'s own claudius plugin', () => {
+test('templates: the settings template enables codysseus without forced Anthropic-only plugin lock-in', () => {
   const settings = JSON.parse(readFileSync('templates/claude/.claude/settings.json', 'utf8'));
   const ids = Object.keys(settings.enabledPlugins);
   assert.ok(ids.length > 0, 'enabledPlugins is empty');
-  // claudius is published from this repo (plugin/, .claude-plugin/marketplace.json) until Anthropic's directory lists it.
-  for (const id of ids) assert.match(id, /@claude-plugins-official$|^claudius@claudius$/, id);
-  assert.equal(settings.extraKnownMarketplaces?.claudius?.source?.repo, 'Colorado-Startups/claudius');
+  assert.equal(settings.enabledPlugins['codysseus@codysseus'], true, 'codysseus@codysseus is enabled');
+  assert.ok(!ids.some((id) => id.endsWith('@claude-plugins-official')), 'no forced Anthropic-only plugin lock-in');
+  assert.equal(settings.extraKnownMarketplaces?.codysseus?.source?.repo, 'Colorado-Startups/codysseus');
   // A third-party marketplace does not auto-update unless its entry says so (code.claude.com/docs/en/discover-plugins, read 2026-11-27).
-  assert.equal(settings.extraKnownMarketplaces?.claudius?.autoUpdate, true, 'the claudius marketplace auto-updates');
+  assert.equal(settings.extraKnownMarketplaces?.codysseus?.autoUpdate, true, 'the codysseus marketplace auto-updates');
 });
 
 // A Bash rule matches the whole command text, and each * matches any text, empty included

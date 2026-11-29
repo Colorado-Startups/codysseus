@@ -358,7 +358,7 @@
         }
       },
       "settings_file": ".claude/settings.json",
-      "plugin_allow": "@claude-plugins-official$|^claudius@claudius$"
+      "plugin_allow": "@claude-plugins-official$|^codysseus@codysseus$|^claudius@claudius$"
     },
     "tab": "code-project",
     "kind": "quality",
