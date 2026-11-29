@@ -1,0 +1,20 @@
+{
+ "id": "desktop-clients",
+ "name": "Desktop clients",
+ "why": "Cross-client rules, progressive skills, and local telemetry across six desktop coding apps",
+ "ideal": "Every desktop coding app shares compact rules, fast progressive skills, and readable local session telemetry without vendor lock-in.",
+ "sources": [
+  {"title": "Agent Skills specification", "url": "https://agentskills.io/specification", "date": "2026-11-28"},
+  {"title": "Codysseus desktop adapters", "url": "https://codysseus.dev", "date": "2026-11-28"},
+  {"title": "Claude Code memory docs", "url": "https://code.claude.com/docs/en/memory", "date": "2026-11-28"}
+ ],
+ "critical_path": ["sync", "trim", "probe"],
+ "steps": [
+  {"id": "cap", "name": "Cap rules", "tools": ["AGENTS.md", "CLAUDE.md"], "rule": "Every client instruction file stays within 24,000 bytes and 200 lines.", "rule_ref": "https://code.claude.com/docs/en/memory", "metric": "desktop_clients.rule_files_within_cap"},
+  {"id": "sync", "name": "Sync clients", "tools": ["AGENTS.md", "SKILL.md"], "rule": "Root AGENTS rules, portable skill packs, and relative links work across clients.", "rule_ref": "https://codysseus.dev", "metric": "desktop_clients.cross_client_sync"},
+  {"id": "discover", "name": "Progressive skills", "tools": ["SKILL.md frontmatter"], "rule": "Every skill description stays at fifty words or less for fast loading.", "rule_ref": "https://agentskills.io/specification", "metric": "desktop_clients.progressive_skill_share"},
+  {"id": "probe", "name": "Probe stores", "tools": ["SQLite", "JSONL"], "rule": "Installed desktop coding apps expose readable local session telemetry stores.", "rule_ref": "https://codysseus.dev", "metric": "desktop_clients.local_telemetry_ready"},
+  {"id": "trim", "name": "Trim listings", "tools": ["SKILL.md"], "rule": "Combined skill names and descriptions stay under five hundred always-on tokens.", "rule_ref": "https://agentskills.io/specification", "metric": "desktop_clients.always_on_skill_tokens"},
+  {"id": "weight", "name": "Limit file KB", "tools": ["wc -c AGENTS.md"], "rule": "Largest committed instruction file stays at twenty four kilobytes or less.", "rule_ref": "https://codysseus.dev", "metric": "desktop_clients.rule_file_max_kb"}
+ ]
+}

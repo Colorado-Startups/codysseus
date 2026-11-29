@@ -94,6 +94,9 @@
   },
   {
    "use": "runtime"
+  },
+  {
+   "use": "desktop-clients"
   }
  ],
  "quality_config": "quality/config.json",
