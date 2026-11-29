@@ -31,9 +31,9 @@ flowchart LR
 | Apps are not available in a browser, on the web or on mobile ([article](https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app), read 2026-11-26) | The same page also opens there, so test for the module you need (`desktop?.tray`) and show an install button or one line when it is missing |
 | Computer use can see an installed app on macOS but cannot click or type in it ([article](https://support.claude.com/en/articles/18516354-install-an-artifact-as-an-app), read 2026-11-26) | Test the page's logic in a browser with the desktop API mocked |
 
-## A worked example: the Claudius app
+## A worked example: the Codysseus app
 
-[`artifact-app/claudius.html`](artifact-app/claudius.html) is a finished installable app that reads your repos through `gh` and the public Quality page, and draws them as an original fantasy command center with generated art: images, a dusk video loop and three 3D turntables, all embedded in the one file. The drawn art stays as the fallback when that block is missing. Each repo is a keep that grows as pull requests merge, each open pull request is a quest, and a guide gnome speaks for the realm. Ask Claude to publish the file as an artifact with the `desktop` capability. Then install it as above.
+[`artifact-app/claudius.html`](artifact-app/claudius.html) is a finished installable app branded around the Codysseus Hero Armor theme that reads your repos through `gh` and the public Quality page, and draws them as a fantasy command center with generated art: Hero Armor portrait icons, images, a dusk video loop and three 3D turntables, all embedded in the one file. The drawn art stays as the fallback when that block is missing. Each repo is a keep that grows as pull requests merge, and each open pull request is a quest. Ask Claude to publish the file as an artifact with the `desktop` capability. Then install it as above.
 
 | View | Shows | Read with |
 | --- | --- | --- |
