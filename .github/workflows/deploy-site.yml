@@ -117,7 +117,7 @@ jobs:
         if: steps.gate.outputs.ready == 'true'
         run: |
           for _ in 1 2 3 4 5; do
-            if curl -fsS https://codysseus.dev/healthz | grep -q '"ok":true' && curl -fsSI https://codysseus.app/ >/dev/null; then
+            if curl -fsS https://codysseus.dev/healthz | grep -q '"ok":true' && curl -fsSIL https://codysseus.app/ >/dev/null; then
               exit 0
             fi
             sleep 3
