@@ -127,3 +127,110 @@ test('bridge: a server\'s extensions and a skills/list request and reply pass th
     app.close();
   }
 });
+
+test('bridge: stateless server/discover and 2026-07-28 requests forward without initialize and set Mcp-Method and Mcp-Name', async () => {
+  const seen = [];
+  const app = await listen((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      const msg = JSON.parse(body);
+      seen.push({
+        method: msg.method,
+        mcpMethod: req.headers['mcp-method'],
+        mcpName: req.headers['mcp-name'],
+        proto: req.headers['mcp-protocol-version'],
+        session: req.headers['mcp-session-id'],
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result: { resultType: 'complete', method: msg.method } }));
+    });
+  });
+  try {
+    const meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': {} };
+    const msgs = [
+      { jsonrpc: '2.0', id: 1, method: 'server/discover', params: { _meta: meta } },
+      { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: 'skill://demo/café.md', _meta: meta } },
+      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ping', arguments: {}, _meta: meta } },
+    ];
+    const child = spawn(process.execPath, [BRIDGE], { env: { ...process.env, MCP_URL: `http://127.0.0.1:${app.address().port}/mcp` }, stdio: ['pipe', 'pipe', 'pipe'] });
+    let out = '';
+    child.stdout.setEncoding('utf8').on('data', (c) => { out += c; });
+    child.stdin.end(msgs.map((m) => JSON.stringify(m)).join('\n') + '\n');
+    const [code] = await once(child, 'exit');
+    assert.equal(code, 0);
+    assert.deepEqual(seen.map((s) => s.method), ['server/discover', 'resources/read', 'tools/call']);
+    assert.equal(seen[0].mcpMethod, 'server/discover');
+    assert.equal(seen[0].proto, '2026-07-28');
+    assert.equal(seen[0].session, undefined);
+    assert.equal(seen[1].mcpMethod, 'resources/read');
+    assert.equal(seen[1].mcpName, `=?base64?${Buffer.from('skill://demo/café.md', 'utf8').toString('base64')}?=`);
+    assert.equal(seen[2].mcpMethod, 'tools/call');
+    assert.equal(seen[2].mcpName, 'ping');
+    assert.equal(out.trim().split('\n').length, 3);
+  } finally {
+    app.close();
+  }
+});
+
+test('bridge: mid-stream SSE elicitation/create streams immediately and accepts client reply before stream closes', async () => {
+  let streamRes = null;
+  let answer = null;
+  const app = await listen((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      const msg = JSON.parse(body);
+      if (msg.method === 'initialize') {
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Mcp-Session-Id': 's-sse' });
+        return res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result: { protocolVersion: '2025-06-18', serverInfo: { name: 'sse', version: '1' }, capabilities: {} } }));
+      }
+      if (msg.method === 'notifications/initialized') { res.writeHead(202); return res.end(); }
+      if (msg.method === 'tools/call') {
+        streamRes = res;
+        res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+        res.write(`data: ${JSON.stringify({ jsonrpc: '2.0', id: 'elicit-1', method: 'elicitation/create', params: { message: 'ok?' } })}\n\n`);
+        return;
+      }
+      if (!msg.method && msg.id === 'elicit-1') {
+        answer = msg.result;
+        res.writeHead(202);
+        res.end();
+        streamRes.write(`data: ${JSON.stringify({ jsonrpc: '2.0', id: 2, result: { content: [{ type: 'text', text: 'confirmed' }] } })}\n\n`);
+        streamRes.end();
+      }
+    });
+  });
+  try {
+    const child = spawn(process.execPath, [BRIDGE], { env: { ...process.env, MCP_URL: `http://127.0.0.1:${app.address().port}/mcp` }, stdio: ['pipe', 'pipe', 'pipe'] });
+    const lines = [];
+    let buf = '';
+    let resolved = false;
+    child.stdout.setEncoding('utf8').on('data', (chunk) => {
+      buf += chunk;
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl).trim();
+        buf = buf.slice(nl + 1);
+        if (!line) continue;
+        const msg = JSON.parse(line);
+        lines.push(msg);
+        if (msg.id === 1) {
+          child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'ask', arguments: {} } }) + '\n');
+        } else if (msg.id === 'elicit-1') {
+          child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 'elicit-1', result: { action: 'accept', content: { ok: true } } }) + '\n');
+        } else if (msg.id === 2 && !resolved) {
+          resolved = true;
+          child.stdin.end();
+        }
+      }
+    });
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } }) + '\n');
+    const [code] = await once(child, 'exit');
+    assert.equal(code, 0);
+    assert.deepEqual(answer, { action: 'accept', content: { ok: true } });
+    assert.deepEqual(lines.map((m) => m.id), [1, 'elicit-1', 2]);
+  } finally {
+    app.close();
+  }
+});
