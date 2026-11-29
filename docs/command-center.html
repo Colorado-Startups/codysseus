@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Codysseus Command Center</title>
-<meta name="description" content="Interactive 3D Hero Armor Command Center for Codysseus across Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop.">
+<title>Codysseus Operator Arena | Playable Command Center</title>
+<meta name="description" content="Playable Autonomous Coding Arena for Antigravity, OpenCode, Ollama, Goose, Zed, and Claude Desktop.">
 <link rel="icon" href="/codysseus-icon.png" type="image/png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Codysseus Command Center">
-<meta property="og:description" content="Interactive 3D shield, Quality/Time/Cost simulator, 6-stage autonomous build loop, and 6 desktop apps.">
+<meta property="og:title" content="Codysseus Operator Arena | Playable Command Center">
+<meta property="og:description" content="Choose your desktop rig, launch autonomous coding quests, earn Operator XP, and route frontier and open-weight models.">
 <meta property="og:url" content="https://codysseus.app/">
 <meta property="og:image" content="https://codysseus.dev/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Codysseus Command Center">
+<meta name="twitter:title" content="Codysseus Operator Arena">
 <meta name="twitter:image" content="https://codysseus.dev/social-preview.png">
 <style>
 :root{
@@ -26,50 +26,65 @@
   --bg:#141016; --surface:#1E1820; --surface-2:#29212A; --border:#4A3724;
   --ink:#FFF6E3; --mute:#CBB99B; --gold:#D99B26; --gold-hi:#F3C15A; --bronze:#8E5B16;
   --crimson:#C42429; --crimson-hi:#E63946; --jade:#52D18C; --azure:#6EB2FF;
-  --glow:radial-gradient(circle at 78% 12%,rgba(217,155,38,.20),transparent 48%),radial-gradient(circle at 15% 18%,rgba(196,36,41,.18),transparent 46%);
+  --glow:radial-gradient(circle at 78% 12%,rgba(217,155,38,.22),transparent 48%),radial-gradient(circle at 15% 18%,rgba(196,36,41,.20),transparent 46%);
   --shadow:0 18px 42px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);background-image:var(--glow);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;transition:background .25s,color .25s}
-main{max-width:1160px;margin:0 auto;padding:18px 16px 48px;display:grid;gap:16px}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 52px;display:grid;gap:14px}
 h1,h2,h3{font-family:Georgia,"Palatino Linotype",serif;margin:0;letter-spacing:.02em}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:6px 13px;font-weight:600;transition:transform .16s,border-color .16s,background .16s}
-button:hover{border-color:var(--gold-hi);transform:translateY(-1px)}
-button[aria-pressed="true"],button.active{background:var(--crimson);border-color:var(--gold-hi);color:#FFF6E3}
+button,a.pillbtn{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:6px 13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .14s,border-color .14s,background .14s}
+button:hover,a.pillbtn:hover{border-color:var(--gold-hi);transform:translateY(-1px)}
+button[aria-pressed="true"],button.active,button.primary{background:var(--crimson);border-color:var(--gold-hi);color:#FFF6E3}
+button.done-btn{background:rgba(82,209,140,.18);border-color:var(--jade);color:var(--jade)}
+input[type="text"]{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;min-width:210px}
+input[type="text"]:focus{outline:none;border-color:var(--gold-hi)}
 .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1.5px solid var(--bronze);border-radius:14px;box-shadow:var(--shadow)}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:12px 16px;background:linear-gradient(135deg,rgba(41,33,42,.95),rgba(20,16,22,.98));color:#FFF6E3;border:1.5px solid var(--gold);border-radius:14px;box-shadow:var(--shadow)}
+.hud-item{display:grid;gap:4px}
+.hud-val{font-size:17px;font-weight:800;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.xp-bar{height:10px;border-radius:999px;background:#141016;border:1px solid var(--bronze);overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--gold-hi),var(--jade));transition:width .3s ease}
 .brand{display:flex;align-items:center;gap:12px}
-.brand img,.brand svg{width:48px;height:48px;border-radius:10px;border:2px solid var(--gold);object-fit:cover;object-position:top center}
+.brand img{width:46px;height:46px;border-radius:10px;border:2px solid var(--gold);object-fit:cover;object-position:top center}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:12px;font-weight:600}
 .pill.crimson{background:var(--crimson);color:#FFF6E3;border-color:var(--gold-hi)}
-.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.pill.jade{background:rgba(82,209,140,.14);color:var(--jade);border-color:var(--jade)}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:15px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--crimson),var(--gold-hi),var(--bronze))}
-.hero-wrap{perspective:1000px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.hero-wrap{perspective:1000px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .hero-card{width:100%;max-width:340px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(155deg,#29212A,#141016);color:#FFF6E3;padding:12px;position:relative;transform-style:preserve-3d;transition:transform .14s ease-out;box-shadow:0 20px 38px rgba(0,0,0,.45)}
 .hero-card .sheen{position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(243,193,90,.28),transparent 58%)}
-.hero-frame{border-radius:11px;overflow:hidden;border:1.5px solid var(--bronze);aspect-ratio:4/3.6;background:#1b141a;display:grid;place-items:center}
+.hero-frame{border-radius:11px;overflow:hidden;border:1.5px solid var(--bronze);aspect-ratio:4/3.4;background:#1b141a;display:grid;place-items:center}
 .hero-frame img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;transform:translateZ(20px)}
-.stat{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:7px 8px;text-align:center}
-.stat b{display:block;font-size:16px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.stat{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:7px 8px;text-align:center}
+.stat b{display:block;font-size:15px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
 .stat span{font-size:11px;color:#CBB99B}
 .canvas-box{display:flex;flex-direction:column;gap:10px}
-canvas{width:100%;height:260px;border-radius:12px;border:1px solid var(--border);background:radial-gradient(circle at 50% 45%,#281D22,#141016);cursor:grab;display:block}
+canvas{width:100%;height:265px;border-radius:12px;border:1px solid var(--border);background:radial-gradient(circle at 50% 45%,#281D22,#141016);cursor:grab;display:block}
 canvas:active{cursor:grabbing}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
-.slider-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 14px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.rigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px}
+.rig-btn{border-radius:12px;padding:10px;text-align:left;background:var(--surface-2);border:1.5px solid var(--border);display:grid;gap:4px}
+.rig-btn.on{border-color:var(--gold-hi);background:linear-gradient(145deg,rgba(196,36,41,.22),rgba(217,155,38,.12));box-shadow:0 0 0 2px rgba(243,193,90,.28)}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bronze);background:#141016;color:#FFF6E3;overflow-x:auto;margin-top:10px}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:10px;margin-top:12px}
+.quest{border:1.5px solid var(--border);border-radius:12px;padding:12px;background:var(--surface-2);display:grid;gap:8px;transition:border-color .16s}
+.quest.active{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(243,193,90,.24)}
+.quest.completed{border-color:var(--jade);background:linear-gradient(155deg,var(--surface-2),rgba(82,209,140,.08))}
+.quest-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.prompt-preview{background:#141016;color:#FFF6E3;border:1px solid var(--bronze);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.slider-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 12px}
 .slider-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
 .slider-box label{display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:4px}
 input[type="range"]{width:100%;accent-color:var(--gold)}
-.bars{display:grid;gap:9px}
-.bar-row{display:grid;grid-template-columns:150px 1fr 190px;align-items:center;gap:10px}
-.track{height:14px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.bars{display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:160px 1fr 190px;align-items:center;gap:10px}
+.track{height:13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
 .fill{height:100%;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.2,1);background:linear-gradient(90deg,var(--crimson),var(--gold-hi))}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:12px}
-.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
-.stage-btn{border-radius:12px;padding:10px;text-align:left;background:var(--surface-2);border:1.5px solid var(--border);display:grid;gap:4px}
-.stage-btn.on{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(243,193,90,.28)}
-.stage-detail{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--bronze);background:var(--surface-2);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
 .app-card{border:1px solid var(--border);border-radius:12px;padding:11px;background:var(--surface-2);display:grid;gap:5px}
 .app-card.hl{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold)}
@@ -85,54 +100,113 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
       <img src="codysseus-hero.png" alt="Codysseus Hero Armor Emblem" onerror="this.style.display='none'">
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <h1 style="font-size:20px;color:var(--gold-hi)">CODYSSEUS</h1>
-          <span class="pill crimson">SOULCRAFT-ORG</span>
+          <h1 style="font-size:20px;color:var(--gold-hi)">CODYSSEUS ARENA</h1>
+          <span class="pill crimson">OPERATOR CONSOLE</span>
+          <span class="pill jade">Flat Sub / $0 Overage</span>
         </div>
-        <div class="mute">Hero Command Center · Frontier &amp; Open-Weight Peers</div>
+        <div class="mute">Grand Objective: Higher Code &amp; Build Quality, Faster Build Speed, Lower Cost per Task across 6 desktop apps</div>
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="pill" style="text-decoration:none" href="https://codysseus.dev">🌐 codysseus.dev</a>
-      <a class="pill" style="text-decoration:none" href="https://codysseus.dev/quality">📊 Quality</a>
-      <a class="pill" style="text-decoration:none" href="https://codysseus.dev/github">🧱 GitHub</a>
+      <a class="pillbtn" href="https://codysseus.dev">🌐 codysseus.dev</a>
+      <a class="pillbtn" href="https://codysseus.dev/quality">📊 Quality</a>
+      <a class="pillbtn" href="https://codysseus.dev/github">🧱 GitHub</a>
       <button id="btn-theme" type="button">Theme: Dark Forge</button>
       <button id="btn-motion" type="button" aria-pressed="true">Motion: On</button>
     </div>
   </header>
 
+  <section class="hud" aria-label="Operator HUD">
+    <div class="hud-item">
+      <span style="font-size:11px;color:#CBB99B">OPERATOR RANK</span>
+      <span id="hud-rank" class="hud-val">L1 Initiate</span>
+    </div>
+    <div class="hud-item">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#CBB99B">
+        <span>FORGE XP</span>
+        <span id="hud-xp-text" class="mono">0 / 600 XP</span>
+      </div>
+      <div class="xp-bar"><div id="hud-xp-fill" class="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="hud-item">
+      <span style="font-size:11px;color:#CBB99B">ACTIVE DESKTOP RIG</span>
+      <span id="hud-rig" class="hud-val">🚀 Antigravity</span>
+    </div>
+    <div class="hud-item">
+      <span style="font-size:11px;color:#CBB99B">QUESTS CLEARED</span>
+      <span id="hud-quests" class="hud-val">0 / 6 Stages</span>
+    </div>
+    <div class="hud-item" style="align-items:end">
+      <button id="btn-reset-xp" type="button" style="justify-self:end;font-size:12px">↺ Reset Run</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">1. Select Desktop Coding Rig (6 Equal Peers)</h2>
+        <div class="mute">Switch your active app to generate tailored install commands, rule caps, and agent prompts</div>
+      </div>
+      <label class="controls" style="gap:6px">
+        <span class="mute">Target Repo</span>
+        <input id="repo-input" type="text" value="SoulCraft-Org/codysseus" spellcheck="false" aria-label="Target GitHub repository">
+      </label>
+    </div>
+    <div class="rigs" id="rig-grid"></div>
+    <div class="codebox">
+      <code id="rig-cmd" class="mono"></code>
+      <button id="btn-copy-rig" type="button">📋 Equip (+20 XP)</button>
+    </div>
+    <div id="rig-specs" class="mute" style="margin-top:8px"></div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">2. Playable Autonomous Coding Quests</h2>
+        <div class="mute">Copy ready-to-run prompts or CLI commands for your chosen desktop app and clear each build stage</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="btn-next-quest" type="button">Next Quest ▶</button>
+      </div>
+    </div>
+    <div class="quests" id="quest-grid"></div>
+    <div class="prompt-preview mono" id="quest-preview"></div>
+  </section>
+
   <section class="grid-2">
     <article class="panel hero-wrap">
       <div class="controls" style="width:100%">
-        <h2 style="font-size:16px;color:var(--gold-hi)">🛡️ Hero Armor Mascot (3D Card)</h2>
-        <span class="pill">Move pointer to tilt</span>
+        <h2 style="font-size:16px;color:var(--gold-hi)">Hero Rig Emblem</h2>
+        <span class="pill" id="hero-rig-badge">Antigravity Rig</span>
       </div>
       <div class="hero-card" id="hero-card">
         <div class="sheen"></div>
         <div class="hero-frame">
-          <img src="codysseus-hero.png" alt="Codysseus Hero Armor Champion" onerror="this.parentNode.innerHTML='<div style=&quot;padding:20px;text-align:center;color:#F3C15A;font-weight:700&quot;>🛡️ CODYSSEUS<br><span style=&quot;font-size:12px;color:#CBB99B&quot;>Hero Armor Asset</span></div>'">
+          <video autoplay loop muted playsinline poster="codysseus-hero.png" aria-label="Animated Hero Armor Codysseus" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block">
+            <source src="codysseus-hero-loop.mp4" type="video/mp4">
+          </video>
         </div>
         <div class="hero-stats">
-          <div class="stat"><b>63%</b><span>Plugin Pass (+52)</span></div>
-          <div class="stat"><b>404</b><span>Always-on Tok</span></div>
-          <div class="stat"><b>6 Apps</b><span>Desktop Peers</span></div>
+          <div class="stat"><b id="card-lvl">L1</b><span>Operator Rank</span></div>
+          <div class="stat"><b>481</b><span>Skill Tokens</span></div>
+          <div class="stat"><b>6 Apps</b><span>Synced Packs</span></div>
         </div>
       </div>
     </article>
 
     <article class="panel canvas-box">
       <div class="controls">
-        <h2 style="font-size:16px;color:var(--gold-hi)">⚔️ 3D Forged Crest &amp; Embers</h2>
-        <div style="display:flex;gap:6px">
-          <button id="btn-spark" type="button">🔥 Forge Spark</button>
-        </div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">3D Forge Core (Powered by Completed Quests)</h2>
+        <button id="btn-spark" type="button">🔥 Pulse Forge (+5 XP)</button>
       </div>
-      <canvas id="forge-canvas" width="540" height="260" aria-label="Interactive 3D bronze crest and glowing embers canvas"></canvas>
+      <canvas id="forge-canvas" width="540" height="265" aria-label="Interactive 3D bronze crest synced to completed quests"></canvas>
       <div class="controls">
         <label style="display:flex;align-items:center;gap:8px;flex:1;min-width:180px">
-          <span class="mute">Orbit Speed</span>
+          <span class="mute">Core Spin</span>
           <input id="orbit-speed" type="range" min="0" max="30" value="11" style="flex:1">
         </label>
-        <span class="mute">Drag shield to rotate 3D pitch &amp; yaw</span>
+        <span class="mute">Drag 3D core to inspect</span>
       </div>
     </article>
   </section>
@@ -140,8 +214,8 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
   <section class="panel">
     <div class="controls">
       <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">📊 Quality / Time / Cost Weight Simulator</h2>
-        <div class="mute">Artificial Analysis Coding Agent Index v2.1 (read 2026-11-28)</div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">3. Frontier + Open-Weight Model Router</h2>
+        <div class="mute">Rank Coding Agent Index v2.1 candidates under flat subscription / $0 overage rules (read 2026-11-28)</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap" id="model-filters">
         <button data-f="all" class="active" type="button">All (5)</button>
@@ -150,7 +224,6 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
         <button id="btn-reset-w" type="button">Reset</button>
       </div>
     </div>
-
     <div class="slider-row">
       <div class="slider-box">
         <label><span>🏆 Quality Weight</span><span id="w-q-v" class="mono">50%</span></label>
@@ -161,7 +234,7 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
         <input id="w-s" type="range" min="0" max="100" value="25">
       </div>
       <div class="slider-box">
-        <label><span>🪙 Cost Thrift Weight</span><span id="w-c-v" class="mono">25%</span></label>
+        <label><span>🪙 Thrift Weight</span><span id="w-c-v" class="mono">25%</span></label>
         <input id="w-c" type="range" min="0" max="100" value="25">
       </div>
     </div>
@@ -171,27 +244,8 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
   <section class="panel">
     <div class="controls">
       <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">🔥 Interactive 6-Stage Build Loop</h2>
-        <div class="mute">Owner sets vision; agents drive plans, issues, worktrees, CI, pinned merges, and deploys</div>
-      </div>
-      <div style="display:flex;gap:6px">
-        <button id="btn-step-play" type="button" aria-pressed="true">⏸ Auto-Step</button>
-        <button id="btn-step-next" type="button">Next Stage</button>
-      </div>
-    </div>
-    <div class="stages" id="stages"></div>
-    <div class="stage-detail" id="stage-detail"></div>
-  </section>
-
-  <section class="panel">
-    <div class="controls">
-      <div>
-        <h2 style="font-size:16px;color:var(--gold-hi)">🖥️ 6 Desktop Apps &amp; Zero-Overlap Crafters</h2>
-        <div class="mute">Desktop adapters feed Git Crafter &amp; Compute Crafter cleanly without duplicated metrics</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" id="app-tabs">
-        <button data-v="apps" class="active" type="button">Desktop Clients (6)</button>
-        <button data-v="crafters" type="button">Crafter Boundaries (4)</button>
+        <h2 style="font-size:16px;color:var(--gold-hi)">Crafter Boundaries</h2>
+        <div class="mute">Zero metric overlap between Codysseus, Git Crafter, Compute Crafter, and Cloudflare</div>
       </div>
     </div>
     <div class="apps-grid" id="eco-grid"></div>
@@ -199,6 +253,84 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
 </main>
 
 <script>
+const RIGS = [
+  {
+    id: "agy", name: "Antigravity", icon: "🚀",
+    rule: "AGENTS.md (24 KB / 20k tok)", skills: ".agents/skills/", mcp: "mcp_config.json",
+    store: "Transcripts & step durations",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/"
+  },
+  {
+    id: "opencode", name: "OpenCode", icon: "⚡",
+    rule: "AGENTS.md + instructions", skills: ".opencode/skills/", mcp: "opencode.json",
+    store: "opencode.db SQLite + /stats",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .opencode/skills/"
+  },
+  {
+    id: "ollama", name: "Ollama", icon: "🦙",
+    rule: "AGENTS.md + Modelfile system", skills: "Modelfile tools", mcp: "localhost:11434 + Cloud",
+    store: "/api/chat duration + /api/usage",
+    cmd: "ollama ls && curl -s http://localhost:11434/api/tags | head -c 200"
+  },
+  {
+    id: "goose", name: "Goose", icon: "🪶",
+    rule: ".goosehints + AGENTS.md", skills: "YAML recipes", mcp: "extensions",
+    store: "sessions.db SQLite + OTEL",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .goosehints"
+  },
+  {
+    id: "zed", name: "Zed", icon: "⚙️",
+    rule: ".rules > AGENTS.md", skills: "Slash commands", mcp: "context_servers",
+    store: "Zed db/0-*/db.sqlite",
+    cmd: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/AGENTS.md .rules"
+  },
+  {
+    id: "claude", name: "Claude Desktop", icon: "🏛️",
+    rule: "CLAUDE.md (@AGENTS.md <= 200L)", skills: "codysseus plugin", mcp: "Connectors & CLI",
+    store: "~/.claude/projects/*.jsonl",
+    cmd: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus"
+  }
+];
+
+const QUESTS = [
+  {
+    id: "plan", n: "1", icon: "🗺️", title: "Visual Plan & Graph",
+    goal: "Map tasks, risk odds, and isolated slices before coding",
+    cli: (r) => `gh issue list --repo ${r} --state open --limit 20`,
+    prompt: (rig, r) => `[${rig.name} | ${r}] Build a visual plan with Mermaid DAG, metrics table, and PR-sized tasks. Decide routine engineering calls autonomously; ask only for vision, billing, sign-in, or destructive deletes.`
+  },
+  {
+    id: "build", n: "2", icon: "⚒️", title: "Worktree & Tests",
+    goal: "Code inside an isolated branch and verify local single-file tests",
+    cli: () => `git checkout -b feat/task && node --test tests/public.test.mjs`,
+    prompt: (rig, r) => `[${rig.name} | ${r}] Work on a fresh feature branch from main using ${rig.rule}. Run fast local tests first, keep diffs scoped, zero em dashes, zero secrets.`
+  },
+  {
+    id: "review", n: "3", icon: "🛡️", title: "Fresh AI Audit",
+    goal: "Run one fresh independent review pinned to exact head SHA",
+    cli: (r) => `SHA=$(git rev-parse HEAD) && gh pr diff --repo ${r} | head -n 80`,
+    prompt: (rig, r) => `[${rig.name} | ${r}] Audit the PR diff at pinned head SHA as a fresh reviewer. Check correctness, tests, secrets, privacy, and desktop neutrality. Return MERGE <sha> or BLOCK <sha> with exact fixes.`
+  },
+  {
+    id: "merge", n: "4", icon: "🚦", title: "CI & Pinned Merge",
+    goal: "Watch CI once, post pinned verdict, squash-merge safely",
+    cli: (r) => `gh pr checks --repo ${r} --watch --interval 30 && gh pr merge --repo ${r} --squash --match-head-commit $(git rev-parse HEAD)`,
+    prompt: (rig, r) => `[${rig.name} | ${r}] Wait for green CI checks, post "Review: MERGE at <40-hex-sha>", and enqueue squash-merge with --match-head-commit (never push main or force-push).`
+  },
+  {
+    id: "deploy", n: "5", icon: "☁️", title: "Cloudflare Edge Ship",
+    goal: "Deploy Worker assets on flat/free tier and verify live HTTP",
+    cli: () => `wrangler deploy --config site/wrangler.jsonc && curl -sS https://codysseus.dev/healthz`,
+    prompt: (rig, r) => `[${rig.name} | ${r}] Deploy updated edge assets via wrangler on $0 / flat subscription tier, verify HTTP 200 and /healthz ok:true, and confirm GitHub Pages deployment.`
+  },
+  {
+    id: "score", n: "6", icon: "📊", title: "Telemetry & Hygiene",
+    goal: "Collect client telemetry and update Issues vs Project board",
+    cli: (r) => `gh issue list --repo ${r} --state open && node tests/maps.check.mjs`,
+    prompt: (rig, r) => `[${rig.name} | ${r}] Verify ${rig.skills} and ${rig.store}, record bugs/fixes as Issues, record features/improvements on the Project board, and keep score gaps closed.`
+  }
+];
+
 const MODELS = [
   { name: "Gemini 4 Neon", kind: "frontier", q: 59, t: 30.5, c: 6.86, badge: "Frontier" },
   { name: "Fable 5.2", kind: "frontier", q: 58, t: 53.3, c: 15.47, badge: "Frontier" },
@@ -206,35 +338,77 @@ const MODELS = [
   { name: "Mistral Large 4", kind: "open", q: 41, t: 49.0, c: 1.34, badge: "Open-Weight" },
   { name: "OpenCode GLM-5.3", kind: "open", q: 40, t: 52.8, c: 5.41, badge: "Open-Weight" }
 ];
-const STAGES = [
-  { n: "1", icon: "🧭", title: "Owner Vision", sum: "Vision, billing, deletes, and sign-in only", gate: "Zero routine stalls" },
-  { n: "2", icon: "🗺️", title: "Visual Plan", sum: "Interactive charts, 3D/SVG UI, probability gauges", gate: "1-click Proceed" },
-  { n: "3", icon: "📋", title: "GitHub Issues", sum: "PR-sized DAG slices filed automatically", gate: "Clean scope" },
-  { n: "4", icon: "⚒️", title: "Parallel Workers", sum: "Isolated git worktrees + $0 open-weight routing", gate: "429-safe watch" },
-  { n: "5", icon: "🛡️", title: "CI + AI Review", sum: "Independent frontier or open-weight reviewer diff", gate: "ci / ci-ok + SHA" },
-  { n: "6", icon: "🚀", title: "Merge & Cloudflare", sum: "Squash merge pinned SHA -> Workers / Pages deploy", gate: "Scorecard loop" }
-];
-const APPS = [
-  { name: "Antigravity", icon: "🚀", cap: "24 KB/rule, 20k tok budget", skills: ".agents/skills", mcp: "mcp_config.json", source: "Transcripts & durations" },
-  { name: "OpenCode", icon: "⚡", cap: "AGENTS.md + instructions", skills: ".opencode/skills", mcp: "opencode.json", source: "opencode.db SQLite + /stats" },
-  { name: "Zed", icon: "⚙️", cap: ".rules > AGENTS.md (~90% cmp)", skills: "Slash & rules", mcp: "context_servers", source: "Zed db/0-*/db.sqlite" },
-  { name: "Goose", icon: "🪶", cap: ".goosehints + YAML recipes", skills: "MCP Apps", mcp: "extensions", source: "sessions.db SQLite + OTEL" },
-  { name: "Ollama", icon: "🦙", cap: "Desktop + localhost:11434", skills: "Modelfile tools", mcp: "Local + Cloud API", source: "/api/chat (ns) & /api/usage" },
-  { name: "Claude Desktop", icon: "🏛️", cap: "<200L CLAUDE.md, 25 KB mem", skills: "codysseus plugin", mcp: "Connectors & CLI", source: "~/.claude/projects/*.jsonl" }
-];
+
 const CRAFTERS = [
-  { name: "Codysseus", icon: "⚔️", cap: "Desktop Apps Pack", skills: "6 client adapters", mcp: "Rules & guardrails", source: "Quality / Time / Cost telemetry", hl: true },
-  { name: "Git Crafter", icon: "🧱", cap: "GitHub Platform", skills: "ci-standard & rules", mcp: "11 repo targets", source: "PRs, checks, security, Pages" },
-  { name: "Compute Crafter", icon: "🔋", cap: "Open-Weight Compute", skills: "HF / Ollama / Workers AI", mcp: "$0 spend stops", source: "Free credits & flat plans" },
-  { name: "Cloudflare Crafter", icon: "☁️", cap: "Edge Runtime (planned)", skills: "Workers / Pages / D1 / R2", mcp: "wrangler & cf CLI", source: "Edge logs & KV scorecards" }
+  { name: "Codysseus", icon: "⚔️", cap: "Desktop Apps Pack", skills: "6 client adapters", mcp: "Rules & guardrails", source: "desktop-clients pack", hl: true },
+  { name: "Git Crafter", icon: "🧱", cap: "GitHub Engine", skills: "ci-standard & pages", mcp: "11 repo targets", source: "PRs, CI, security" },
+  { name: "Compute Crafter", icon: "🔋", cap: "Open-Weight Routing", skills: "HF / Ollama / Workers AI", mcp: "$0 spend caps", source: "Flat plans & free credits" },
+  { name: "Cloudflare Workers", icon: "☁️", cap: "Edge Delivery", skills: "codysseus.dev & .app", mcp: "wrangler CLI", source: "/healthz & static assets" }
 ];
+
+const RANKS = [
+  [0, "L1 Initiate"],
+  [150, "L2 Forgehand"],
+  [300, "L3 Shieldbearer"],
+  [450, "L4 Warlord"],
+  [600, "L5 Codysseus"]
+];
+
+const STORE_KEY = "codysseus_arena_v1";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const safeRepo = (v) => (/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(v.trim()) ? v.trim() : "SoulCraft-Org/codysseus");
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    return {
+      rigId: RIGS.some((r) => r.id === raw.rigId) ? raw.rigId : "agy",
+      activeQuest: Number.isInteger(raw.activeQuest) && raw.activeQuest >= 0 && raw.activeQuest < QUESTS.length ? raw.activeQuest : 0,
+      xp: Number.isFinite(raw.xp) ? Math.max(0, raw.xp) : 0,
+      done: Array.isArray(raw.done) ? raw.done.filter((id) => QUESTS.some((q) => q.id === id)) : [],
+      repo: typeof raw.repo === "string" ? safeRepo(raw.repo) : "SoulCraft-Org/codysseus"
+    };
+  } catch {
+    return { rigId: "agy", activeQuest: 0, xp: 0, done: [], repo: "SoulCraft-Org/codysseus" };
+  }
+}
+const state = loadState();
+const saveState = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
 
 let motionOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let modelFilter = "all";
-let activeStage = 0;
-let ecoTab = "apps";
 let rotX = 0.35, rotY = 0.55, drag = false, px = 0, py = 0;
 let sparks = [];
+
+const getRig = () => RIGS.find((r) => r.id === state.rigId) || RIGS[0];
+const rankFor = (xp) => {
+  let out = RANKS[0][1];
+  for (const [min, label] of RANKS) if (xp >= min) out = label;
+  return out;
+};
+function addXp(amount, burst = true) {
+  state.xp += amount;
+  saveState();
+  renderHud();
+  if (burst) spawnSparks(22, true);
+}
+
+const repoInput = document.getElementById("repo-input");
+repoInput.value = state.repo;
+repoInput.addEventListener("input", () => {
+  state.repo = safeRepo(repoInput.value);
+  saveState();
+  renderQuests();
+});
+
+document.getElementById("btn-reset-xp").onclick = () => {
+  state.xp = 0;
+  state.done = [];
+  state.activeQuest = 0;
+  saveState();
+  renderHud();
+  renderQuests();
+};
 
 const btnTheme = document.getElementById("btn-theme");
 btnTheme.onclick = () => {
@@ -252,7 +426,125 @@ btnMotion.onclick = () => {
   btnMotion.textContent = motionOn ? "Motion: On" : "Motion: Paused";
 };
 
-// 3D Tilt card
+function renderHud() {
+  const rank = rankFor(state.xp);
+  const rig = getRig();
+  document.getElementById("hud-rank").textContent = rank;
+  document.getElementById("hud-xp-text").textContent = `${state.xp} / 600 XP`;
+  document.getElementById("hud-xp-fill").style.width = `${Math.min(100, (state.xp / 600) * 100).toFixed(1)}%`;
+  document.getElementById("hud-rig").textContent = `${rig.icon} ${rig.name}`;
+  document.getElementById("hud-quests").textContent = `${state.done.length} / ${QUESTS.length} Stages`;
+  document.getElementById("card-lvl").textContent = rank.split(" ")[0];
+  document.getElementById("hero-rig-badge").textContent = `${rig.name} Rig`;
+}
+
+function renderRigs() {
+  const rig = getRig();
+  document.getElementById("rig-grid").innerHTML = RIGS.map((r) => `
+    <button type="button" class="rig-btn ${r.id === rig.id ? "on" : ""}" data-rig="${r.id}">
+      <span style="font-size:18px">${r.icon}</span>
+      <b>${esc(r.name)}</b>
+      <span class="mute">${esc(r.rule)}</span>
+    </button>`).join("");
+  document.querySelectorAll(".rig-btn").forEach((b) => {
+    b.onclick = () => {
+      state.rigId = b.dataset.rig;
+      saveState();
+      renderHud();
+      renderRigs();
+      renderQuests();
+    };
+  });
+  document.getElementById("rig-cmd").textContent = rig.cmd;
+  document.getElementById("rig-specs").textContent = `Skills: ${rig.skills} | MCP/Ext: ${rig.mcp} | Telemetry Store: ${rig.store}`;
+}
+
+document.getElementById("btn-copy-rig").onclick = async (e) => {
+  try {
+    await navigator.clipboard.writeText(getRig().cmd);
+    addXp(20, true);
+    e.currentTarget.textContent = "✅ Equipped (+20 XP)";
+    setTimeout(() => { e.target.textContent = "📋 Equip (+20 XP)"; }, 1200);
+  } catch {}
+};
+
+function renderQuests() {
+  const rig = getRig();
+  const repo = state.repo;
+  document.getElementById("quest-grid").innerHTML = QUESTS.map((q, idx) => {
+    const isDone = state.done.includes(q.id);
+    const isActive = idx === state.activeQuest;
+    return `
+      <div class="quest ${isActive ? "active" : ""} ${isDone ? "completed" : ""}" data-q="${idx}">
+        <div class="controls">
+          <b>${q.icon} ${q.n}. ${esc(q.title)}</b>
+          <span class="pill ${isDone ? "jade" : ""}">${isDone ? "Cleared" : "+100 XP"}</span>
+        </div>
+        <div class="mute">${esc(q.goal)}</div>
+        <div class="quest-actions">
+          <button type="button" data-act="prompt" data-idx="${idx}">📋 Prompt</button>
+          <button type="button" data-act="cli" data-idx="${idx}">⌨️ CLI</button>
+          <button type="button" class="${isDone ? "done-btn" : "primary"}" data-act="done" data-idx="${idx}">${isDone ? "✅ Cleared" : "⚔️ Clear"}</button>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.querySelectorAll(".quest").forEach((el) => {
+    el.addEventListener("click", (ev) => {
+      if (ev.target.closest("button")) return;
+      state.activeQuest = Number(el.dataset.q);
+      saveState();
+      renderQuests();
+    });
+  });
+
+  document.querySelectorAll(".quest button[data-act]").forEach((btn) => {
+    btn.onclick = async () => {
+      const idx = Number(btn.dataset.idx);
+      const q = QUESTS[idx];
+      state.activeQuest = idx;
+      if (btn.dataset.act === "prompt") {
+        try { await navigator.clipboard.writeText(q.prompt(rig, repo)); } catch {}
+        addXp(25, true);
+        btn.textContent = "✅ Copied +25";
+        setTimeout(() => renderQuests(), 900);
+      } else if (btn.dataset.act === "cli") {
+        try { await navigator.clipboard.writeText(q.cli(repo)); } catch {}
+        addXp(15, true);
+        btn.textContent = "✅ Copied +15";
+        setTimeout(() => renderQuests(), 900);
+      } else {
+        const i = state.done.indexOf(q.id);
+        if (i < 0) {
+          state.done.push(q.id);
+          addXp(100, true);
+          state.activeQuest = (idx + 1) % QUESTS.length;
+        } else {
+          state.done.splice(i, 1);
+          state.xp = Math.max(0, state.xp - 100);
+          saveState();
+          renderHud();
+        }
+        renderQuests();
+      }
+    };
+  });
+
+  const cur = QUESTS[state.activeQuest];
+  const preview = [
+    `# Quest ${cur.n}: ${cur.title} (${rig.name} -> ${repo})`,
+    `Prompt: ${cur.prompt(rig, repo)}`,
+    `CLI:    ${cur.cli(repo)}`
+  ].join("\n");
+  document.getElementById("quest-preview").textContent = preview;
+}
+
+document.getElementById("btn-next-quest").onclick = () => {
+  state.activeQuest = (state.activeQuest + 1) % QUESTS.length;
+  saveState();
+  renderQuests();
+};
+
 const card = document.getElementById("hero-card");
 card.addEventListener("pointermove", (e) => {
   if (!motionOn) return;
@@ -265,7 +557,6 @@ card.addEventListener("pointermove", (e) => {
 });
 card.addEventListener("pointerleave", () => { card.style.transform = ""; });
 
-// 3D Forged Crest Canvas
 const canvas = document.getElementById("forge-canvas");
 const ctx = canvas.getContext("2d");
 const speedInput = document.getElementById("orbit-speed");
@@ -283,16 +574,16 @@ function spawnSparks(n, burst = false) {
     sparks.push({
       x: burst ? canvas.width * 0.5 : Math.random() * canvas.width,
       y: burst ? canvas.height * 0.5 : canvas.height + Math.random() * 20,
-      vx: burst ? (Math.random() - 0.5) * 5.2 : (Math.random() - 0.5) * 0.7,
-      vy: burst ? (Math.random() - 0.7) * 5.0 : -(0.6 + Math.random() * 1.4),
+      vx: burst ? (Math.random() - 0.5) * 5.6 : (Math.random() - 0.5) * 0.7,
+      vy: burst ? (Math.random() - 0.7) * 5.4 : -(0.6 + Math.random() * 1.4),
       r: 1.4 + Math.random() * 2.5,
-      c: Math.random() > 0.35 ? "#F3C15A" : "#E63946",
+      c: Math.random() > 0.35 ? "#F3C15A" : "#52D18C",
       life: 1.0
     });
   }
 }
-spawnSparks(34, false);
-document.getElementById("btn-spark").onclick = () => spawnSparks(28, true);
+spawnSparks(30, false);
+document.getElementById("btn-spark").onclick = () => addXp(5, true);
 
 const VERTS = [
   [0, -1.25, 0], [0.95, -0.45, 0.45], [0.75, 0.75, 0.35], [0, 1.35, 0],
@@ -314,11 +605,11 @@ function proj(v, cx, cy, sc) {
   return [cx + x1 * sc * p, cy + y2 * sc * p, z2];
 }
 function tick() {
-  if (motionOn && !drag) rotY += Number(speedInput.value) * 0.0014;
+  const boost = 1 + state.done.length * 0.16;
+  if (motionOn && !drag) rotY += Number(speedInput.value) * 0.0014 * boost;
   const w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5;
   ctx.clearRect(0, 0, w, h);
 
-  // Subtle ambient glow halo
   const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 130);
   g.addColorStop(0, "rgba(217,155,38,0.28)");
   g.addColorStop(0.55, "rgba(196,36,41,0.14)");
@@ -326,7 +617,6 @@ function tick() {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  // Spawning & updating embers
   if (motionOn && sparks.length < 44 && Math.random() < 0.35) spawnSparks(1, false);
   sparks = sparks.filter((s) => s.life > 0.04 && s.y > -10);
   for (const s of sparks) {
@@ -339,7 +629,6 @@ function tick() {
   }
   ctx.globalAlpha = 1;
 
-  // 3D spinning rings
   for (let ring = 0; ring < 2; ring++) {
     ctx.beginPath();
     for (let i = 0; i <= 48; i++) {
@@ -348,12 +637,11 @@ function tick() {
       const [px2, py2] = proj(pts, cx, cy, 62);
       if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
     }
-    ctx.strokeStyle = ring === 0 ? "rgba(243,193,90,0.45)" : "rgba(230,57,70,0.45)";
+    ctx.strokeStyle = ring === 0 ? "rgba(243,193,90,0.45)" : "rgba(82,209,140,0.40)";
     ctx.lineWidth = 1.6;
     ctx.stroke();
   }
 
-  // 3D Bronze Hero Crest Polyhedron
   const pts = VERTS.map((v) => proj(v, cx, cy, 68));
   for (const [a, b] of EDGES) {
     const p1 = pts[a], p2 = pts[b];
@@ -368,14 +656,13 @@ function tick() {
   for (const [x, y, z] of pts) {
     ctx.beginPath();
     ctx.arc(x, y, z > 0 ? 4.2 : 2.6, 0, Math.PI * 2);
-    ctx.fillStyle = z > 0 ? "#E63946" : "#C42429";
+    ctx.fillStyle = state.done.length >= 6 ? "#52D18C" : (z > 0 ? "#E63946" : "#C42429");
     ctx.fill();
   }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
-// Quality / Speed / Cost Simulator
 const wQ = document.getElementById("w-q"), wS = document.getElementById("w-s"), wC = document.getElementById("w-c");
 function renderBars() {
   document.getElementById("w-q-v").textContent = wQ.value + "%";
@@ -411,52 +698,18 @@ document.querySelectorAll("#model-filters button[data-f]").forEach((b) => {
 document.getElementById("btn-reset-w").onclick = () => { wQ.value = 50; wS.value = 25; wC.value = 25; renderBars(); };
 renderBars();
 
-// 6-Stage Build Loop
-function renderStages() {
-  document.getElementById("stages").innerHTML = STAGES.map((s, idx) => `
-    <button type="button" class="stage-btn ${idx === activeStage ? "on" : ""}" data-s="${idx}">
-      <span style="font-size:18px">${s.icon}</span>
-      <b>${s.n}. ${s.title}</b>
-      <span class="mute">${s.gate}</span>
-    </button>`).join("");
-  document.querySelectorAll(".stage-btn").forEach((b) => { b.onclick = () => { activeStage = Number(b.dataset.s); renderStages(); }; });
-  const cur = STAGES[activeStage];
-  document.getElementById("stage-detail").innerHTML = `
-    <div><b>Stage ${cur.n}: ${cur.icon} ${cur.title}</b> · <span class="mute">${cur.sum}</span></div>
-    <span class="pill crimson">${cur.gate}</span>`;
-}
-renderStages();
-let autoStep = motionOn;
-const btnPlay = document.getElementById("btn-step-play");
-btnPlay.setAttribute("aria-pressed", String(autoStep));
-btnPlay.onclick = () => {
-  autoStep = !autoStep;
-  btnPlay.setAttribute("aria-pressed", String(autoStep));
-  btnPlay.textContent = autoStep ? "⏸ Auto-Step" : "▶ Play";
-};
-document.getElementById("btn-step-next").onclick = () => { activeStage = (activeStage + 1) % STAGES.length; renderStages(); };
-setInterval(() => { if (autoStep && motionOn) { activeStage = (activeStage + 1) % STAGES.length; renderStages(); } }, 2800);
+document.getElementById("eco-grid").innerHTML = CRAFTERS.map((a) => `
+  <div class="app-card ${a.hl ? "hl" : ""}">
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${a.icon}</span><b>${a.name}</b></div>
+    <div class="mono mute">Role: ${a.cap}</div>
+    <div class="mono mute">Pack: ${a.skills}</div>
+    <div class="mono mute">Control: ${a.mcp}</div>
+    <div class="mono" style="color:var(--gold-hi)">Scope: ${a.source}</div>
+  </div>`).join("");
 
-// 6 Desktop Apps + Crafters
-function renderEco() {
-  const list = ecoTab === "apps" ? APPS : CRAFTERS;
-  document.getElementById("eco-grid").innerHTML = list.map((a) => `
-    <div class="app-card ${a.hl ? "hl" : ""}">
-      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${a.icon}</span><b>${a.name}</b></div>
-      <div class="mono mute">Rule: ${a.cap}</div>
-      <div class="mono mute">Skills: ${a.skills}</div>
-      <div class="mono mute">MCP: ${a.mcp}</div>
-      <div class="mono" style="color:var(--gold-hi)">Data: ${a.source}</div>
-    </div>`).join("");
-}
-document.querySelectorAll("#app-tabs button").forEach((b) => {
-  b.onclick = () => {
-    ecoTab = b.dataset.v;
-    document.querySelectorAll("#app-tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    renderEco();
-  };
-});
-renderEco();
+renderHud();
+renderRigs();
+renderQuests();
 </script>
 </body>
 </html>

@@ -120,9 +120,13 @@ export function writePublic(root = '.') {
       if (!ownTabs.has(tab) || liveTabs.has(tab)) writeFileSync(join(out, 'ideals', f), readFileSync(join(root, config.ideals, f)));
     }
   }
-  // Git Crafter metrics that cannot apply here, dropped, and this repo's params for others (params_for), on the
-  // public page only: targets/ is the pack adopters load, beside the template, never over it.
-  const overrides = [...(pub.drop ?? []).map((id) => ({ id, drop: true })), ...Object.entries(pub.params_for ?? {}).map(([id, params]) => ({ id, params }))];
+  // Git Crafter metrics that cannot apply here, dropped, and this repo's params or goal overrides (params_for,
+  // overrides), on the public page only: targets/ is the pack adopters load, beside the template, never over it.
+  const overrides = [
+    ...(pub.drop ?? []).map((id) => ({ id, drop: true })),
+    ...Object.entries(pub.params_for ?? {}).map(([id, params]) => ({ id, params })),
+    ...(pub.overrides ?? []),
+  ];
   if (overrides.length) writeFileSync(join(out, 'targets', DROPS), json(overrides));
   writeFileSync(join(out, 'config.json'), json(publicConfig(config, liveTabs)));
   const processFile = join(root, 'quality/process/config.json');

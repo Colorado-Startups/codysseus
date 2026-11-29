@@ -17,7 +17,13 @@
   <img src="docs/codysseus-workflow.svg" alt="Codysseus 6-Stage Autonomous Build Loop" width="100%">
 </p>
 
-**Outcome:** Visual-first autonomous engineering pack for **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Treats frontier models (Gemini, Claude) and open-weight models (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) equally on **Quality**, **Time per Task**, and **Cost per Task**.
+**Grand Objective:** Increase **Code & Build Quality**, accelerate **Build Speed**, and cut **Cost per Task** (flat subscriptions + `$0` overage open-weight routing) across **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Every template, Quality page, Process map, and plugin skill exists to drive these three outcomes:
+
+| Pillar | What Increases / Improves | Measured Proof |
+|---|---|---|
+| 🏆 **Code & Build Quality ⬆️** | Fewer bugs, enforced secret/merge guards, cross-client parity | **`+52 pts`** plugin lift (`63%` pass); **`100%`** rule caps & cross-client sync |
+| ⚡ **Build Speed ⬆️** | Faster PR lead times, first green builds, instant progressive skills | **`100%`** skills `<= 50` words; automated CI, review & merge queue |
+| 🪙 **Cost per Task ⬇️** | Compact context tokens, flat subscriptions, `$0` overage routing | **`481`** always-on tokens (`< 500`); `$0` pay-per-token surprises |
 
 <p align="center">
   <img src="docs/codysseus-scorecard.svg" alt="Quality, Time, and Cost per Task Scorecard" width="100%">
