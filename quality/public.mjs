@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const PUBLIC = 'quality/public';
+export const LOCAL = 'quality/data/local-config';
 
 // The ids that go public from repo files alone, and the params they read them with (quality/public-params.json).
 export const NO_PUBLIC = { ids: [], params: {} };
@@ -32,29 +33,31 @@ export const readPublicParams = (root) => {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : NO_PUBLIC;
 };
 
-// One targets file for the public page: an id in pub.ids needs none, and the file's params take pub.params;
-// every other entry that needs local files is dropped.
-export const publicTargets = (list, pub = NO_PUBLIC) => {
-  const scoped = list.some((d) => pub.ids.includes(d.id));
+// One targets file for public or local-config use: merges pub.repo_params by id; when local is false, sets
+// pub.ids to needs "none" (with pub.params) and marks every other needs "local-files" entry drop: true.
+export const publicTargets = (list, pub = NO_PUBLIC, { local = false } = {}) => {
+  const scoped = !local && list.some((d) => pub.ids.includes(d.id));
   return list.map((def) => {
-    const out = scoped && def.params ? { ...def, params: { ...def.params, ...pub.params } } : def;
-    if (pub.ids.includes(def.id)) return { ...out, needs: 'none' };
-    return def.needs === 'local-files' ? { ...out, drop: true } : out;
+    const base = scoped && def.params ? { ...def, params: { ...def.params, ...pub.params } } : def;
+    const repoExtra = pub.repo_params?.[def.id];
+    const out = repoExtra ? { ...base, params: { ...(base.params ?? {}), ...repoExtra } } : base;
+    if (!local && pub.ids.includes(def.id)) return { ...out, needs: 'none' };
+    return !local && def.needs === 'local-files' ? { ...out, drop: true } : out;
   });
 };
 
 // The public config: the repo's own, its targets, ideals, data, history and out under PUBLIC. A tab of the repo's
 // own with no metric left is left out, with its ideal; a Git Crafter tab id is the engine's, kept as written. Git
 // Crafter from v7.0.1 accepts a dropped metric on a tab the config leaves out (#116).
-export const publicConfig = (config, liveTabs = null) => ({
+export const publicConfig = (config, liveTabs = null, base = PUBLIC) => ({
   ...config,
   ...(liveTabs && config.tabs ? { tabs: config.tabs.filter((t) => !Array.isArray(t) || liveTabs.has(t[0])) } : {}),
-  ...(config.ideals ? { ideals: `${PUBLIC}/ideals` } : {}),
-  comment: `Written by quality/public.mjs from quality/config.json: each metric that needs local files is dropped. Never edit; rerun it.`,
-  targets: `${PUBLIC}/targets`,
-  data: `${PUBLIC}/data`,
-  history: `${PUBLIC}/history`,
-  out: `${PUBLIC}/dist`,
+  ...(config.ideals ? { ideals: base === PUBLIC ? `${base}/ideals` : config.ideals } : {}),
+  comment: `Written by quality/public.mjs from quality/config.json${base === PUBLIC ? ': each metric that needs local files is dropped' : ' for --local runs with repo_params and params_for'}. Never edit; rerun it.`,
+  targets: `${base}/targets`,
+  data: base === PUBLIC ? `${base}/data` : (config.data ?? 'quality/data'),
+  history: base === PUBLIC ? `${base}/history` : (config.history ?? 'quality/history'),
+  out: base === PUBLIC ? `${base}/dist` : (config.out ?? 'quality/dist'),
 });
 
 // The pack's own maps (maps/<id>.json), by id.
@@ -95,51 +98,67 @@ export function publicProcess(config, maps, dropped) {
 
 const json = (v) => `${JSON.stringify(v, null, 2)}\n`;
 
-// Writes PUBLIC under root afresh; returns the ids it dropped.
-export function writePublic(root = '.') {
+function writeTargetTree(root = '.', base = PUBLIC, { local = false } = {}) {
   const config = JSON.parse(readFileSync(join(root, 'quality/config.json'), 'utf8'));
   const from = join(root, config.targets ?? 'quality/targets');
-  const out = join(root, PUBLIC);
+  const out = join(root, base);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'targets'), { recursive: true });
   const dropped = [];
   const pub = readPublicParams(root);
   const liveTabs = new Set();
   for (const file of readdirSync(from).filter((f) => f.endsWith('.json')).sort()) {
-    const list = publicTargets(JSON.parse(readFileSync(join(from, file), 'utf8')), pub);
+    const list = publicTargets(JSON.parse(readFileSync(join(from, file), 'utf8')), pub, { local });
     dropped.push(...list.filter((d) => d.drop === true && d.needs === 'local-files').map((d) => d.id));
     for (const d of list) if (d.drop !== true && d.tab) liveTabs.add(d.tab);
     writeFileSync(join(out, 'targets', file), json(list));
   }
-  // Each ideal but those of a tab the public page leaves out: the engine reads an ideal only for a listed tab.
-  const ownTabs = new Set((config.tabs ?? []).filter(Array.isArray).map(([id]) => id));
-  if (config.ideals && existsSync(join(root, config.ideals))) {
-    mkdirSync(join(out, 'ideals'), { recursive: true });
-    for (const f of readdirSync(join(root, config.ideals)).filter((f) => f.endsWith('.json'))) {
-      const tab = f.replace(/\.json$/, '');
-      if (!ownTabs.has(tab) || liveTabs.has(tab)) writeFileSync(join(out, 'ideals', f), readFileSync(join(root, config.ideals, f)));
+  if (!local) {
+    const ownTabs = new Set((config.tabs ?? []).filter(Array.isArray).map(([id]) => id));
+    if (config.ideals && existsSync(join(root, config.ideals))) {
+      mkdirSync(join(out, 'ideals'), { recursive: true });
+      for (const f of readdirSync(join(root, config.ideals)).filter((f) => f.endsWith('.json'))) {
+        const tab = f.replace(/\.json$/, '');
+        if (!ownTabs.has(tab) || liveTabs.has(tab)) writeFileSync(join(out, 'ideals', f), readFileSync(join(root, config.ideals, f)));
+      }
     }
   }
-  // Git Crafter metrics that cannot apply here, dropped, and this repo's params or goal overrides (params_for,
-  // overrides), on the public page only: targets/ is the pack adopters load, beside the template, never over it.
   const overrides = [
     ...(pub.drop ?? []).map((id) => ({ id, drop: true })),
     ...Object.entries(pub.params_for ?? {}).map(([id, params]) => ({ id, params })),
     ...(pub.overrides ?? []),
   ];
   if (overrides.length) writeFileSync(join(out, 'targets', DROPS), json(overrides));
-  writeFileSync(join(out, 'config.json'), json(publicConfig(config, liveTabs)));
-  const processFile = join(root, 'quality/process/config.json');
-  if (existsSync(processFile)) writeFileSync(join(out, 'process.json'), json(publicProcess(JSON.parse(readFileSync(processFile, 'utf8')), packMaps(root), new Set(dropped))));
+  writeFileSync(join(out, 'config.json'), json(publicConfig(config, local ? null : liveTabs, base)));
+  if (!local) {
+    const processFile = join(root, 'quality/process/config.json');
+    if (existsSync(processFile)) writeFileSync(join(out, 'process.json'), json(publicProcess(JSON.parse(readFileSync(processFile, 'utf8')), packMaps(root), new Set(dropped))));
+  }
   return dropped;
 }
 
+// Writes PUBLIC under root afresh; returns the ids it dropped.
+export const writePublic = (root = '.') => writeTargetTree(root, PUBLIC, { local: false });
+
+// Writes LOCAL config and targets (keeping local-files metrics + applying repo_params/params_for) under gitignored data/.
+export const writeLocal = (root = '.') => writeTargetTree(root, LOCAL, { local: true });
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const root = args[0] === '--root' && args[1] ? args[1] : args.length ? null : '.';
-  if (root === null) {
-    console.error('usage: node quality/public.mjs [--root DIR]');
-    process.exit(2);
+  let root = '.';
+  let local = false;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--local') local = true;
+    else if (args[i] === '--root' && args[i + 1]) root = args[++i];
+    else {
+      console.error('usage: node quality/public.mjs [--local] [--root DIR]');
+      process.exit(2);
+    }
   }
-  console.log(`public: ${writePublic(root).length} metrics that need local files dropped, wrote ${PUBLIC}/config.json, targets and process.json`);
+  if (local) {
+    writeLocal(root);
+    console.log(`local: wrote ${LOCAL}/config.json and targets with repo_params and params_for`);
+  } else {
+    console.log(`public: ${writePublic(root).length} metrics that need local files dropped, wrote ${PUBLIC}/config.json, targets and process.json`);
+  }
 }

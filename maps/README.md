@@ -1,8 +1,8 @@
 # Process maps
 
-**Outcome:** Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces.
+**Outcome:** **Codysseus (`v2.0.0`)** measures engineering workflows across **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**, keeping Quality, Speed, and Consumption calibrated on real collector signals.
 
-Twenty-nine maps for an agent-driven repo (twelve process maps, the fifteen [page maps](#page-maps-one-per-page) and the two [cross-page maps](#brief-and-runtime-two-maps-that-span-several-pages)), each step held to one metric. Use them on your Process page with `{ "use": "guard" }`, `{ "use": "decide" }`, `{ "use": "equip" }`, `{ "use": "publish" }`, `{ "use": "visibility" }`, `{ "use": "project" }`, `{ "use": "ship" }`, `{ "use": "environment" }`, `{ "use": "remember" }`, `{ "use": "setup" }`, `{ "use": "memory" }` and `{ "use": "schedule" }`, then the fifteen page maps `context`, `setup-check`, `scheduled-task`, `local-thread`, `pr-flow`, `connectors`, `plugins`, `skills`, `subagents`, `hooks`, `notifications`, `library`, `newer-features`, `allow-card` and `projects-list`, and the two cross-page maps `brief` and `runtime`, the same way, once the pack is in your `quality/config.json` `packs` ([README](../README.md#quickstart)). Steps marked 🔒 read the machine that runs the sessions, so they show only on a `--local` page.
+Seventeen active maps for an agent-driven repo (`12` core process maps, `pr-flow` and `hooks` page maps, `2` [cross-page maps](#brief-and-runtime-two-maps-that-span-several-pages), and `desktop-clients`), each step held to one collector-backed metric. Use them on your Process page once the pack is in your `quality/config.json` `packs` ([README](../README.md#quickstart)). Steps marked 🔒 read the machine that runs the sessions, so they show only on a `--local` page.
 
 ## Guard: a tool call, through the guards, to run or blocked
 
@@ -181,31 +181,30 @@ Source of truth: [`guard.json`](guard.json), [`decide.json`](decide.json), [`equ
 
 ## Code Project page maps: Setup, Memory and Schedule
 
-Each lane scores one tab or feature of a Claude Code Project. A map holds six steps at most, so 18 lanes fit in three maps. The Usage tab has no lane in these maps. Every lane reads local files, so the public page leaves all three maps out.
+Each lane scores collector-backed tabs of a Code Project (retired `cp-*` zero-collector stubs were removed cleanly). Every lane with `needs: "local-files"` shows only on a `--local` page; `cp_hooks.unsafe_hooks`, `cp_threads.attributed_share`, and `cp_pr_auto_fix.skipped_tests` also appear on the public Process page.
 
-| Map | Lanes |
+| Map | Coverage |
 |---|---|
-| `setup` | General, Environment, Network access, Network secrets, Setup script, Work locally |
-| `memory` | Conversation, Context, Memory, Extensions, Connectors, Plugins |
-| `schedule` | Threads, Scheduled tasks, Hooks, Subagents, Pull request auto fix, Skills |
+| `setup` | General settings/effort/model fit, Environment gaps & MCP health, Local first command |
+| `memory` | Context tokens, Memory start & stale notes, Hooks safety & speed, Skills tokens |
+| `schedule` | Thread attribution, Scheduled tasks, Hooks latency, PR auto-fix tests, Skills tokens |
 
 ## Brief and Runtime: two maps that span several pages
 
-A page has one map, so these two score the readings that cut across pages. Brief follows the owner's question to a thread that needs no second question. Runtime follows a thread's files, environment and settings to its scheduled runs and token spread.
+A page has one map, so these two score the readings that cut across pages. Brief follows guards, thread startup, and memory readiness. Runtime follows a thread's repo setup, environment, settings, scheduled runs, and token spread.
 
 ```mermaid
 flowchart LR
-  ask["Ask"] --> write["Write"] --> load["Load"] --> start["Start"] --> recall["Recall"]
+  write["Write"] --> load["Load"] --> stale["Fresh notes"] --> start["Green start"]
   setup["Setup"] --> env["Environment"] --> settings["Settings"] --> run["Run"] --> fresh["Fresh"] --> spend["Spend"]
 ```
 
 | Map | Step | Ideal | Metric |
 |---|---|---|---|
-| `brief` | Ask | A question for the owner goes out as one decision card | `cp_conversation.card_share` |
 | `brief` | Write | Each guard is said in a file a cloud thread reads | `code_project.guard_rules_missing` |
 | `brief` | Load | The memory index adds few tokens to a thread at start | `cp_memory.start_tokens` |
-| `brief` | Start | A thread starts within minutes of the owner's message | `cp_conversation.minutes_to_thread` |
-| `brief` | Recall | A thread never asks what memory already says | `cp_memory.repeat_questions` |
+| `brief` | Fresh notes | Memory notes stay current against recent repo state | `cp_memory.stale_notes` |
+| `brief` | Green start | A branch reaches its first green CI commit quickly | `cp_threads.first_green_minutes` |
 | `runtime` | Setup | Every file a cloud thread needs is in the repo | `code_project.setup_missing` |
 | `runtime` | Environment | The environment holds every host and variable the project needs | `cp_environment.environment_gaps` |
 | `runtime` | Settings | Every project setting matches the plan | `cp_general.settings_gaps` |
@@ -219,32 +218,18 @@ Eleven more readings (skill, plugin and hook text sizes, hook time, thread start
 
 ## Page maps: one per page
 
-Each page of a Code Project has a map of its own, six steps at most, scoring Quality, Speed and Consumption. The index of all 18 pages, with their tabs and metrics, is [`page-index.json`](../templates/claude/code-project/page-index.json); the kit to add one is [`page/`](../templates/claude/code-project/page/README.md).
+Each consolidated Code Project page has one process map, six steps at most, scoring Quality, Speed and Consumption using real collectors. The index of all `4` pages is [`page-index.json`](../templates/claude/code-project/page-index.json); the kit to add one is [`page/`](../templates/claude/code-project/page/README.md).
 
 ```mermaid
 flowchart LR
-  tab["Tab or feature"] --> page["Page: 3 metrics"] --> map["Map: 3 to 6 steps"] --> score["Score 0 to 100"]
+  tab["Collector-backed tabs"] --> page["4 consolidated pages"] --> map["Map: 4 to 6 steps"] --> score["Score 0 to 100"]
 ```
 
-| Page | Map | New or reused |
+| Page | Tabs Covered | Map |
 |---|---|---|
-| 🛰️ Overview and threads | `project` | Reused |
-| 📎 Context | `context` | New |
-| ⚙️ General and Advanced | `decide` | Reused |
-| 🧠 Memory | `guard` | Reused |
-| 🌩️ Environment | `setup-check` | New |
-| ⏰ Scheduled tasks | `scheduled-task` | New |
-| 💻 Threads on your computer | `local-thread` | New |
-| 🔀 Pull requests and auto-fix | `pr-flow` | New |
-| 🔌 Connectors | `connectors` | New |
-| 🧩 Plugins | `plugins` | New |
-| 📚 Skills | `skills` | New |
-| 🤖 Subagents | `subagents` | New |
-| 🪝 Hooks | `hooks` | New |
-| 🔔 Notifications | `notifications` | New |
-| 📚 Library and artifacts | `library` | New |
-| 🆕 Newer features | `newer-features` | New |
-| 🛡️ Allow cards | `allow-card` | New |
-| 🧭 Projects list | `projects-list` | New |
+| 🛰️ Threads and Attribution | `cp-threads` | `project` |
+| 🔀 Pull Requests and Auto-Fix | `cp-pr-auto-fix` | `pr-flow` |
+| ⚙️ Workspace, Environment and Tasks | `cp-general`, `cp-environment`, `cp-work-locally`, `cp-scheduled-tasks` | `setup` |
+| 🧠 Context, Memory, Hooks and Skills | `cp-context`, `cp-memory`, `cp-hooks`, `cp-plugins`, `cp-skills` | `memory` |
 
-Steps that read local files show only on a `--local` page. A step on `code_project.*` or `practices.*` reads repo files, so it also shows on the public page.
+Steps that read local files show only on a `--local` page. A step on `code_project.*`, `cp_hooks.unsafe_hooks`, `cp_threads.attributed_share`, `cp_threads.first_green_minutes`, or `cp_pr_auto_fix.*` also shows on the public page.

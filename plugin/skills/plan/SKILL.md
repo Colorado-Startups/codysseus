@@ -28,7 +28,7 @@ flowchart LR
 | 4 | Visual plan | Lead with visuals via `generative_ui` HTML/3D/SVG (dependency graph, probability gauges, metrics, timeline), Cloudflare Pages preview, or Mermaid/Artifacts plus a compact table (`step`, `issue title`, `files`, `test`, `depends on / parallel group`, `metric`, `card`). Minimal prose, zero em dashes | `generative_ui` / Cloudflare Pages / Mermaid / Artifacts |
 | 5 | Check and launch | Run the Check table once; fix any failure and update the visual plan. Print the `Checked:` line above the plan. File issues (step 6), then launch one fresh worker per independent step (`invoke_subagent`, `/swarm`, OpenCode worker, or Claude session) with a brief <= 150 words plus the worker contract. Pause only dependent steps for explicit vision/billing/one-way gates | `invoke_subagent` / worktrees |
 | 6 | File | Create one issue per step (`gh issue create`, or REST in cloud proxies) with step details and plan link; add feature issues or draft cards to project boards when configured (`gh project list --owner <owner>`) | `gh` |
-| 7 | Build | Each worker branches cleanly, opens a draft PR early, runs targeted tests locally before every push, and stops at a ready PR (`Closes #<issue>`). File bugs or new ideas immediately after duplicate search (`gh issue list --search`) | Worktrees, `gh` |
+| 7 | Build | Each worker branches cleanly, runs `gh pr create --draft` (or REST `-F draft=true`) immediately, tests locally before every push, and marks `gh pr ready` only after checks pass (`Closes #<issue>`). File bugs or new ideas immediately after duplicate search (`gh issue list --search`) | Worktrees, `gh` |
 | 8 | Watch | Monitor workers via `python3 -I ${CLAUDE_SKILL_DIR}/scripts/watch_workers.py --workers <file> 2>&1` (supports local worktree paths and remote `owner/repo` + branch) or reactive subagent notifications. Cap concurrent watched cloud branches at 8 per GitHub rate budget; nudge/restart stalled workers at most twice | `watch_workers.py` / notifications |
 | 9 | Merge | Review and merge each ready PR with the `merge` skill (independent AI reviews across frontier/open-weight models + green CI + pinned head SHA) | `merge` skill |
 | 10 | Live | Deploy or verify live pages (Cloudflare `wrangler` / `cf` or GitHub Pages) and update plan status | Cloudflare / Browser |
@@ -50,7 +50,7 @@ Paste the worker contract into every worker brief so isolated or cloud workers f
 | Questions | Documents minor judgment calls in the PR body; escalates only vision, billing, or irreversible gates |
 | Repo rules | Follows `AGENTS.md` and `CLAUDE.md`. Never pushes to `main`, force-pushes, or commits secrets |
 | Findings | Files bugs or ideas immediately after checking for duplicates (or lists them in `To card`) |
-| Pushes | Opens a draft PR early, runs targeted tests before every push, and avoids half-finished pushes |
+| Pushes | Opens a draft PR immediately (`gh pr create --draft` or REST `-F draft=true`), runs targeted tests before every push, avoids half-finished pushes, and marks ready only after checks pass |
 | Done when | Stops at the ready PR once brief criteria pass; never approves or merges its own PR |
 
 | Check once, before Show and go | Passes when |

@@ -1,171 +1,30 @@
 {
-  "comment": "The 18 pages of a Code Project: each scores Quality, Speed and Consumption from its tabs' metrics (targets/code-project-*.json) and has one process map (maps/<map>.json). The Usage tab has no page yet. tests/pages.test.mjs keeps this file and the pack in step.",
+  "comment": "The 4 collector-backed Code Project pages: each scores Quality, Speed and Consumption from live metrics in targets/code-project-*.json and names one process map (maps/<map>.json). tests/pages.test.mjs keeps this index and the pack aligned.",
   "pages": [
     {
-      "id": "overview",
-      "icon": "🛰️",
-      "name": "Overview and threads",
+      "id": "threads",
+      "icon": "\ud83d\udef0\ufe0f",
+      "name": "Threads and Attribution",
       "tabs": [
-        "cp-conversation",
         "cp-threads"
       ],
       "map": "project",
       "metrics": {
         "quality": [
-          "cp_conversation.card_share",
           "cp_threads.attributed_share"
         ],
         "speed": [
-          "cp_conversation.minutes_to_thread",
           "cp_threads.first_green_minutes"
         ],
         "consumption": [
-          "cp_conversation.coordinator_token_share",
-          "cp_threads.threads_per_pr",
           "cp_threads.largest_thread_token_share"
         ]
       }
     },
     {
-      "id": "context",
-      "icon": "📎",
-      "name": "Context",
-      "tabs": [
-        "cp-context"
-      ],
-      "map": "context",
-      "metrics": {
-        "quality": [
-          "cp_context.stale_copies"
-        ],
-        "speed": [
-          "cp_context.first_read_share"
-        ],
-        "consumption": [
-          "cp_context.context_tokens"
-        ]
-      }
-    },
-    {
-      "id": "general",
-      "icon": "⚙️",
-      "name": "General and Advanced",
-      "tabs": [
-        "cp-general"
-      ],
-      "map": "decide",
-      "metrics": {
-        "quality": [
-          "cp_general.model_fit_share",
-          "cp_general.settings_gaps"
-        ],
-        "speed": [
-          "cp_general.high_effort_share"
-        ],
-        "consumption": [
-          "cp_general.above_default_share"
-        ]
-      }
-    },
-    {
-      "id": "memory",
-      "icon": "🧠",
-      "name": "Memory",
-      "tabs": [
-        "cp-memory"
-      ],
-      "map": "guard",
-      "metrics": {
-        "quality": [
-          "cp_memory.stale_notes"
-        ],
-        "speed": [
-          "cp_memory.repeat_questions"
-        ],
-        "consumption": [
-          "cp_memory.start_tokens"
-        ]
-      }
-    },
-    {
-      "id": "environment",
-      "icon": "🌩️",
-      "name": "Environment",
-      "tabs": [
-        "cp-environment",
-        "cp-network-access",
-        "cp-network-secrets",
-        "cp-setup-script"
-      ],
-      "map": "setup-check",
-      "metrics": {
-        "quality": [
-          "cp_network_access.blocked_hosts",
-          "cp_network_secrets.secrets_in_logs",
-          "cp_setup_script.smoke_failures",
-          "cp_environment.keys_in_variables",
-          "cp_environment.environment_gaps"
-        ],
-        "speed": [
-          "cp_network_access.first_fetch_seconds",
-          "cp_network_secrets.key_reprompts",
-          "cp_setup_script.script_seconds",
-          "cp_environment.thread_start_seconds"
-        ],
-        "consumption": [
-          "cp_network_access.unused_hosts",
-          "cp_network_secrets.unused_keys",
-          "cp_setup_script.cache_hit_share",
-          "cp_environment.failed_servers"
-        ]
-      }
-    },
-    {
-      "id": "scheduled-tasks",
-      "icon": "⏰",
-      "name": "Scheduled tasks",
-      "tabs": [
-        "cp-scheduled-tasks"
-      ],
-      "map": "scheduled-task",
-      "metrics": {
-        "quality": [
-          "cp_scheduled_tasks.last_run_ok_share",
-          "cp_scheduled_tasks.task_failures"
-        ],
-        "speed": [
-          "cp_scheduled_tasks.on_time_share",
-          "cp_scheduled_tasks.hours_since_last_run"
-        ],
-        "consumption": [
-          "cp_scheduled_tasks.connectors_per_task"
-        ]
-      }
-    },
-    {
-      "id": "local-threads",
-      "icon": "💻",
-      "name": "Threads on your computer",
-      "tabs": [
-        "cp-work-locally"
-      ],
-      "map": "local-thread",
-      "metrics": {
-        "quality": [
-          "cp_work_locally.unclean_ends"
-        ],
-        "speed": [
-          "cp_work_locally.first_command_minutes"
-        ],
-        "consumption": [
-          "cp_work_locally.folder_context_tokens"
-        ]
-      }
-    },
-    {
-      "id": "pull-requests",
-      "icon": "🔀",
-      "name": "Pull requests and auto-fix",
+      "id": "pr-auto-fix",
+      "icon": "\ud83d\udd00",
+      "name": "Pull Requests and Auto-Fix",
       "tabs": [
         "cp-pr-auto-fix"
       ],
@@ -183,206 +42,61 @@
       }
     },
     {
-      "id": "connectors",
-      "icon": "🔌",
-      "name": "Connectors",
+      "id": "workspace",
+      "icon": "\u2699\ufe0f",
+      "name": "Workspace, Environment and Tasks",
       "tabs": [
-        "cp-connectors"
+        "cp-general",
+        "cp-environment",
+        "cp-work-locally",
+        "cp-scheduled-tasks"
       ],
-      "map": "connectors",
+      "map": "setup",
       "metrics": {
         "quality": [
-          "cp_connectors.incomplete_sign_ins"
+          "cp_general.settings_gaps",
+          "cp_environment.environment_gaps",
+          "cp_scheduled_tasks.task_failures"
         ],
         "speed": [
-          "cp_connectors.connect_seconds"
+          "cp_general.high_effort_share",
+          "cp_environment.thread_start_seconds",
+          "cp_work_locally.first_command_minutes",
+          "cp_scheduled_tasks.hours_since_last_run"
         ],
         "consumption": [
-          "cp_connectors.connector_tool_tokens"
+          "cp_general.above_default_share",
+          "cp_environment.failed_servers",
+          "cp_work_locally.folder_context_tokens"
         ]
       }
     },
     {
-      "id": "plugins",
-      "icon": "🧩",
-      "name": "Plugins",
+      "id": "context-memory",
+      "icon": "\ud83e\udde0",
+      "name": "Context, Memory, Hooks and Skills",
       "tabs": [
+        "cp-context",
+        "cp-memory",
+        "cp-hooks",
         "cp-plugins",
-        "cp-extensions"
-      ],
-      "map": "plugins",
-      "metrics": {
-        "quality": [
-          "cp_plugins.unverified_sets_on",
-          "cp_extensions.unknown_provenance"
-        ],
-        "speed": [
-          "cp_plugins.plugin_load_seconds",
-          "cp_extensions.tools_ready_seconds"
-        ],
-        "consumption": [
-          "cp_plugins.plugin_skill_tokens",
-          "cp_extensions.tool_list_tokens"
-        ]
-      }
-    },
-    {
-      "id": "skills",
-      "icon": "📚",
-      "name": "Skills",
-      "tabs": [
         "cp-skills"
       ],
-      "map": "skills",
+      "map": "memory",
       "metrics": {
         "quality": [
-          "cp_skills.fired_when_due_share"
-        ],
-        "speed": [
-          "cp_skills.skill_first_try_share"
-        ],
-        "consumption": [
-          "cp_skills.skill_listing_tokens"
-        ]
-      }
-    },
-    {
-      "id": "subagents",
-      "icon": "🤖",
-      "name": "Subagents",
-      "tabs": [
-        "cp-subagents"
-      ],
-      "map": "subagents",
-      "metrics": {
-        "quality": [
-          "cp_subagents.reviewer_real_share"
-        ],
-        "speed": [
-          "cp_subagents.explorer_one_pass_share"
-        ],
-        "consumption": [
-          "cp_subagents.small_model_share"
-        ]
-      }
-    },
-    {
-      "id": "hooks",
-      "icon": "🪝",
-      "name": "Hooks",
-      "tabs": [
-        "cp-hooks"
-      ],
-      "map": "hooks",
-      "metrics": {
-        "quality": [
+          "cp_memory.stale_notes",
           "cp_hooks.unsafe_hooks"
         ],
         "speed": [
           "cp_hooks.hook_ms"
         ],
         "consumption": [
-          "cp_hooks.hook_text_tokens"
-        ]
-      }
-    },
-    {
-      "id": "notifications",
-      "icon": "🔔",
-      "name": "Notifications",
-      "tabs": [
-        "cp-notifications"
-      ],
-      "map": "notifications",
-      "metrics": {
-        "quality": [
-          "cp_notifications.needed_alert_share"
-        ],
-        "speed": [
-          "cp_notifications.oldest_waiting_hours"
-        ],
-        "consumption": [
-          "cp_notifications.alerts_per_day"
-        ]
-      }
-    },
-    {
-      "id": "library",
-      "icon": "📚",
-      "name": "Library and artifacts",
-      "tabs": [
-        "cp-library"
-      ],
-      "map": "library",
-      "metrics": {
-        "quality": [
-          "cp_library.current_share"
-        ],
-        "speed": [
-          "cp_library.publish_minutes"
-        ],
-        "consumption": [
-          "cp_library.api_requests_per_read"
-        ]
-      }
-    },
-    {
-      "id": "newer-features",
-      "icon": "🆕",
-      "name": "Newer features",
-      "tabs": [
-        "cp-newer-features"
-      ],
-      "map": "newer-features",
-      "metrics": {
-        "quality": [
-          "cp_newer_features.nudged_threads"
-        ],
-        "speed": [
-          "cp_newer_features.finish_share"
-        ],
-        "consumption": [
-          "cp_newer_features.prompts_per_thread"
-        ]
-      }
-    },
-    {
-      "id": "allow-card",
-      "icon": "🛡️",
-      "name": "Allow cards",
-      "tabs": [
-        "cp-allow-card"
-      ],
-      "map": "allow-card",
-      "metrics": {
-        "quality": [
-          "cp_allow_card.shared_folder_threads"
-        ],
-        "speed": [
-          "cp_allow_card.card_wait_minutes"
-        ],
-        "consumption": [
-          "cp_allow_card.prompts_per_thread"
-        ]
-      }
-    },
-    {
-      "id": "projects-list",
-      "icon": "🧭",
-      "name": "Projects list",
-      "tabs": [
-        "cp-projects-list"
-      ],
-      "map": "projects-list",
-      "metrics": {
-        "quality": [
-          "cp_projects_list.loose_sessions"
-        ],
-        "speed": [
-          "cp_projects_list.clicks_to_waiting_thread"
-        ],
-        "consumption": [
-          "cp_projects_list.idle_active_projects"
+          "cp_context.context_tokens",
+          "cp_memory.start_tokens",
+          "cp_hooks.hook_text_tokens",
+          "cp_plugins.plugin_skill_tokens",
+          "cp_skills.skill_listing_tokens"
         ]
       }
     }

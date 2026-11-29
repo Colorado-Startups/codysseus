@@ -1,84 +1,85 @@
 {
- "id": "setup",
- "name": "Setup",
- "why": "The project settings a cloud thread starts on, each lane held to one metric",
- "ideal": "The project starts every thread on the right model, a clean environment and a narrow network, with no key in sight.",
- "sources": [
-  {
-   "title": "Claude Code Docs: Configure cloud environments",
-   "url": "https://code.claude.com/docs/en/cloud-environments",
-   "date": "2026-11-26"
-  },
-  {
-   "title": "Claude Code Docs: Let Claude coordinate ongoing work with Projects",
-   "url": "https://code.claude.com/docs/en/claude-projects",
-   "date": "2026-11-26"
-  }
- ],
- "critical_path": [
-  "general",
-  "work-locally"
- ],
- "steps": [
-  {
-   "id": "general",
-   "name": "General",
-   "tools": [
-    "General"
-   ],
-   "rule": "The thread model and effort fit the task: the default for build work, a smaller model for docs and lint.",
-   "rule_ref": "https://code.claude.com/docs/en/claude-projects",
-   "metric": "cp_general.model_fit_share"
-  },
-  {
-   "id": "environment",
-   "name": "Environment",
-   "tools": [
-    "Environment"
-   ],
-   "rule": "The cloud environment holds no key in a variable, and a thread starts fast on it.",
-   "rule_ref": "https://code.claude.com/docs/en/cloud-environments",
-   "metric": "cp_environment.thread_start_seconds"
-  },
-  {
-   "id": "network-access",
-   "name": "Network",
-   "tools": [
-    "Network access"
-   ],
-   "rule": "No thread hits a blocked host, and the allow list holds only hosts a thread uses.",
-   "rule_ref": "https://code.claude.com/docs/en/cloud-environments",
-   "metric": "cp_network_access.unused_hosts"
-  },
-  {
-   "id": "network-secrets",
-   "name": "Secrets",
-   "tools": [
-    "Network secrets"
-   ],
-   "rule": "No secret appears in a log or a file, and a thread never asks for a key twice.",
-   "rule_ref": "https://code.claude.com/docs/en/cloud-environments",
-   "metric": "cp_network_secrets.secrets_in_logs"
-  },
-  {
-   "id": "setup-script",
-   "name": "Script",
-   "tools": [
-    "Setup script"
-   ],
-   "rule": "The setup script passes its smoke test, adds little time and hits its cache.",
-   "rule_ref": "https://code.claude.com/docs/en/cloud-environments",
-   "metric": "cp_setup_script.script_seconds"
-  },
-  {
-   "id": "work-locally",
-   "name": "Local",
-   "tools": [
-    "Work locally"
-   ],
-   "rule": "A local thread ends with its work committed and pushed.",
-   "rule_ref": "https://code.claude.com/docs/en/claude-projects",
-   "metric": "cp_work_locally.unclean_ends"
-  }
- ]
+  "id": "setup",
+  "name": "Setup",
+  "why": "The workspace, environment and local session settings a thread starts on, each held to one metric",
+  "ideal": "A thread starts fast with verified settings, clean environment checks, healthy MCP servers, and local command readiness.",
+  "sources": [
+    {
+      "title": "Claude Code Docs: Configure cloud environments",
+      "url": "https://code.claude.com/docs/en/cloud-environments",
+      "date": "2026-11-26"
+    },
+    {
+      "title": "Claude Code Docs: Let Claude coordinate ongoing work with Projects",
+      "url": "https://code.claude.com/docs/en/claude-projects",
+      "date": "2026-11-26"
+    }
+  ],
+  "critical_path": [
+    "general-gaps",
+    "thread-start",
+    "work-locally"
+  ],
+  "steps": [
+    {
+      "id": "general-gaps",
+      "name": "General",
+      "tools": [
+        "General"
+      ],
+      "rule": "Every workspace setting matches its expected value.",
+      "rule_ref": "https://code.claude.com/docs/en/claude-projects",
+      "metric": "cp_general.settings_gaps"
+    },
+    {
+      "id": "environment-gaps",
+      "name": "Environment",
+      "tools": [
+        "Environment"
+      ],
+      "rule": "The cloud or workspace environment holds every required tool and host.",
+      "rule_ref": "https://code.claude.com/docs/en/cloud-environments",
+      "metric": "cp_environment.environment_gaps"
+    },
+    {
+      "id": "thread-start",
+      "name": "Start",
+      "tools": [
+        "Environment"
+      ],
+      "rule": "A session reaches its first tool call in seconds.",
+      "rule_ref": "https://code.claude.com/docs/en/cloud-environments",
+      "metric": "cp_environment.thread_start_seconds"
+    },
+    {
+      "id": "work-locally",
+      "name": "Local command",
+      "tools": [
+        "Work locally"
+      ],
+      "rule": "A local thread runs its first verification command fast.",
+      "rule_ref": "https://code.claude.com/docs/en/claude-projects",
+      "metric": "cp_work_locally.first_command_minutes"
+    },
+    {
+      "id": "above-default",
+      "name": "Model fit",
+      "tools": [
+        "General"
+      ],
+      "rule": "Routine tasks stay on the default model tier without over-spending.",
+      "rule_ref": "https://code.claude.com/docs/en/claude-projects",
+      "metric": "cp_general.above_default_share"
+    },
+    {
+      "id": "failed-servers",
+      "name": "Servers",
+      "tools": [
+        "Environment"
+      ],
+      "rule": "Every configured MCP server connects cleanly at session start.",
+      "rule_ref": "https://code.claude.com/docs/en/mcp",
+      "metric": "cp_environment.failed_servers"
+    }
+  ]
 }

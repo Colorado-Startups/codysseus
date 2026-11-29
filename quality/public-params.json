@@ -23,6 +23,11 @@
     "tools.adopters_latest_share",
     "tools.latest_dependency_pr_ci_minutes"
   ],
+  "repo_params": {
+    "visibility.private_public_pages": {
+      "org_domains": ["coloradostartups.org"]
+    }
+  },
   "params_for": {
     "ci.latest_flow": {
       "api_reserve": 500

@@ -21,16 +21,6 @@
   ],
   "steps": [
     {
-      "id": "ask",
-      "name": "Ask",
-      "tools": [
-        "Conversation"
-      ],
-      "rule": "A question for the owner goes out as one decision card.",
-      "rule_ref": "https://code.claude.com/docs/en/claude-projects",
-      "metric": "cp_conversation.card_share"
-    },
-    {
       "id": "write",
       "name": "Write",
       "tools": [
@@ -51,24 +41,24 @@
       "metric": "cp_memory.start_tokens"
     },
     {
-      "id": "start",
-      "name": "Start",
-      "tools": [
-        "Conversation"
-      ],
-      "rule": "A thread starts within minutes of the owner's message.",
-      "rule_ref": "https://code.claude.com/docs/en/claude-projects",
-      "metric": "cp_conversation.minutes_to_thread"
-    },
-    {
-      "id": "recall",
-      "name": "Recall",
+      "id": "stale",
+      "name": "Fresh notes",
       "tools": [
         "Memory"
       ],
-      "rule": "A thread never asks what memory already says.",
+      "rule": "Memory notes stay current against recent repo state.",
       "rule_ref": "https://code.claude.com/docs/en/memory",
-      "metric": "cp_memory.repeat_questions"
+      "metric": "cp_memory.stale_notes"
+    },
+    {
+      "id": "start",
+      "name": "Green start",
+      "tools": [
+        "Threads"
+      ],
+      "rule": "A branch reaches its first green CI commit quickly.",
+      "rule_ref": "https://code.claude.com/docs/en/claude-projects",
+      "metric": "cp_threads.first_green_minutes"
     }
   ]
 }
