@@ -37,5 +37,22 @@
   ],
   "targets": "targets",
   "collectors": "collectors",
-  "ideals": "ideals"
+  "ideals": "ideals",
+  "issue_sync": {
+    "project": 12,
+    "label": "quality",
+    "quick": [
+      "docs.broken_links",
+      "docs.dead_paths",
+      "docs.dated_figures",
+      "docs.unmapped",
+      "security.dependabot_open",
+      "security.code_scanning_open",
+      "security.secret_scanning_open"
+    ],
+    "waiting": [
+      "cp_threads.attributed_share",
+      "code_project.draft_first_share"
+    ]
+  }
 }
