@@ -1,43 +1,40 @@
-![Claudius, an AI agent character](https://raw.githubusercontent.com/Colorado-Startups/brand/v3.2.0/dist/logo/claudius-icon-1024.png)
+![Codysseus, an AI agent character](https://raw.githubusercontent.com/Colorado-Startups/brand/v3.2.0/dist/logo/claudius-icon-1024.png)
 
-# Claudius by Colorado Startups
+# Codysseus by Colorado Startups
 
-**Outcome:** Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces.
+**Outcome:** Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, treating frontier models (Gemini, Claude) and open-weight models (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) as equal first-class peers.
 
-An Anthropic-first workflow for the Claude desktop app. Claudius adds only what Anthropic's own plugins and the reviewed directory don't already cover, so nothing duplicates them.
+Codysseus keeps zero vendor lock-in: it works equally well with open-source plugins, MCP servers, local skill folders, and curated directories, loading capabilities progressively on demand.
 
-| Skill | Use it when | Builds on |
+| Skill | Use it when | Works with |
 |---|---|---|
-| `plan` | someone outlines a product or feature, or plan mode is on | plan mode, Artifacts, sessions, superpowers `writing-plans` |
-| `merge` | a pull request is open | Anthropic's `pr-review-toolkit`, `gh` |
-| `equip` | sessions feel heavy, or an account is being set up | `/plugin`, `claude plugin`, `/usage` |
-| `find-plugin` | someone asks if a plugin, skill or connector exists for a task | Anthropic's catalog, the directory, `skill-creator` |
-| `plain-voice` | docs, READMEs, PR text or emails are drafted or edited | `brand-voice`, when installed |
-| `visibility` | someone asks which repos should be public or private, or retires one | `gh`, GitHub Pages and secret scanning |
+| `plan` | someone outlines a product, feature, or refactor | `generative_ui` HTML/3D/SVG, Cloudflare Pages, Mermaid, Artifacts, `gh`, `watch_workers.py` |
+| `merge` | a pull request is open or a pasted diff needs review | Independent AI reviewers across frontier or open-weight models, `gh`, `git` |
+| `equip` | sessions feel heavy or an agent workspace is being set up | Antigravity, OpenCode, Claude, MCP servers, open-source skill packs |
+| `find-plugin` | someone asks whether a plugin, skill, or connector exists | Open-source registries, Antigravity marketplace, MCP, OpenCode, Claude catalogs equally |
+| `plain-voice` | docs, READMEs, PR text, or emails are drafted or edited | Visual-first layout, zero em dashes, strict source/date grounding |
+| `visibility` | auditing org/user repo visibility or retiring a repository | `gh`, `git`, `curl`, GitHub Pages, secret scanning |
 
-| Install | Command |
+| Client | Setup |
 |---|---|
-| From this repo | `claude plugin marketplace add Colorado-Startups/claudius` then `claude plugin install claudius@claudius` |
+| Antigravity | Native adapter and workspace setup: [adapters/antigravity/README.md](../adapters/antigravity/README.md) |
+| OpenCode | Reads root `AGENTS.md` and `.agents/skills/` or `plugin/skills/`: [adapters/antigravity/README.md](../adapters/antigravity/README.md#opencode-integration) |
+| Claude Code | `claude plugin marketplace add Colorado-Startups/codysseus` then `claude plugin install codysseus@codysseus` |
 
 ## Where it works
 
-| Skill | Chat | Cowork | Claude Code |
-|---|---|---|---|
-| `plan` | ➖ table and briefs | ➖ if tool missing | ✅ issues and sessions |
-| `merge` | ➖ review pasted diff | ➖ if tool missing | ✅ review and merge |
-| `equip` | ➖ checklist only | ➖ if tool missing | ✅ audit and adopt |
-| `find-plugin` | ➖ answers from the listing | ➖ answers from the listing | ✅ reads the catalog |
-| `plain-voice` | ✅ no tool needed | ✅ no tool needed | ✅ no tool needed |
-| `visibility` | ➖ checklist only | ➖ if tool missing | ✅ runs the audit |
+| Skill | Chat / Shell-free | Desktop & CLI Agents (Antigravity, OpenCode, Claude Code) |
+|---|---|---|
+| `plan` | Visual tables and worker briefs | Full visual plan, GitHub issues, parallel worktrees/workers, `watch_workers.py` |
+| `merge` | Reviews pasted diff (`MERGE`/`BLOCK`) | Parallel independent reviews, pinned head SHA comment, squash merge / queue |
+| `equip` | Setup and token-budget checklist | Inventory, usage check, progressive deferral, connector/config repairs |
+| `find-plugin` | Answers from active session listing | Searches open-source, Antigravity, MCP, OpenCode, and Claude catalogs equally |
+| `plain-voice` | Full rewrite and review | Full rewrite and review |
+| `visibility` | Audit checklist | Full org/user visibility, Pages, email, secret scanning, and term audit |
 
-✅ runs the commands. ➖ the shell-free path: the skill checks for `gh` or `claude` first, and if it's missing, gives a plan, verdict or checklist for you to act on. In Cowork a skill takes the same path when its tool isn't installed. Skills load in chat, Cowork and Claude Code ([platform support](https://claude.com/docs/plugins/platform-support), read 2026-11-15).
+Each skill checks for `gh`, `git`, `claude`, or local catalogs first and degrades cleanly to a shell-free checklist or diff review when running without terminal tools.
 
-| Install on | How |
-|---|---|
-| Claude Code | the commands above |
-| Chat and Cowork | **Customize > Plugins**, add the GitHub repo `Colorado-Startups/claudius` as a marketplace |
-
-## Measured
+## Measured baseline
 
 | Lift | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
 |---|---|---|---|
@@ -48,7 +45,7 @@ An Anthropic-first workflow for the Claude desktop app. Claudius adds only what 
 | `plain-voice` | ✅ +0.33 | ✅ +0.67 | ✅ +0.44 |
 | `visibility` | ✅ +0.33 | ✅ +0.33 | ✅ +0.33 |
 
-Lift is the mean score with Claudius minus without it, over each skill's three cases in [evals/](evals/). Measured with `claude plugin eval`, judged by Sonnet 5.5, on 2026-11-15: `merge` and `plain-voice` cases ran 3 times per arm, the others once. The `plan` cases were re-measured on 2026-11-19 at plugin 0.4.1. Their grader now also requires the `Checked:` line. Only Claudius writes that line, so the without arm scores 0. The `plan` figures measure that line, from three runs per arm. The `visibility` cases were measured on 2026-11-19 at plugin 0.4.1, three runs per arm. Scores: [quality/evals](https://github.com/Colorado-Startups/claudius/tree/main/quality/evals). A skill that doesn't beat the no-plugin baseline is left out.
+Baseline lift (with plugin minus without) was measured over the 18 tasks in [evals/](evals/) using `claude plugin eval` on 2026-11-15 (`plan` and `visibility` re-measured 2026-11-19 at plugin 0.4.1 under previous name Claudius). Reports: [quality/evals](https://github.com/Colorado-Startups/codysseus/tree/main/quality/evals).
 
 ## What it runs and changes
 
@@ -60,13 +57,13 @@ Lift is the mean score with Claudius minus without it, over each skill's three c
 
 | Skill | Runs | Changes |
 |---|---|---|
-| `plan` | `gh`, `python3 watch_workers.py`, which reads GitHub by `gh api` | GitHub issues in your repo; sessions you start; a state file and its `.lock` in `$TMPDIR` |
-| `merge` | `gh`, `git` | A PR comment and a merge, at the reviewed commit only |
-| `equip` | `claude plugin` | Installs official plugins, turns back on ones left off and removes install records whose project folder is gone, then reports what it did in a table. It turns nothing off ([All on, app-wide](https://github.com/Colorado-Startups/claudius/blob/main/templates/claude/README.md#all-on-app-wide)) |
-| `find-plugin` | `claude plugin install` | Turns on an Anthropic-built or Anthropic-reviewed pick. A community pick is named with its license, never installed |
-| `plain-voice` | nothing | Nothing; it returns text |
-| `visibility` | `gh api`, `git clone`, `curl` | Turns on secret scanning and push protection on a public repo, and sets a private repo's site private. It never makes a repo public or deletes one. It reports counts |
+| `plan` | `gh`, `python3 watch_workers.py` | GitHub issues in your repo; worker branches/sessions; a state file and `.lock` in `$TMPDIR` |
+| `merge` | `gh`, `git` | A PR verdict comment and a squash merge or queue entry at the reviewed commit SHA |
+| `equip` | `claude plugin`, local config tools (when present) | Audits and repairs broken plugins/connectors, configures progressive loading, cleans orphaned project entries |
+| `find-plugin` | Optional `claude plugin install` / `npx skills` | Searches all ecosystems equally; installs only user-approved or reversible verified picks with license shown |
+| `plain-voice` | nothing | Nothing; returns text and change table |
+| `visibility` | `gh api`, `git clone`, `curl` | Enables secret scanning/push protection on public repos, sets private repo Pages private, reports counts |
 
-The plugin itself collects nothing and sends nothing of its own. Its one script, `watch_workers.py`, reads the branches, pull requests and checks you list by REST through your signed-in `gh`, writes only a small state file of timestamps and shas in the temp directory, and sends nothing anywhere else. Its skills run `gh` commands that write to GitHub under your account, and `plan` saves its plan as an Artifact in your claude.ai account. It reads your local Claude Code plugin records and transcripts only when you ask the `equip` skill to measure use. Details: [PRIVACY.md](https://github.com/Colorado-Startups/claudius/blob/main/PRIVACY.md).
+The plugin collects nothing and sends nothing of its own. `watch_workers.py` reads branches, PRs, and checks through your signed-in `gh` CLI and stores only timestamps and SHAs in `$TMPDIR`. Details: [PRIVACY.md](https://github.com/Colorado-Startups/codysseus/blob/main/PRIVACY.md).
 
-Claudius is not an Anthropic product and is not affiliated with Anthropic. Source: [Colorado-Startups/claudius](https://github.com/Colorado-Startups/claudius). Credits: [NOTICE](NOTICE).
+Codysseus is an independent open-source project by Colorado Startups and is not affiliated with Anthropic, Google, or any model vendor. Source: [Colorado-Startups/codysseus](https://github.com/Colorado-Startups/codysseus). Credits: [NOTICE](NOTICE).

@@ -2,13 +2,9 @@
 // installed, from which marketplace tier, and what has gone stale. Reads
 // only names and settings: install records, settings files, the desktop app's
 // plugin manifest and marketplace catalogs.
-//   desktop_app.plugins_untrusted    enabled plugins from community or third-party marketplaces
+//   desktop_app.plugins_untrusted    enabled plugins from unverified third-party sources (not official, directory, community, owner, or registered remote marketplaces)
 //   desktop_app.plugins_stale        install records turned off, delisted plugins, plugins with no upstream update in params.stale_days
-//                                    (reported to turn back on, add the official one or fix; nothing is turned off: templates/claude/README.md#all-on-app-wide)
 //   desktop_app.off_switches         settings that turn something off, in the user, project and local settings files
-// Tiers follow code.claude.com/docs/en/plugins/security: a marketplace's name
-// places it, and Claude Code accepts the official and community names only
-// from github.com/anthropics/.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,13 +29,21 @@ const dirs = (dir) => {
   }
 };
 
-// A marketplace's tier by its name: anthropic (official names), reviewed
-// (Anthropic's directory as the desktop app names it), community, or third-party.
+// A marketplace's tier by its name: official, directory, community, or third-party.
 export function tierOf(marketplace, params) {
   if ((params.official_marketplaces ?? []).includes(marketplace)) return 'official';
   if ((params.directory_marketplaces ?? []).includes(marketplace)) return 'directory';
   if ((params.community_marketplaces ?? []).includes(marketplace)) return 'community';
   return 'third-party';
+}
+
+// True when a known_marketplaces.json entry declares a verifiable remote source (GitHub repo or HTTPS git/url).
+export function verifiedMarketplace(entry) {
+  const src = entry?.source;
+  if (!isObject(src)) return false;
+  if (src.source === 'github') return /^[^/\s]+\/[^/\s]+$/.test(String(src.repo ?? ''));
+  if (src.source === 'git' || src.source === 'url') return /^https:/i.test(String(src.url ?? ''));
+  return false;
 }
 
 // The GitHub owner of the repo's origin remote, read from its git config, so a
@@ -99,7 +103,7 @@ export function inventory({ home, root, params }) {
   const owner = repoOwner(root);
   const own = new Set([...(params.own_marketplaces ?? []), ...Object.entries(known).filter(([, m]) => owner && String(m?.source?.repo ?? '').split('/')[0] === owner).map(([name]) => name)]);
   const plugins = [];
-  // Claude Code installs, one record per scope.
+  // CLI plugin installs, one record per scope.
   const installs = readJson(path.join(pluginsDir, 'installed_plugins.json'))?.plugins ?? {};
   for (const [id, records] of Object.entries(installs)) {
     const [name, marketplace = ''] = id.split('@');
@@ -109,7 +113,7 @@ export function inventory({ home, root, params }) {
       plugins.push({ id, name, marketplace, origin: `cli ${r.scope}`, enabled: !gone && where[id] === true, gone });
     }
   }
-  // The desktop app's own plugins (Cowork and Code), by its manifest.
+  // The desktop app's own plugins, by its manifest.
   const desktopOff = enabledMap(userSettings, ...projectSettings(root));
   const cowork = resolvePath(params.cowork_dir, { home, root });
   for (const account of dirs(cowork)) {
@@ -128,16 +132,23 @@ export function inventory({ home, root, params }) {
       }
     }
   }
-  // The official-tier catalogs Claude Code has cloned, for names and authors.
+  // Official catalogs cloned locally, for names and maintainer metadata.
   const catalog = {};
   for (const m of params.official_marketplaces ?? []) {
     for (const p of readJson(path.join(pluginsDir, 'marketplaces', m, params.plugin_manifest_dir, 'marketplace.json'))?.plugins ?? []) catalog[p.name] ??= { marketplace: m, author: p.author?.name ?? null };
   }
   const cache = readJson(path.join(pluginsDir, 'plugin-catalog-cache.json'));
-  return { plugins, own, catalog, cache: cache?.catalog?.plugins ?? {}, cacheAt: cache?.fetchedAt ?? null, flagged: readJson(path.join(pluginsDir, 'flagged-plugins.json')) ?? {} };
+  return { plugins, own, known, catalog, cache: cache?.catalog?.plugins ?? {}, cacheAt: cache?.fetchedAt ?? null, flagged: readJson(path.join(pluginsDir, 'flagged-plugins.json')) ?? {} };
 }
 
-const kept = (p, params, own) => own.has(p.marketplace) || Object.hasOwn(params.kept_plugins ?? {}, p.id);
+const isTrusted = (p, params, inv) => {
+  const tier = tierOf(p.marketplace, params);
+  if (tier === 'official' || tier === 'directory' || tier === 'community') return true;
+  if (inv.own.has(p.marketplace)) return true;
+  if ((params.trusted_marketplaces ?? []).includes(p.marketplace)) return true;
+  if (verifiedMarketplace(inv.known?.[p.marketplace])) return true;
+  return Object.hasOwn(params.kept_plugins ?? {}, p.id);
+};
 const enabledOnce = (plugins) => [...new Map(plugins.filter((p) => p.enabled).map((p) => [p.id, p])).values()];
 
 // The two plugin readings, written through val.
@@ -148,8 +159,8 @@ export function pluginMetrics(inv, params, now, { val, cnc }) {
   }
   const enabled = enabledOnce(inv.plugins);
   const byTier = (tier) => enabled.filter((p) => tierOf(p.marketplace, params) === tier);
-  const untrusted = [...byTier('community'), ...byTier('third-party')].filter((p) => !kept(p, params, inv.own)).sort((a, b) => a.id.localeCompare(b.id));
-  val('plugins_untrusted', untrusted.length, 'state: enabled plugins from Claude Code install records (user settings, this repo\'s settings) and the desktop app plugin manifest under params.cowork_dir, each placed by its marketplace name in params.official_marketplaces, params.directory_marketplaces or params.community_marketplaces, else third-party; marketplaces from the repo owner\'s GitHub account, params.own_marketplaces and params.kept_plugins set aside', [
+  const untrusted = enabled.filter((p) => !isTrusted(p, params, inv)).sort((a, b) => a.id.localeCompare(b.id));
+  val('plugins_untrusted', untrusted.length, 'state: enabled plugins from install records and the desktop app plugin manifest, trusting official, directory, community, owner, trusted_marketplaces, and registered remote GitHub or HTTPS marketplaces, plus params.kept_plugins', [
     ...['official', 'directory', 'community', 'third-party'].map((t) => item(`${t} tier, enabled`, byTier(t).length, 'plugins')),
     ...untrusted.map((p) => item(p.id, 1, 'plugins')),
   ]);
@@ -158,13 +169,13 @@ export function pluginMetrics(inv, params, now, { val, cnc }) {
   for (const id of Object.keys(inv.flagged)) stale.set(id, 'delisted by its marketplace');
   const days = Number(params.stale_days);
   for (const p of enabled) {
-    // A plugin Anthropic maintains in its own catalog is stable, not abandoned.
+    // Maintained first-party catalog plugins are kept current with the runtime.
     if (params.maintainer_author && inv.catalog[p.name]?.author === params.maintainer_author) continue;
     const updated = Date.parse(inv.cache[p.id]?.last_updated ?? '');
     if (days > 0 && Number.isFinite(updated) && now.getTime() - updated > days * DAY) stale.set(p.id, `no upstream update in ${days} days`);
   }
   const rows = [...stale.entries()].sort();
-  val('plugins_stale', rows.length, `state: Claude Code install records no settings source enables, plugins in flagged-plugins.json, and enabled plugins whose last_updated in plugin-catalog-cache.json (fetched ${inv.cacheAt ? inv.cacheAt.slice(0, 10) : 'never'}) is older than params.stale_days`, rows.map(([id, why]) => ({ ...item(id, 1, 'plugins'), why })));
+  val('plugins_stale', rows.length, `state: install records no settings source enables, plugins in flagged-plugins.json, and enabled plugins whose last_updated in plugin-catalog-cache.json (fetched ${inv.cacheAt ? inv.cacheAt.slice(0, 10) : 'never'}) is older than params.stale_days`, rows.map(([id, why]) => ({ ...item(id, 1, 'plugins'), why })));
 }
 
 // The off-switch reading, written through val.

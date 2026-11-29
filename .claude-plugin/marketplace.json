@@ -1,15 +1,15 @@
 {
-  "name": "claudius",
-  "description": "Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces.",
+  "name": "codysseus",
+  "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally.",
   "owner": {
     "name": "Colorado Startups",
     "url": "https://github.com/Colorado-Startups"
   },
   "plugins": [
     {
-      "name": "claudius",
+      "name": "codysseus",
       "source": "./plugin",
-      "description": "Claudius sets up the Claude desktop app as an autonomous, agentic system: you give the objective and the vision, and Claude plans, builds, reviews and merges on its own, asking you only about vision, billing, a one-way change or a step the platform forces."
+      "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally."
     }
   ]
 }
