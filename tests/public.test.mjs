@@ -34,7 +34,12 @@ test('public: each metric that needs local files is dropped but the repo-file on
   assert.equal(dropped.length, local.size - pub.ids.filter((id) => local.has(id)).length, 'every local-files id but the ones that read repo files');
   const files = readdirSync(join(ROOT, 'targets')).filter((f) => f.endsWith('.json')).sort();
   assert.deepEqual(readdirSync(join(root, 'quality', 'public', 'targets')).sort(), [...files, DROPS].sort(), 'every targets file, so no collector runs without its targets, and the drops');
-  assert.deepEqual(read(join(root, 'quality', 'public', 'targets', DROPS)), [...pub.drop.map((id) => ({ id, drop: true })), ...Object.entries(pub.params_for ?? {}).map(([id, params]) => ({ id, params }))]);
+  assert.deepEqual(read(join(root, 'quality', 'public', 'targets', DROPS)), [
+    ...pub.drop.map((id) => ({ id, drop: true })),
+    ...Object.entries(pub.params_for ?? {}).map(([id, params]) => ({ id, params })),
+    ...(pub.overrides ?? []),
+  ]);
+  assert.ok(read(join(root, 'quality', 'public', 'targets', DROPS)).some((o) => o.id === 'security.features_dollars_per_month' && o.goal === 49), 'security flat subscription override written to public drops');
   for (const f of files) {
     const mine = read(join(ROOT, 'targets', f));
     const scoped = mine.some((d) => pub.ids.includes(d.id));

@@ -116,6 +116,16 @@ jobs:
           engine=$(ls -d "$(dirname "$RUNNER_WORKSPACE")"/_actions/SoulCraft-Org/git-crafter/*/ 2>/dev/null | head -1)
           node quality/score-log.mjs "${engine%/}" --config quality/public/config.json || true
 
+      # Upgrades Codysseus's own Quality & Process HTML in quality/public/dist with 3D graphics, LTX-2.5 Hero motion,
+      # and interactive state charts without modifying Git Crafter or Compute Crafter. Re-runs the privacy gate.
+      - name: Enhance Codysseus Pages
+        run: node quality/enhance-pages.mjs --dist quality/public/dist --assets docs --run quality/public/data/latest.json
+
+      - name: Privacy gate (post-enhance)
+        env:
+          PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
+        run: node tests/privacy.mjs quality/public/data/latest.json quality/public/targets --dist quality/public/dist
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

@@ -28,7 +28,7 @@ Codysseus keeps zero vendor lock-in: it works equally well with open-source plug
 | Skill | Chat / Shell-free | Desktop & CLI Agents (Antigravity, OpenCode, Ollama, Zed, Goose, Claude Code) |
 |---|---|---|
 | `plan` | Visual tables and worker briefs | Full visual plan, GitHub issues, parallel worktrees/workers, `watch_workers.py` |
-| `merge` | Reviews pasted diff (`MERGE`/`BLOCK`) | Parallel independent reviews, pinned head SHA comment, squash merge / queue |
+| `merge` | Reviews pasted diff (`MERGE`/`BLOCK`) | Fresh independent review, correction check, pinned head SHA comment, squash merge / queue |
 | `equip` | Setup and token-budget checklist | Inventory, usage check, progressive deferral, connector/config repairs |
 | `find-plugin` | Answers from active session listing | Searches open-source, Antigravity, MCP, OpenCode, and Claude catalogs equally |
 | `plain-voice` | Full rewrite and review | Full rewrite and review |

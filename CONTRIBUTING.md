@@ -5,7 +5,7 @@ Thank you for helping. Every contribution takes the same path, and AI agents run
 ```mermaid
 flowchart LR
   I[Idea in Discussions] --> A[Issue] --> F[Fork and branch] --> PR[Pull request]
-  PR --> C[Checks after an approved run] --> R[Two AI reviews]
+  PR --> C[Checks after an approved run] --> R[One fresh AI review]
   R --> M{Paths}
   M -->|AI-mergeable| S[Squash merge]
   M -->|maintainer-only| B[Rebuilt with your credit]
@@ -43,7 +43,7 @@ node <git-crafter>/quality/collect.mjs --config quality/config.json --local   # 
 
 | Your PR changes | What happens |
 |---|---|
-| Only paths on `ai_mergeable` in [`tools/merge_policy.json`](tools/merge_policy.json), beside `tools/merge_policy.py` | An AI agent squash-merges it once the checks and both reviews pass |
+| Only paths on `ai_mergeable` in [`tools/merge_policy.json`](tools/merge_policy.json), beside `tools/merge_policy.py` | An AI agent squash-merges it once the checks and a fresh independent AI review pass |
 | Any other path: dependencies, build config, CI, hooks, gates, these docs | The orchestrator rebuilds it as its own PR with you as `Co-authored-by`. It links the new PR from yours |
 
-Check your paths first: `python3 -I tools/merge_policy.py --base origin/main`. An AI review is the approval. The agent merges once the checks and two separate reviews pass at the head commit. A fork's workflow run waits for a maintainer to approve it. It gets no secrets.
+Check your paths first: `python3 -I tools/merge_policy.py --base origin/main`. An AI review is the approval. The agent merges once the checks and one fresh independent review pass at the head commit (with any corrections verified). A fork's workflow run waits for a maintainer to approve it. It gets no secrets.

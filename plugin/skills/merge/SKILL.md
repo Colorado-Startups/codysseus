@@ -1,6 +1,6 @@
 ---
 name: merge
-description: Runs independent AI code reviews across frontier or open-weight models at a pinned head commit, posts MERGE or BLOCK verdicts, and squash-merges once CI passes. Use when reviewing or merging a pull request or pasted diff.
+description: Runs a fresh independent AI code review across frontier or open-weight models at a pinned head commit, posts MERGE or BLOCK verdicts, and squash-merges once CI passes. Use when reviewing or merging a pull request or pasted diff.
 compatibility: Needs the gh CLI signed in and git for PR actions. Supports any independent reviewer agent or model (frontier or open-weight). Without a shell it reviews a pasted diff and returns a verdict.
 ---
 
@@ -8,7 +8,7 @@ compatibility: Needs the gh CLI signed in and git for PR actions. Supports any i
 
 **Outcome:** Codysseus sets up desktop and CLI coding agents (Antigravity, OpenCode, Claude) as an autonomous engineering system across GitHub and Cloudflare using frontier and open-weight models.
 
-Independent review per PR, pinned to an exact commit SHA, so what merges is what was reviewed. An independent AI review is the approval ([GOVERNANCE](../../../GOVERNANCE.md)): once checks are green and independent reviews say `MERGE` at the head commit, merge at that SHA without waiting for human sign-off. A review-only ask returns the verdict in chat.
+Independent review per PR, pinned to an exact commit SHA, so what merges is what was reviewed. An independent AI review is the approval ([GOVERNANCE](../../../GOVERNANCE.md)): per Git Crafter `skills/merging`, once checks are green and one fresh independent reviewer says `MERGE` at the head commit (plus fixes and one check of them), merge at that SHA without waiting for human sign-off. A review-only ask returns the verdict in chat.
 
 Requires `gh` signed in (`gh auth status`) and `git`. Independent reviewers may run on any frontier model (Gemini, Claude) or open-weight model (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) via subagents or external review runners.
 
@@ -16,15 +16,15 @@ No `gh` (no shell tool, or `command -v gh` finds nothing): give the steps below 
 
 ```mermaid
 flowchart LR
-  C[Checks green] --> R[Two independent reviews at head SHA] -->|BLOCK| F[Fix, push] --> D[Review delta] --> R
-  R -->|both MERGE| V[Post verdict] --> Q[Queue or squash at reviewed SHA] --> M[Merged]
+  C[Checks green] --> R[One fresh review at head SHA] -->|BLOCK| F[Fix, push] --> D[Check corrections] --> R
+  R -->|MERGE| V[Post verdict] --> Q[Queue or squash at reviewed SHA] --> M[Merged]
   Q -->|conflict| U[Merge main in, push] --> D
 ```
 
 | # | Step | Command or rule |
 |---|---|---|
 | 1 | Wait once | `gh pr checks N --watch --interval 30` in background; never a tight poll |
-| 2 | Pick independent reviewers | Launch two fresh independent reviewer subagents or separate model passes (Antigravity `invoke_subagent`, OpenCode agent, or frontier/open-weight runner), neither the PR author, and hide the first verdict from the second. Scale model tier to risk (fast models for docs and small edits; stronger frontier or open-weight reasoning models for settings, workflows, permissions, security, or larger code diffs) |
+| 2 | Pick independent reviewer | Launch one fresh independent reviewer subagent or separate model pass (Antigravity `invoke_subagent`, OpenCode agent, or frontier/open-weight runner), never the PR author. Scale model tier to risk (fast models for docs and small edits; stronger frontier or open-weight reasoning models for settings, workflows, permissions, security, or larger code diffs) |
 | 3 | Brief | Give PR number, head SHA (`gh pr view N --json headRefOid -q .headRefOid`), and intent; each reviewer reads `gh pr diff N`. Run two passes: mechanical (spec, tests, zero em dashes, no secrets/private paths) and judgment (bugs, regressions, security). Reply in <= 120 words: `MERGE <sha>` or `BLOCK <sha>` plus `file`, `problem`, `replacement` fixes |
 | 4 | Fix | On `BLOCK`, fix on the branch and push. Send reviewers only the delta from the blocked SHA. Resolve or track every finding before merge |
 | 5 | Verdict | Post a PR comment whose first line is `Review: MERGE at <40-hex sha>` (`BLOCK` for blocked), with a second line naming the reviewer and model. Check PR comments for any owner veto right before merging |

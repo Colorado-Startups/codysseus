@@ -10,7 +10,7 @@
  ],
  "critical_path": ["arise", "decide", "clear"],
  "steps": [
-  {"id": "arise", "name": "Arise", "tools": ["The bash guard's fix line", "rules/delegation.md"], "rule": "A question or blocker surfaces once with its fix named; none costs more than it helps.", "rule_ref": "https://code.claude.com/docs/en/hooks", "metric": "blockers.costly", "at": [0, 0]},
+  {"id": "arise", "name": "Arise", "tools": ["Deny rule message", "rules/delegation.md"], "rule": "A question or blocker surfaces once with its fix named; none costs more than it helps.", "rule_ref": "https://code.claude.com/docs/en/hooks", "metric": "blockers.costly", "at": [0, 0]},
   {"id": "decide", "name": "Claude decides", "tools": ["Decide without asking", "The PR description"], "rule": "Within its delegation Claude decides, records reason and reversal in the PR, and moves on.", "rule_ref": "https://code.claude.com/docs/en/best-practices", "metric": "blockers.latest_block_tokens", "at": [1, 0]},
   {"id": "queue", "name": "Owner's queue", "tools": ["The owner's queue", "One question listing every item"], "rule": "Only questions and human steps reach the owner; any other prompt is a defect to remove.", "rule_ref": "https://code.claude.com/docs/en/permissions", "metric": "claude_settings.prompts_per_100_calls", "at": [1, 1]},
   {"id": "clear", "name": "Clear", "tools": ["A rule fix by PR", "One regression case"], "rule": "Few blockers cost more than they help; each one that does is fixed or removed by PR.", "rule_ref": "https://code.claude.com/docs/en/hooks", "metric": "blockers.costly", "at": [2, 0]},

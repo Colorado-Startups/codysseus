@@ -56,6 +56,10 @@ test('settingsProblems: unknown keys, modes a project file cannot set, bad lists
   assert.deepEqual(settingsProblems({ skipWorkflowUsageWarning: true, skillListingBudgetFractions: 0.02 }).map((p) => p.where), ['skipWorkflowUsageWarning', 'skillListingBudgetFractions']);
   // Claude Code 2.1.323 removed subagentStatusLine, and the index no longer lists it (read 2026-11-27), so it is unknown too.
   assert.deepEqual(settingsProblems({ subagentStatusLine: {} }).map((p) => p.where), ['subagentStatusLine']);
+  // Project-scope settings files flag the two user-only skip-prompt keys (#174).
+  const skips = settingsProblems({ skipAutoPermissionPrompt: true, skipDangerousModePermissionPrompt: true }, [], { projectScope: true });
+  assert.deepEqual(skips.map((p) => p.where), ['skipAutoPermissionPrompt', 'skipDangerousModePermissionPrompt']);
+  assert.match(skips[0].problem, /no effect from a project file/);
 });
 
 test('decisions: a prompt is a user source; asking tools and config decisions are not', () => {
@@ -86,6 +90,11 @@ test('collect: valid counts each problem; prompts read local transcripts only', 
   const local = await collect({ root, mode: 'local', params, projectsDir: projects, now });
   assert.equal(local['claude_settings.valid'].value, 1);
   assert.match(local['claude_settings.valid'].detail[0].label, /\.claude\/settings\.json permissions\.allow: Bash\(git:\* push\)/);
+
+  write('repo/.claude/settings.local.json', { skipAutoPermissionPrompt: true, skipDangerousModePermissionPrompt: true });
+  const withSkips = await collect({ root, mode: 'ci', params: { ...params, files: ['.claude/settings.json', '.claude/settings.local.json'] }, now });
+  assert.equal(withSkips['claude_settings.valid'].value, 3);
+  fs.rmSync(path.join(root, '.claude/settings.local.json'));
   assert.equal(local['claude_settings.prompts_per_100_calls'].value, 2, '1 prompt in 50 calls; the other project is not read');
   assert.deepEqual(local['claude_settings.prompts_per_100_calls'].detail.map((d) => [d.label, d.value]), [['bashMiss:cd-compound-read', 1], ['tool calls read', 50]]);
 
