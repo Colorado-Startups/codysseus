@@ -8,6 +8,8 @@
   <img src="docs/codysseus-scorecard.svg" alt="Quality, Time, and Cost per Task Scorecard" width="100%">
 </p>
 
+Site: [codysseus.dev](https://codysseus.dev) · 3D Command Center: [codysseus.app](https://codysseus.app) · Live Quality Pages: [soulcraft-org.github.io/codysseus](https://soulcraft-org.github.io/codysseus/)
+
 Historical plugin baseline measured 2026-11-15 at 0.3.0; `plan` re-measured and `visibility` measured 2026-11-19 at 0.4.1 under previous name Claudius · Haiku 5.5, Sonnet 5.5, Opus 5.5 · judged by Sonnet 5.5
 
 ## Task Outcomes: Quality, Time, and Cost per Task

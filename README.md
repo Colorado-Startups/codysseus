@@ -1,15 +1,16 @@
 <p align="center">
-  <a href="docs/command-center.html">
+  <a href="https://codysseus.app">
     <img src="docs/codysseus-banner.png" alt="Codysseus Hero Banner" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <a href="docs/command-center.html"><img src="https://img.shields.io/badge/3D_Command_Center-Open_Interactive-D99B26?style=for-the-badge&logoColor=141016" alt="Interactive Command Center"></a>
+  <a href="https://codysseus.dev"><img src="https://img.shields.io/badge/Website-codysseus.dev-8E5B16?style=for-the-badge" alt="codysseus.dev"></a>
+  <a href="https://codysseus.app"><img src="https://img.shields.io/badge/3D_Command_Center-codysseus.app-D99B26?style=for-the-badge" alt="codysseus.app"></a>
   <a href="https://soulcraft-org.github.io/codysseus/"><img src="https://img.shields.io/badge/Quality_Pages-Live-2E8B57?style=for-the-badge" alt="Live Quality Pages"></a>
   <a href="#quality-time-and-cost-per-task-scorecard"><img src="https://img.shields.io/badge/Plugin_Lift-+52_pts_(63%25)-C42429?style=for-the-badge" alt="Plugin Lift +52 pts"></a>
   <a href="#desktop-coding-apps"><img src="https://img.shields.io/badge/Desktop_Apps-6_Peers-1E1820?style=for-the-badge" alt="6 Desktop Apps"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-8E5B16?style=for-the-badge" alt="Apache 2.0 License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-4A3724?style=for-the-badge" alt="Apache 2.0 License"></a>
 </p>
 
 <p align="center">
@@ -48,8 +49,9 @@
 | 🏛️ **Claude Desktop** | `templates/claude/.claude` · [claude-artifact-apps.md](templates/claude/guides/claude-artifact-apps.md) | Hero command artifact + `~/.claude/projects/*.jsonl` |
 
 <p align="center">
+  <a href="https://codysseus.dev">codysseus.dev</a> ·
+  <a href="https://codysseus.app">codysseus.app (3D Command Center)</a> ·
   <a href="https://soulcraft-org.github.io/codysseus/">Live Quality &amp; Process Pages</a> ·
-  <a href="docs/command-center.html">3D Hero Command Center</a> ·
   <a href="SCORECARD.md">Full Scorecard</a> ·
   Mascot: <a href="plugin/assets/codysseus-icon.png">codysseus-icon.png</a>
 </p>
