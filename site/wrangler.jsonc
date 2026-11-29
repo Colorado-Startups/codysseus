@@ -1,0 +1,28 @@
+{
+  "name": "codysseus-site",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-28",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "codysseus.dev", "custom_domain": true },
+    { "pattern": "www.codysseus.dev", "custom_domain": true },
+    { "pattern": "codysseus.app", "custom_domain": true },
+    { "pattern": "www.codysseus.app", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "../docs",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {
+    "SITE_URL": "https://codysseus.dev",
+    "APP_URL": "https://codysseus.app",
+    "QUALITY_URL": "https://soulcraft-org.github.io/codysseus/"
+  }
+}

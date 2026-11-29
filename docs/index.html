@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codysseus | Visual-First Autonomous Engineering Pack</title>
+<meta name="description" content="Desktop coding app pack for Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop. Treats frontier and open-weight models equally on Quality, Time, and Cost.">
+<link rel="icon" href="/codysseus-icon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Codysseus | Visual-First Autonomous Engineering Pack">
+<meta property="og:description" content="Turn 6 desktop coding apps into visual-first autonomous engineering workspaces scored on Quality, Time, and Cost per task.">
+<meta property="og:url" content="https://codysseus.dev/">
+<meta property="og:image" content="https://codysseus.dev/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Codysseus | Visual-First Autonomous Engineering Pack">
+<meta name="twitter:description" content="Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop. Frontier & open-weight peers.">
+<meta name="twitter:image" content="https://codysseus.dev/social-preview.png">
+<style>
+:root{
+  --bg:#FBF3E4; --surface:#FFF8EB; --surface-2:#F4E2C3; --border:#D9B47A;
+  --ink:#231814; --mute:#665041; --gold:#D99B26; --gold-hi:#F3C15A; --bronze:#8E5B16;
+  --crimson:#C42429; --crimson-hi:#E63946; --jade:#2E8B57; --azure:#2B72C4;
+  --glow:radial-gradient(circle at 80% 10%,#F6C89F55,transparent 55%),radial-gradient(circle at 12% 22%,#EE9E8C33,transparent 48%);
+  --shadow:0 12px 30px rgba(35,24,20,.12);
+}
+:root[data-theme="dark"]{
+  --bg:#141016; --surface:#1E1820; --surface-2:#29212A; --border:#4A3724;
+  --ink:#FFF6E3; --mute:#CBB99B; --gold:#D99B26; --gold-hi:#F3C15A; --bronze:#8E5B16;
+  --crimson:#C42429; --crimson-hi:#E63946; --jade:#52D18C; --azure:#6EB2FF;
+  --glow:radial-gradient(circle at 78% 12%,rgba(217,155,38,.20),transparent 48%),radial-gradient(circle at 15% 18%,rgba(196,36,41,.18),transparent 46%);
+  --shadow:0 18px 42px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:var(--glow);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;transition:background .25s,color .25s}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 52px;display:grid;gap:16px}
+h1,h2,h3{font-family:Georgia,"Palatino Linotype",serif;margin:0;letter-spacing:.02em}
+a.btn,button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:7px 14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .16s,border-color .16s,background .16s}
+a.btn:hover,button:hover{border-color:var(--gold-hi);transform:translateY(-1px)}
+a.btn.primary,button[aria-pressed="true"],button.active{background:var(--crimson);border-color:var(--gold-hi);color:#FFF6E3}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface);border:1.5px solid var(--bronze);border-radius:14px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:46px;height:46px;border-radius:10px;border:2px solid var(--gold);object-fit:cover}
+.banner-card{border:1.5px solid var(--gold);border-radius:16px;overflow:hidden;background:#141016;box-shadow:var(--shadow);position:relative}
+.banner-card img{width:100%;display:block;height:auto}
+.banner-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface);border-top:1.5px solid var(--bronze)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);font-size:12px;font-weight:600}
+.pill.crimson{background:var(--crimson);color:#FFF6E3;border-color:var(--gold-hi)}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--crimson),var(--gold-hi),var(--bronze))}
+.hero-wrap{perspective:1000px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.hero-card{width:100%;max-width:340px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(155deg,#29212A,#141016);color:#FFF6E3;padding:12px;position:relative;transform-style:preserve-3d;transition:transform .14s ease-out;box-shadow:0 20px 38px rgba(0,0,0,.45)}
+.hero-card .sheen{position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(243,193,90,.28),transparent 58%)}
+.hero-frame{border-radius:11px;overflow:hidden;border:1.5px solid var(--bronze);aspect-ratio:4/3.6;background:#1b141a;display:grid;place-items:center}
+.hero-frame img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;transform:translateZ(20px)}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:7px 8px;text-align:center}
+.stat b{display:block;font-size:16px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:#CBB99B}
+.canvas-box{display:flex;flex-direction:column;gap:10px}
+canvas{width:100%;height:260px;border-radius:12px;border:1px solid var(--border);background:radial-gradient(circle at 50% 45%,#281D22,#141016);cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.slider-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 14px}
+.slider-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.slider-box label{display:flex;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:4px}
+input[type="range"]{width:100%;accent-color:var(--gold)}
+.bars{display:grid;gap:9px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 190px;align-items:center;gap:10px}
+.track{height:14px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.fill{height:100%;border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.2,1);background:linear-gradient(90deg,var(--crimson),var(--gold-hi))}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;font-size:12px}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:12px}
+.stage-btn{border-radius:12px;padding:10px;text-align:left;background:var(--surface-2);border:1.5px solid var(--border);display:grid;gap:4px}
+.stage-btn.on{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(243,193,90,.28)}
+.stage-detail{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--bronze);background:var(--surface-2);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.app-card{border:1px solid var(--border);border-radius:12px;padding:11px;background:var(--surface-2);display:grid;gap:5px}
+.app-card.hl{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold)}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bronze);background:#141016;color:#FFF6E3;overflow-x:auto}
+.mute{color:var(--mute);font-size:12px}
+@media (max-width:680px){.bar-row{grid-template-columns:1fr;gap:4px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/codysseus-icon.png" alt="Codysseus Hero Armor Icon">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h1 style="font-size:20px;color:var(--gold-hi)">CODYSSEUS.DEV</h1>
+          <span class="pill crimson">SOULCRAFT-ORG</span>
+        </div>
+        <div class="mute">Desktop-App-Agnostic Autonomous Engineering Pack</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn primary" href="https://codysseus.app">🎮 Open 3D Command Center</a>
+      <a class="btn" href="/quality">📊 Live Quality Pages</a>
+      <a class="btn" href="/github">🧱 GitHub</a>
+      <button id="btn-theme" type="button">Theme: Dark Forge</button>
+    </div>
+  </header>
+
+  <section class="banner-card">
+    <a href="https://codysseus.app" aria-label="Open Codysseus 3D Command Center on codysseus.app">
+      <img src="/codysseus-banner.png" alt="Codysseus Hero Armor Banner">
+    </a>
+    <div class="banner-cta">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill">🚀 Antigravity</span>
+        <span class="pill">⚡ OpenCode</span>
+        <span class="pill">⚙️ Zed</span>
+        <span class="pill">🪶 Goose</span>
+        <span class="pill">🦙 Ollama</span>
+        <span class="pill">🏛️ Claude Desktop</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="pill" style="color:var(--gold-hi)">+52 pts Plugin Lift (63%)</span>
+        <span class="pill" style="color:var(--jade)">404 Always-On Tokens</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">⚡ 1-Click Quickstart by Desktop Client</h2>
+        <div class="mute">Portable AGENTS.md rules, progressive SKILL.md pack, and $0 open-weight routing</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="qs-tabs">
+        <button data-q="claude" class="active" type="button">🏛️ Claude Code</button>
+        <button data-q="agy" type="button">🚀 Antigravity</button>
+        <button data-q="opencode" type="button">⚡ OpenCode / Zed / Goose</button>
+      </div>
+    </div>
+    <div class="codebox" style="margin-top:10px">
+      <code id="qs-cmd" class="mono">claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus</code>
+      <button id="qs-copy" type="button">📋 Copy</button>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <article class="panel hero-wrap">
+      <div class="controls" style="width:100%">
+        <h2 style="font-size:16px;color:var(--gold-hi)">🛡️ Hero Armor Mascot (3D Card)</h2>
+        <span class="pill">Move pointer to tilt</span>
+      </div>
+      <div class="hero-card" id="hero-card">
+        <div class="sheen"></div>
+        <div class="hero-frame">
+          <img src="/codysseus-hero.png" alt="Codysseus Hero Armor Champion">
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>63%</b><span>Plugin Pass (+52)</span></div>
+          <div class="stat"><b>404</b><span>Always-on Tok</span></div>
+          <div class="stat"><b>6 Apps</b><span>Desktop Peers</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel canvas-box">
+      <div class="controls">
+        <h2 style="font-size:16px;color:var(--gold-hi)">⚔️ 3D Forged Crest &amp; Embers</h2>
+        <button id="btn-spark" type="button">🔥 Forge Spark</button>
+      </div>
+      <canvas id="forge-canvas" width="540" height="260" aria-label="Interactive 3D bronze crest and glowing embers canvas"></canvas>
+      <div class="controls">
+        <label style="display:flex;align-items:center;gap:8px;flex:1;min-width:180px">
+          <span class="mute">Orbit Speed</span>
+          <input id="orbit-speed" type="range" min="0" max="30" value="11" style="flex:1">
+        </label>
+        <button id="btn-motion" type="button" aria-pressed="true">Motion: On</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">📊 Quality / Time / Cost Weight Simulator</h2>
+        <div class="mute">Artificial Analysis Coding Agent Index v2.1 (read 2026-11-28)</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="model-filters">
+        <button data-f="all" class="active" type="button">All (5)</button>
+        <button data-f="frontier" type="button">Frontier (2)</button>
+        <button data-f="open" type="button">Open-Weight (3)</button>
+        <button id="btn-reset-w" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="slider-row">
+      <div class="slider-box">
+        <label><span>🏆 Quality Weight</span><span id="w-q-v" class="mono">50%</span></label>
+        <input id="w-q" type="range" min="0" max="100" value="50">
+      </div>
+      <div class="slider-box">
+        <label><span>⚡ Speed Weight</span><span id="w-s-v" class="mono">25%</span></label>
+        <input id="w-s" type="range" min="0" max="100" value="25">
+      </div>
+      <div class="slider-box">
+        <label><span>🪙 Cost Thrift Weight</span><span id="w-c-v" class="mono">25%</span></label>
+        <input id="w-c" type="range" min="0" max="100" value="25">
+      </div>
+    </div>
+    <div class="bars" id="model-bars"></div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">🔥 Interactive 6-Stage Build Loop</h2>
+        <div class="mute">Owner sets vision; agents drive plans, issues, worktrees, CI, pinned merges, and deploys</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button id="btn-step-play" type="button" aria-pressed="true">⏸ Auto-Step</button>
+        <button id="btn-step-next" type="button">Next Stage</button>
+      </div>
+    </div>
+    <div class="stages" id="stages"></div>
+    <div class="stage-detail" id="stage-detail"></div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">🖥️ 6 Desktop Apps &amp; Zero-Overlap Crafters</h2>
+        <div class="mute">Codysseus owns desktop clients; Git Crafter owns GitHub; Compute Crafter owns open-weight models</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="app-tabs">
+        <button data-v="apps" class="active" type="button">Desktop Clients (6)</button>
+        <button data-v="crafters" type="button">Crafter Boundaries (4)</button>
+      </div>
+    </div>
+    <div class="apps-grid" id="eco-grid"></div>
+  </section>
+</main>
+
+<script>
+const QS = {
+  claude: "claude plugin marketplace add SoulCraft-Org/codysseus && claude plugin install codysseus@codysseus",
+  agy: "git clone https://github.com/SoulCraft-Org/codysseus.git ~/.codysseus && ln -s ~/.codysseus/plugin/skills/* .agents/skills/",
+  opencode: "git clone https://github.com/SoulCraft-Org/codysseus.git ../codysseus && cp ../codysseus/AGENTS.md ./AGENTS.md"
+};
+const MODELS = [
+  { name: "Gemini 4 Neon", kind: "frontier", q: 59, t: 30.5, c: 6.86, badge: "Frontier" },
+  { name: "Fable 5.2", kind: "frontier", q: 58, t: 53.3, c: 15.47, badge: "Frontier" },
+  { name: "Kimi K3.1 Pro", kind: "open", q: 49, t: 41.8, c: 2.94, badge: "Open-Weight" },
+  { name: "Mistral Large 4", kind: "open", q: 41, t: 49.0, c: 1.34, badge: "Open-Weight" },
+  { name: "OpenCode GLM-5.3", kind: "open", q: 40, t: 52.8, c: 5.41, badge: "Open-Weight" }
+];
+const STAGES = [
+  { n: "1", icon: "🧭", title: "Owner Vision", sum: "Vision, billing, deletes, and sign-in only", gate: "Zero routine stalls" },
+  { n: "2", icon: "🗺️", title: "Visual Plan", sum: "Interactive charts, 3D/SVG UI, probability gauges", gate: "1-click Proceed" },
+  { n: "3", icon: "📋", title: "GitHub Issues", sum: "PR-sized DAG slices filed automatically", gate: "Clean scope" },
+  { n: "4", icon: "⚒️", title: "Parallel Workers", sum: "Isolated git worktrees + $0 open-weight routing", gate: "429-safe watch" },
+  { n: "5", icon: "🛡️", title: "CI + AI Review", sum: "Independent frontier or open-weight reviewer diff", gate: "ci / ci-ok + SHA" },
+  { n: "6", icon: "🚀", title: "Merge & Cloudflare", sum: "Squash merge pinned SHA -> Workers / Pages deploy", gate: "Scorecard loop" }
+];
+const APPS = [
+  { name: "Antigravity", icon: "🚀", cap: "24 KB/rule, 20k tok budget", skills: ".agents/skills", mcp: "mcp_config.json", source: "Transcripts & durations" },
+  { name: "OpenCode", icon: "⚡", cap: "AGENTS.md + instructions", skills: ".opencode/skills", mcp: "opencode.json", source: "opencode.db SQLite + /stats" },
+  { name: "Zed", icon: "⚙️", cap: ".rules > AGENTS.md (~90% cmp)", skills: "Slash & rules", mcp: "context_servers", source: "Zed db/0-*/db.sqlite" },
+  { name: "Goose", icon: "🪶", cap: ".goosehints + YAML recipes", skills: "MCP Apps", mcp: "extensions", source: "sessions.db SQLite + OTEL" },
+  { name: "Ollama", icon: "🦙", cap: "Desktop + localhost:11434", skills: "Modelfile tools", mcp: "Local + Cloud API", source: "/api/chat (ns) & /api/usage" },
+  { name: "Claude Desktop", icon: "🏛️", cap: "<200L CLAUDE.md, 25 KB mem", skills: "codysseus plugin", mcp: "Connectors & CLI", source: "~/.claude/projects/*.jsonl" }
+];
+const CRAFTERS = [
+  { name: "Codysseus", icon: "⚔️", cap: "Desktop Apps Pack", skills: "6 client adapters", mcp: "Rules & guardrails", source: "Quality / Time / Cost telemetry", hl: true },
+  { name: "Git Crafter", icon: "🧱", cap: "GitHub Platform", skills: "ci-standard & rules", mcp: "11 repo targets", source: "PRs, checks, security, Pages" },
+  { name: "Compute Crafter", icon: "🔋", cap: "Open-Weight Compute", skills: "HF / Ollama / Workers AI", mcp: "$0 spend stops", source: "Free credits & flat plans" },
+  { name: "Cloudflare Crafter", icon: "☁️", cap: "Edge Runtime (planned)", skills: "Workers / Pages / D1 / R2", mcp: "wrangler & cf CLI", source: "Edge logs & KV scorecards" }
+];
+
+let motionOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let modelFilter = "all";
+let activeStage = 0;
+let ecoTab = "apps";
+let rotX = 0.35, rotY = 0.55, drag = false, px = 0, py = 0;
+let sparks = [];
+
+const btnTheme = document.getElementById("btn-theme");
+btnTheme.onclick = () => {
+  const dark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  btnTheme.textContent = dark ? "Theme: Warm Dawn" : "Theme: Dark Forge";
+};
+
+const btnMotion = document.getElementById("btn-motion");
+btnMotion.setAttribute("aria-pressed", String(motionOn));
+btnMotion.textContent = motionOn ? "Motion: On" : "Motion: Paused";
+btnMotion.onclick = () => {
+  motionOn = !motionOn;
+  btnMotion.setAttribute("aria-pressed", String(motionOn));
+  btnMotion.textContent = motionOn ? "Motion: On" : "Motion: Paused";
+};
+
+document.querySelectorAll("#qs-tabs button").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll("#qs-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    document.getElementById("qs-cmd").textContent = QS[b.dataset.q];
+  };
+});
+const qsCopy = document.getElementById("qs-copy");
+qsCopy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(document.getElementById("qs-cmd").textContent);
+    qsCopy.textContent = "✅ Copied";
+    setTimeout(() => { qsCopy.textContent = "📋 Copy"; }, 1400);
+  } catch {}
+};
+
+const card = document.getElementById("hero-card");
+card.addEventListener("pointermove", (e) => {
+  if (!motionOn) return;
+  const r = card.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width;
+  const ny = (e.clientY - r.top) / r.height;
+  card.style.setProperty("--mx", `${(nx * 100).toFixed(1)}%`);
+  card.style.setProperty("--my", `${(ny * 100).toFixed(1)}%`);
+  card.style.transform = `rotateX(${((0.5 - ny) * 16).toFixed(2)}deg) rotateY(${((nx - 0.5) * 18).toFixed(2)}deg) scale(1.015)`;
+});
+card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+
+const canvas = document.getElementById("forge-canvas");
+const ctx = canvas.getContext("2d");
+const speedInput = document.getElementById("orbit-speed");
+canvas.addEventListener("pointerdown", (e) => { drag = true; px = e.clientX; py = e.clientY; });
+window.addEventListener("pointerup", () => { drag = false; });
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  rotY += (e.clientX - px) * 0.012;
+  rotX += (e.clientY - py) * 0.012;
+  px = e.clientX; py = e.clientY;
+});
+
+function spawnSparks(n, burst = false) {
+  for (let i = 0; i < n; i++) {
+    sparks.push({
+      x: burst ? canvas.width * 0.5 : Math.random() * canvas.width,
+      y: burst ? canvas.height * 0.5 : canvas.height + Math.random() * 20,
+      vx: burst ? (Math.random() - 0.5) * 5.2 : (Math.random() - 0.5) * 0.7,
+      vy: burst ? (Math.random() - 0.7) * 5.0 : -(0.6 + Math.random() * 1.4),
+      r: 1.4 + Math.random() * 2.5,
+      c: Math.random() > 0.35 ? "#F3C15A" : "#E63946",
+      life: 1.0
+    });
+  }
+}
+spawnSparks(34, false);
+document.getElementById("btn-spark").onclick = () => spawnSparks(28, true);
+
+const VERTS = [
+  [0, -1.25, 0], [0.95, -0.45, 0.45], [0.75, 0.75, 0.35], [0, 1.35, 0],
+  [-0.75, 0.75, 0.35], [-0.95, -0.45, 0.45], [0, 0, 0.85], [0, 0, -0.85]
+];
+const EDGES = [
+  [0,1],[1,2],[2,3],[3,4],[4,5],[5,0],
+  [0,6],[1,6],[2,6],[3,6],[4,6],[5,6],
+  [0,7],[1,7],[2,7],[3,7],[4,7],[5,7]
+];
+function proj(v, cx, cy, sc) {
+  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+  const x1 = v[0] * cosY - v[2] * sinY;
+  const z1 = v[0] * sinY + v[2] * cosY;
+  const y2 = v[1] * cosX - z1 * sinX;
+  const z2 = v[1] * sinX + z1 * cosX;
+  const p = 3.2 / (3.2 - z2);
+  return [cx + x1 * sc * p, cy + y2 * sc * p, z2];
+}
+function tick() {
+  if (motionOn && !drag) rotY += Number(speedInput.value) * 0.0014;
+  const w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5;
+  ctx.clearRect(0, 0, w, h);
+
+  const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 130);
+  g.addColorStop(0, "rgba(217,155,38,0.28)");
+  g.addColorStop(0.55, "rgba(196,36,41,0.14)");
+  g.addColorStop(1, "rgba(20,16,22,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  if (motionOn && sparks.length < 44 && Math.random() < 0.35) spawnSparks(1, false);
+  sparks = sparks.filter((s) => s.life > 0.04 && s.y > -10);
+  for (const s of sparks) {
+    if (motionOn) { s.x += s.vx; s.y += s.vy; s.life -= 0.009; }
+    ctx.globalAlpha = Math.max(0, s.life);
+    ctx.fillStyle = s.c;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  for (let ring = 0; ring < 2; ring++) {
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const pts = ring === 0 ? [Math.cos(a) * 1.45, Math.sin(a) * 0.42, Math.sin(a) * 1.45] : [Math.cos(a) * 1.25, Math.sin(a) * 1.25, 0];
+      const [px2, py2] = proj(pts, cx, cy, 62);
+      if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+    }
+    ctx.strokeStyle = ring === 0 ? "rgba(243,193,90,0.45)" : "rgba(230,57,70,0.45)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  const pts = VERTS.map((v) => proj(v, cx, cy, 68));
+  for (const [a, b] of EDGES) {
+    const p1 = pts[a], p2 = pts[b];
+    const depth = (p1[2] + p2[2]) * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.strokeStyle = depth > 0 ? "#F3C15A" : "#8E5B16";
+    ctx.lineWidth = depth > 0 ? 2.4 : 1.3;
+    ctx.stroke();
+  }
+  for (const [x, y, z] of pts) {
+    ctx.beginPath();
+    ctx.arc(x, y, z > 0 ? 4.2 : 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = z > 0 ? "#E63946" : "#C42429";
+    ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+const wQ = document.getElementById("w-q"), wS = document.getElementById("w-s"), wC = document.getElementById("w-c");
+function renderBars() {
+  document.getElementById("w-q-v").textContent = wQ.value + "%";
+  document.getElementById("w-s-v").textContent = wS.value + "%";
+  document.getElementById("w-c-v").textContent = wC.value + "%";
+  const qW = Number(wQ.value), sW = Number(wS.value), cW = Number(wC.value);
+  const sum = Math.max(1, qW + sW + cW);
+  const rows = MODELS
+    .filter((m) => modelFilter === "all" || m.kind === modelFilter)
+    .map((m) => {
+      const qN = (m.q / 60) * 100;
+      const sN = ((65 - m.t) / 40) * 100;
+      const cN = ((18 - m.c) / 18) * 100;
+      const score = (qN * qW + sN * sW + cN * cW) / sum;
+      return { ...m, score };
+    })
+    .sort((a, b) => b.score - a.score);
+  document.getElementById("model-bars").innerHTML = rows.map((r) => `
+    <div class="bar-row">
+      <div><b>${r.name}</b> <span class="pill" style="padding:1px 7px;font-size:10px">${r.badge}</span></div>
+      <div class="track"><div class="fill" style="width:${r.score.toFixed(1)}%"></div></div>
+      <div class="mono" style="text-align:right"><b>${r.score.toFixed(0)}</b> · Q:${r.q} · ${r.t}m · $${r.c}</div>
+    </div>`).join("");
+}
+[wQ, wS, wC].forEach((el) => el.addEventListener("input", renderBars));
+document.querySelectorAll("#model-filters button[data-f]").forEach((b) => {
+  b.onclick = () => {
+    modelFilter = b.dataset.f;
+    document.querySelectorAll("#model-filters button[data-f]").forEach((x) => x.classList.toggle("active", x === b));
+    renderBars();
+  };
+});
+document.getElementById("btn-reset-w").onclick = () => { wQ.value = 50; wS.value = 25; wC.value = 25; renderBars(); };
+renderBars();
+
+function renderStages() {
+  document.getElementById("stages").innerHTML = STAGES.map((s, idx) => `
+    <button type="button" class="stage-btn ${idx === activeStage ? "on" : ""}" data-s="${idx}">
+      <span style="font-size:18px">${s.icon}</span>
+      <b>${s.n}. ${s.title}</b>
+      <span class="mute">${s.gate}</span>
+    </button>`).join("");
+  document.querySelectorAll(".stage-btn").forEach((b) => { b.onclick = () => { activeStage = Number(b.dataset.s); renderStages(); }; });
+  const cur = STAGES[activeStage];
+  document.getElementById("stage-detail").innerHTML = `
+    <div><b>Stage ${cur.n}: ${cur.icon} ${cur.title}</b> · <span class="mute">${cur.sum}</span></div>
+    <span class="pill crimson">${cur.gate}</span>`;
+}
+renderStages();
+let autoStep = motionOn;
+const btnPlay = document.getElementById("btn-step-play");
+btnPlay.setAttribute("aria-pressed", String(autoStep));
+btnPlay.onclick = () => {
+  autoStep = !autoStep;
+  btnPlay.setAttribute("aria-pressed", String(autoStep));
+  btnPlay.textContent = autoStep ? "⏸ Auto-Step" : "▶ Play";
+};
+document.getElementById("btn-step-next").onclick = () => { activeStage = (activeStage + 1) % STAGES.length; renderStages(); };
+setInterval(() => { if (autoStep && motionOn) { activeStage = (activeStage + 1) % STAGES.length; renderStages(); } }, 2800);
+
+function renderEco() {
+  const list = ecoTab === "apps" ? APPS : CRAFTERS;
+  document.getElementById("eco-grid").innerHTML = list.map((a) => `
+    <div class="app-card ${a.hl ? "hl" : ""}">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${a.icon}</span><b>${a.name}</b></div>
+      <div class="mono mute">Rule: ${a.cap}</div>
+      <div class="mono mute">Skills: ${a.skills}</div>
+      <div class="mono mute">MCP: ${a.mcp}</div>
+      <div class="mono" style="color:var(--gold-hi)">Data: ${a.source}</div>
+    </div>`).join("");
+}
+document.querySelectorAll("#app-tabs button").forEach((b) => {
+  b.onclick = () => {
+    ecoTab = b.dataset.v;
+    document.querySelectorAll("#app-tabs button").forEach((x) => x.classList.toggle("active", x === b));
+    renderEco();
+  };
+});
+renderEco();
+</script>
+</body>
+</html>
