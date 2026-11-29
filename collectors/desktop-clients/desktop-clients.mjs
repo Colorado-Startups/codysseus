@@ -22,6 +22,9 @@ const MAX_RULE_LINES = 200;
 const MAX_DESC_WORDS = 50;
 const BLOCKED_HINTS = ['openai.com/api', 'api.openai.com', 'api.x.ai'];
 const LOCAL_REASON = 'local desktop client stores live on the workstation; refreshed by --local';
+const BROWSER_MCP_LOCAL_REASON = 'local browser MCP configs live on the workstation; refreshed by --local';
+const BROWSER_MCP_RE = /chrome-devtools|playwright|puppeteer|safaridriver|browser[-_]?mcp|browserbase/i;
+const SENSITIVE_YAML_LINE_RE = /\b(env|token|secret|key|password|authorization|headers?)\b\s*[:=]/i;
 const SRC = 'collectors/desktop-clients/desktop-clients.mjs';
 
 function frontmatter(text) {
@@ -99,6 +102,91 @@ function clientTelemetryProbe(home) {
   };
 }
 
+function parseJsonc(raw) {
+  const clean = raw
+    .replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g, (m) => (m[0] === '"' ? m : ''))
+    .replace(/,\s*([}\]])/g, '$1')
+    .trim();
+  if (!clean) return null;
+  try {
+    return JSON.parse(clean);
+  } catch {
+    return null;
+  }
+}
+
+function hasBrowserMcpJson(filePath, sectionKey) {
+  if (!fs.existsSync(filePath)) return false;
+  const parsed = parseJsonc(fs.readFileSync(filePath, 'utf8'));
+  const section = parsed?.[sectionKey];
+  if (!section || typeof section !== 'object' || Array.isArray(section)) return false;
+  for (const [name, entry] of Object.entries(section)) {
+    if (!entry || typeof entry !== 'object' || entry.disabled === true || entry.enabled === false) continue;
+    const cmdObj = entry.command && typeof entry.command === 'object' ? entry.command : null;
+    const cmdText = cmdObj ? cmdObj.path : (entry.command ?? entry.cmd);
+    const argsList = cmdObj && Array.isArray(cmdObj.args) ? cmdObj.args : entry.args;
+    const fields = [name, cmdText, ...(Array.isArray(argsList) ? argsList : [])].filter((v) => v != null).map(String);
+    if (fields.some((v) => BROWSER_MCP_RE.test(v))) return true;
+  }
+  return false;
+}
+
+function hasBrowserMcpYaml(filePath) {
+  if (!fs.existsSync(filePath)) return false;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.replace(/#.*$/, '').trim();
+    if (!line || SENSITIVE_YAML_LINE_RE.test(line)) continue;
+    if (BROWSER_MCP_RE.test(line)) return true;
+  }
+  return false;
+}
+
+function browserMcpProbe(home) {
+  const hosts = [
+    {
+      app: 'Antigravity',
+      markers: [path.join(home, '.gemini')],
+      check: () => [
+        path.join(home, '.gemini', 'config', 'mcp_config.json'),
+        path.join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+      ].some((p) => hasBrowserMcpJson(p, 'mcpServers')),
+    },
+    {
+      app: 'Claude Desktop',
+      markers: [path.join(home, 'Library', 'Application Support', 'Claude'), path.join(home, '.config', 'Claude')],
+      check: () => [
+        path.join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
+        path.join(home, '.config', 'Claude', 'claude_desktop_config.json'),
+      ].some((p) => hasBrowserMcpJson(p, 'mcpServers')),
+    },
+    {
+      app: 'OpenCode',
+      markers: [path.join(home, '.config', 'opencode'), path.join(home, '.local', 'share', 'opencode')],
+      check: () => hasBrowserMcpJson(path.join(home, '.config', 'opencode', 'opencode.json'), 'mcp'),
+    },
+    {
+      app: 'Zed',
+      markers: [path.join(home, '.config', 'zed'), path.join(home, 'Library', 'Application Support', 'Zed')],
+      check: () => hasBrowserMcpJson(path.join(home, '.config', 'zed', 'settings.json'), 'context_servers'),
+    },
+    {
+      app: 'Goose',
+      markers: [path.join(home, '.config', 'goose'), path.join(home, '.local', 'share', 'goose')],
+      check: () => hasBrowserMcpYaml(path.join(home, '.config', 'goose', 'config.yaml')),
+    },
+  ];
+  const installed = hosts.filter((h) => h.markers.some((m) => fs.existsSync(m)));
+  if (!installed.length) return { could_not_check: 'no desktop MCP host installed', source: SRC };
+  const detail = installed.map((h) => `${h.app}:${h.check() ? 'ok' : 'missing'}`);
+  const ready = detail.filter((s) => s.endsWith(':ok')).length;
+  return {
+    value: Math.round((ready / installed.length) * 100),
+    source: SRC,
+    detail,
+  };
+}
+
 export async function collect(opts = {}) {
   useLib(opts.lib);
   const res = await gather(opts);
@@ -135,11 +223,14 @@ async function gather({ root = '.', mode = 'ci', home = os.homedir() } = {}) {
   const syncPct = Math.round((checks.filter(Boolean).length / checks.length) * 100);
 
   let localMetric;
+  let browserMcpMetric;
   if (mode !== 'local') {
     localMetric = { could_not_check: LOCAL_REASON, source: SRC };
+    browserMcpMetric = { could_not_check: BROWSER_MCP_LOCAL_REASON, source: SRC };
   } else {
     const probe = clientTelemetryProbe(home);
     localMetric = { value: probe.pct, source: SRC, detail: probe.apps ?? ['no desktop clients installed'] };
+    browserMcpMetric = browserMcpProbe(home);
   }
 
   return {
@@ -149,5 +240,6 @@ async function gather({ root = '.', mode = 'ci', home = os.homedir() } = {}) {
     'desktop_clients.local_telemetry_ready': localMetric,
     'desktop_clients.always_on_skill_tokens': { value: skillTokens, source: SRC },
     'desktop_clients.rule_file_max_kb': { value: maxKb, source: SRC },
+    'desktop_clients.browser_mcp_ready': browserMcpMetric,
   };
 }

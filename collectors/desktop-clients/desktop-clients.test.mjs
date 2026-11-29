@@ -19,7 +19,7 @@ function makeRepo({ agentsText = '# Agents\n\nFollow portable checks.\n', claude
 
 test('desktop-clients: exports area and every target metric id', () => {
   assert.equal(area, 'desktop_clients');
-  assert.equal(metricIds.length, 6);
+  assert.equal(metricIds.length, 7);
 });
 
 test('desktop-clients: ci mode scores all repo metrics and defers local_telemetry_ready safely', async () => {
@@ -32,6 +32,8 @@ test('desktop-clients: ci mode scores all repo metrics and defers local_telemetr
   assert.ok(out['desktop_clients.rule_file_max_kb'].value <= 24);
   assert.ok(out['desktop_clients.local_telemetry_ready'].could_not_check);
   assert.equal(out['desktop_clients.local_telemetry_ready'].value, undefined);
+  assert.ok(out['desktop_clients.browser_mcp_ready'].could_not_check);
+  assert.equal(out['desktop_clients.browser_mcp_ready'].value, undefined);
 });
 
 test('desktop-clients: flags oversized rules, long skill descriptions, and broken AGENTS links', async () => {
@@ -64,4 +66,66 @@ test('desktop-clients: local mode probes installed desktop client stores cleanly
   assert.ok(m.detail.includes('Ollama:ok'));
   assert.ok(m.detail.includes('Claude Desktop:ok'));
   assert.ok(!JSON.stringify(out).includes(home));
+});
+
+test('desktop-clients: browser_mcp_ready checks installed MCP hosts without leaking secrets or home paths', async () => {
+  const repo = makeRepo();
+  const home = mkdtempSync(join(tmpdir(), 'dc-mcp-'));
+  mkdirSync(join(home, '.gemini', 'config'), { recursive: true });
+  writeFileSync(
+    join(home, '.gemini', 'config', 'mcp_config.json'),
+    JSON.stringify({
+      mcpServers: {
+        'chrome-devtools': { command: 'npx', args: ['-y', 'chrome-devtools-mcp@latest', '--autoConnect'], env: { FAKE_CRED: 'do-not-leak-value' } },
+      },
+    })
+  );
+  mkdirSync(join(home, 'Library', 'Application Support', 'Claude'), { recursive: true });
+  writeFileSync(
+    join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
+    JSON.stringify({
+      mcpServers: {
+        browser: { command: 'npx', args: ['-y', 'chrome-devtools-mcp@latest', '--browserUrl=http://127.0.0.1:9222'] },
+      },
+    })
+  );
+  mkdirSync(join(home, '.config', 'opencode'), { recursive: true });
+  writeFileSync(join(home, '.config', 'opencode', 'opencode.json'), JSON.stringify({ mcp: { git: { command: 'git' } } }));
+  mkdirSync(join(home, '.config', 'zed'), { recursive: true });
+  writeFileSync(
+    join(home, '.config', 'zed', 'settings.json'),
+    `// Zed JSONC settings with loopback comment\n{\n  "context_servers": {\n    "chrome-devtools": { "command": { "path": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }, },\n  },\n}\n`
+  );
+  mkdirSync(join(home, '.config', 'goose'), { recursive: true });
+  writeFileSync(
+    join(home, '.config', 'goose', 'config.yaml'),
+    'extensions:\n  chrome-devtools:\n    cmd: npx\n    args: ["-y", "chrome-devtools-mcp@latest"]\n'
+  );
+
+  const out = await collect({ root: repo, mode: 'local', home });
+  const m = out['desktop_clients.browser_mcp_ready'];
+  assert.equal(m.value, 80);
+  assert.deepEqual(m.detail, ['Antigravity:ok', 'Claude Desktop:ok', 'OpenCode:missing', 'Zed:ok', 'Goose:ok']);
+  const dump = JSON.stringify(out);
+  assert.ok(!dump.includes(home));
+  assert.ok(!dump.includes('do-not-leak-value'));
+});
+
+test('desktop-clients: browser_mcp_ready skips empty homes and ignores malformed or disabled MCP configs', async () => {
+  const repo = makeRepo();
+  const emptyHome = mkdtempSync(join(tmpdir(), 'dc-empty-'));
+  const emptyOut = await collect({ root: repo, mode: 'local', home: emptyHome });
+  assert.match(emptyOut['desktop_clients.browser_mcp_ready'].could_not_check, /no desktop MCP host installed/);
+
+  const badHome = mkdtempSync(join(tmpdir(), 'dc-bad-'));
+  mkdirSync(join(badHome, '.gemini', 'config'), { recursive: true });
+  writeFileSync(join(badHome, '.gemini', 'config', 'mcp_config.json'), '{not-valid-json');
+  mkdirSync(join(badHome, '.config', 'opencode'), { recursive: true });
+  writeFileSync(
+    join(badHome, '.config', 'opencode', 'opencode.json'),
+    JSON.stringify({ mcp: { 'chrome-devtools': { command: 'npx', args: ['chrome-devtools-mcp'], disabled: true } } })
+  );
+  const badOut = await collect({ root: repo, mode: 'local', home: badHome });
+  assert.equal(badOut['desktop_clients.browser_mcp_ready'].value, 0);
+  assert.deepEqual(badOut['desktop_clients.browser_mcp_ready'].detail, ['Antigravity:missing', 'OpenCode:missing']);
 });

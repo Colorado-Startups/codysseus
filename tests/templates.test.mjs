@@ -85,3 +85,21 @@ test('templates: pages-build-only.yml builds Quality and Process pages as unzipp
   assert.equal((wf.match(/^\s+retention-days:\s*7$/gm) ?? []).length, 2, 'two 7-day retention settings');
   assert.doesNotMatch(wf, /deploy-pages|upload-pages-artifact|pages:\s*write/);
 });
+
+test('templates: universal browser MCP guide and starter templates cover 4 browsers and 6 desktop clients safely', () => {
+  const guide = readFileSync('templates/claude/guides/browser-mcp.md', 'utf8');
+  assert.ok(!guide.includes('\u2014'), 'no em dash in guide');
+  for (const term of ['Chrome', 'Brave', 'Edge', 'Safari', 'Antigravity', 'Claude Desktop', 'OpenCode', 'Zed', 'Goose', 'Ollama', 'safaridriver', '127.0.0.1:9222']) {
+    assert.ok(guide.includes(term), `guide covers ${term}`);
+  }
+  const agy = JSON.parse(readFileSync('templates/claude/guides/browser-mcp/antigravity.mcp.json', 'utf8'));
+  assert.deepEqual(agy.mcpServers['chrome-devtools'], {
+    command: 'npx',
+    args: ['-y', 'chrome-devtools-mcp@latest', '--autoConnect'],
+  });
+  const cdp = JSON.parse(readFileSync('templates/claude/guides/browser-mcp/chromium-cdp.mcp.json', 'utf8'));
+  assert.deepEqual(cdp.mcpServers['chrome-devtools'], {
+    command: 'npx',
+    args: ['-y', 'chrome-devtools-mcp@latest', '--browserUrl=http://127.0.0.1:9222'],
+  });
+});
