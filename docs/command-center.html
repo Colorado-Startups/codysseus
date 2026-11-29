@@ -244,6 +244,22 @@ input[type="range"]{width:100%;accent-color:var(--gold)}
   <section class="panel">
     <div class="controls">
       <div>
+        <h2 style="font-size:16px;color:var(--gold-hi)">4. Audited Plugin Security &amp; Ecosystem Catalog (2026-11-29)</h2>
+        <div class="mute">Verified static scan across pinned SHAs: zero third-party hooks, MCP servers, or hidden Unicode installed</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="audit-filters">
+        <button class="active" type="button" data-af="all">All (8)</button>
+        <button type="button" data-af="safe">Tier 1 Safe</button>
+        <button type="button" data-af="baked">Baked In (0 Hooks)</button>
+        <button type="button" data-af="guarded">Opt-In / Rejected</button>
+      </div>
+    </div>
+    <div class="apps-grid" id="audit-grid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <div>
         <h2 style="font-size:16px;color:var(--gold-hi)">Crafter Boundaries</h2>
         <div class="mute">Zero metric overlap between Codysseus, Git Crafter, Compute Crafter, and Cloudflare</div>
       </div>
@@ -346,6 +362,17 @@ const CRAFTERS = [
   { name: "Cloudflare Workers", icon: "☁️", cap: "Edge Delivery", skills: "codysseus.dev & .app", mcp: "wrangler CLI", source: "/healthz & static assets" }
 ];
 
+const AUDITED_PLUGINS = [
+  { repo: "VoltAgent/awesome-design-md", sha: "fcc7028493", cat: "safe", badge: "Tier 1 Safe", badgeCls: "jade", lic: "MIT", impact: "Quality (CSS/UI)", note: "0 code/hooks/MCP across 169 Markdown files. Root DESIGN.md contract adopted natively." },
+  { repo: "aicodeking/leanrea", sha: "09ba4aa021", cat: "safe", badge: "Tier 1 Safe", badgeCls: "jade", lic: "MIT", impact: "Speed + Cost", note: "8,369 B pure CLI SKILL.md, 0 hooks/MCP. Replaces 207-tool REA MCP on demand." },
+  { repo: "mattpocock/skills", sha: "bbadaa631c", cat: "safe", badge: "Tier 1 Safe", badgeCls: "jade", lic: "MIT", impact: "Quality (TDD)", note: "0 hooks/MCP/Unicode across audited skills. Cherry-pick tdd and diagnosing-bugs only." },
+  { repo: "JuliusBrussee/caveman", sha: "e74a11ccdb", cat: "baked", badge: "Baked In (0 Hooks)", badgeCls: "jade", lic: "Apache-2.0", impact: "Cost + Speed", note: "Upstream uses Node hooks; safe reply-compression rules baked into plain-voice." },
+  { repo: "DietrichGebert/ponytail", sha: "ebd8654c2c", cat: "baked", badge: "Baked In (0 Hooks)", badgeCls: "jade", lic: "MIT", impact: "Quality + Cost", note: "Upstream ships hooks and optional webhook; smallest-diff rules baked into merge." },
+  { repo: "Graphify-Labs/graphify", sha: "5d962d2da8", cat: "guarded", badge: "Tier 2 Opt-In", badgeCls: "", lic: "Apache-2.0", impact: "Quality + Speed", note: "Ships hooks/hooks.json, 50.8 KB skill, and uvx graphifyy MCP; pin before enabling." },
+  { repo: "Leonxlnx/taste-skill", sha: "952435f63a", cat: "guarded", badge: "Rejected", badgeCls: "crimson", lic: "MIT", impact: "Blocked Cap", note: "Embeds Stop shell hook gate.mjs, 31 KB skill, and blocked vendor reference. Use DESIGN.md." },
+  { repo: "morluto/rea", sha: "4dafa3a58e", cat: "guarded", badge: "Skip Always-On", badgeCls: "crimson", lic: "MIT", impact: "Token Bloat", note: "482k stars, but 207 MCP tools exhaust always-on token caps; prefer 8 KB leanrea." }
+];
+
 const RANKS = [
   [0, "L1 Initiate"],
   [150, "L2 Forgehand"],
@@ -377,6 +404,7 @@ const saveState = () => { try { localStorage.setItem(ARENA_STORAGE, JSON.stringi
 
 let motionOn = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let modelFilter = "all";
+let auditFilter = "all";
 let rotX = 0.35, rotY = 0.55, drag = false, px = 0, py = 0;
 let sparks = [];
 
@@ -708,9 +736,30 @@ document.getElementById("eco-grid").innerHTML = CRAFTERS.map((a) => `
     <div class="mono" style="color:var(--gold-hi)">Scope: ${a.source}</div>
   </div>`).join("");
 
+function renderAuditCatalog() {
+  const rows = AUDITED_PLUGINS.filter((p) => auditFilter === "all" || p.cat === auditFilter);
+  document.getElementById("audit-grid").innerHTML = rows.map((p) => `
+    <div class="app-card ${p.cat === "safe" ? "hl" : ""}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+        <a href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener" style="color:var(--gold-hi);font-weight:700;text-decoration:none">${esc(p.repo)}</a>
+        <span class="pill ${esc(p.badgeCls)}" style="padding:1px 8px;font-size:11px">${esc(p.badge)}</span>
+      </div>
+      <div class="mono mute">SHA: ${esc(p.sha)} · ${esc(p.lic)} · ${esc(p.impact)}</div>
+      <div class="mute">${esc(p.note)}</div>
+    </div>`).join("");
+}
+document.querySelectorAll("#audit-filters button[data-af]").forEach((b) => {
+  b.onclick = () => {
+    auditFilter = b.dataset.af;
+    document.querySelectorAll("#audit-filters button[data-af]").forEach((x) => x.classList.toggle("active", x === b));
+    renderAuditCatalog();
+  };
+});
+
 renderHud();
 renderRigs();
 renderQuests();
+renderAuditCatalog();
 </script>
 </body>
 </html>
