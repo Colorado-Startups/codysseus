@@ -42,6 +42,7 @@
   "collectors/blockers/blockers.test.mjs",
   "collectors/tokens/tokens.mjs",
   "collectors/tokens/tokens.test.mjs",
+  "collectors/instructions/instructions-lib.mjs",
   "collectors/instructions/instructions.mjs",
   "collectors/instructions/instructions.test.mjs",
   "collectors/simplicity/simplicity.mjs",
