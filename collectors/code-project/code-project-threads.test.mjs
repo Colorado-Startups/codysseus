@@ -213,5 +213,10 @@ test('REST fallback: reads draft_first_share over REST when GraphQL is blocked o
   assert.ok(!seen.some((r) => r.includes('issues/4/events') || r.includes('issues/5/events')), 'non-thread and out-of-window PRs skip events read');
 
   const direct = await readMergedRest(restOnly, 'acme/site', { prefix: 'claude/', since: NOW - 30 * DAY, maxDraftPrs: 1 });
-  assert.equal(direct.filter((p) => p.timelineItems.nodes.length > 0).length, 1, 'maxDraftPrs caps event calls');
+  assert.equal(direct.filter((p) => p.timelineItems !== null).length, 1, 'maxDraftPrs caps event calls');
+  assert.deepEqual(mergedByWeek(threadPulls(direct, { prefix: 'claude/', now: NOW }), { now: NOW, weeks: 4 }), [0, 0, 0, 3], 'unchecked PRs remain available for weekly counts');
+
+  const capped = await collect({ root: tmp, mode: 'ci', params: { ...PARAMS, repo: 'acme/site', max_draft_prs: 1 }, gh: restOnly, now: new Date(NOW), home });
+  assert.equal(capped['code_project.draft_first_share'].value, 100, 'unchecked PRs beyond max_draft_prs are excluded from draft_first_share');
+  assert.deepEqual(capped['code_project.draft_first_share'].detail.map((d) => d.value), [1, 0]);
 });

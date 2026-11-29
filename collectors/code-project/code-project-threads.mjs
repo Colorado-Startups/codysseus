@@ -75,7 +75,8 @@ async function mergedPulls({ root, p, gh, restPulls, now, count }) {
 function draftMetric({ pulls, mine, p, now, val, cnc }) {
   if (pulls.error) return cnc(DRAFTS, pulls.error);
   const recent = mine.filter((pr) => now - Date.parse(pr.mergedAt) <= p.window_days * 864e5);
-  const got = draftFirst(recent);
+  const checked = recent.filter((pr) => pr.timelineItems != null);
+  const got = draftFirst(checked);
   if (!got) return cnc(DRAFTS, `no PR from a ${p.branch_prefix} branch merged in the last ${p.window_days} days`);
   val(DRAFTS, got.share, undefined, [
     { label: 'opened as drafts', value: got.drafts, unit: 'PRs' },

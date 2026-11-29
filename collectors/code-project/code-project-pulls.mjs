@@ -40,21 +40,22 @@ export async function readMergedRest(gh, repo, { prefix = '', since = 0, pulls, 
   for (const p of merged) {
     const ref = String(p.head?.ref ?? '');
     const inWindow = Date.parse(p.merged_at) >= since && (!prefix || ref.startsWith(prefix));
-    let nodes = [];
+    let timelineItems = null;
     if (inWindow && checked < maxDraftPrs) {
       checked += 1;
       count?.();
       const events = (await gh.rest(`repos/${repo}/issues/${p.number}/events?per_page=100`)) ?? [];
-      nodes = events
+      const nodes = events
         .filter((e) => Object.hasOwn(DRAFT_EVENTS, e.event))
         .map((e) => ({ __typename: DRAFT_EVENTS[e.event], createdAt: e.created_at }));
+      timelineItems = { nodes };
     }
     out.push({
       number: p.number,
       headRefName: ref,
       createdAt: p.created_at,
       mergedAt: p.merged_at,
-      timelineItems: { nodes },
+      timelineItems,
     });
   }
   return out;
