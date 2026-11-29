@@ -24,7 +24,6 @@ const BLOCKED_HINTS = ['openai.com/api', 'api.openai.com', 'api.x.ai'];
 const LOCAL_REASON = 'local desktop client stores live on the workstation; refreshed by --local';
 const BROWSER_MCP_LOCAL_REASON = 'local browser MCP configs live on the workstation; refreshed by --local';
 const BROWSER_MCP_RE = /chrome-devtools|playwright|puppeteer|safaridriver|browser[-_]?mcp|browserbase/i;
-const SENSITIVE_YAML_LINE_RE = /\b(env|token|secret|key|password|authorization|headers?)\b\s*[:=]/i;
 const SRC = 'collectors/desktop-clients/desktop-clients.mjs';
 
 function frontmatter(text) {
@@ -122,10 +121,10 @@ function hasBrowserMcpJson(filePath, sectionKey) {
   if (!section || typeof section !== 'object' || Array.isArray(section)) return false;
   for (const [name, entry] of Object.entries(section)) {
     if (!entry || typeof entry !== 'object' || entry.disabled === true || entry.enabled === false) continue;
-    const cmdObj = entry.command && typeof entry.command === 'object' ? entry.command : null;
-    const cmdText = cmdObj ? cmdObj.path : (entry.command ?? entry.cmd);
-    const argsList = cmdObj && Array.isArray(cmdObj.args) ? cmdObj.args : entry.args;
-    const fields = [name, cmdText, ...(Array.isArray(argsList) ? argsList : [])].filter((v) => v != null).map(String);
+    const cmdArr = Array.isArray(entry.command) ? entry.command : null;
+    const cmdObj = !cmdArr && entry.command && typeof entry.command === 'object' ? entry.command : null;
+    const cmdParts = cmdArr ? cmdArr : cmdObj ? [cmdObj.path, ...(Array.isArray(cmdObj.args) ? cmdObj.args : [])] : [entry.command ?? entry.cmd];
+    const fields = [name, ...cmdParts, ...(Array.isArray(entry.args) ? entry.args : [])].filter((v) => v != null).map(String);
     if (fields.some((v) => BROWSER_MCP_RE.test(v))) return true;
   }
   return false;
@@ -134,12 +133,51 @@ function hasBrowserMcpJson(filePath, sectionKey) {
 function hasBrowserMcpYaml(filePath) {
   if (!fs.existsSync(filePath)) return false;
   const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
-  for (const raw of lines) {
-    const line = raw.replace(/#.*$/, '').trim();
-    if (!line || SENSITIVE_YAML_LINE_RE.test(line)) continue;
-    if (BROWSER_MCP_RE.test(line)) return true;
+  let inExtensions = false;
+  let entryIndent = null;
+  let ignoreIndent = null;
+  let cur = null;
+  const checkCur = () => Boolean(cur && cur.active && cur.fields.some((v) => BROWSER_MCP_RE.test(v)));
+
+  for (const rawLine of lines) {
+    const clean = rawLine.replace(/#.*$/, '').replace(/\s+$/, '');
+    if (!clean.trim()) continue;
+    const indent = rawLine.length - rawLine.trimStart().length;
+    const trimmed = clean.trim();
+
+    if (!inExtensions) {
+      if (indent === 0 && /^extensions\s*:/.test(trimmed)) inExtensions = true;
+      continue;
+    }
+    if (indent === 0) break;
+
+    if (entryIndent === null || indent === entryIndent) {
+      if (trimmed.endsWith(':')) {
+        if (checkCur()) return true;
+        entryIndent = indent;
+        ignoreIndent = null;
+        cur = { active: true, fields: [trimmed.slice(0, -1).trim()] };
+      }
+      continue;
+    }
+    if (!cur) continue;
+    if (ignoreIndent !== null) {
+      if (indent > ignoreIndent) continue;
+      ignoreIndent = null;
+    }
+    if (/^(?:env|envs|headers?)\s*:/i.test(trimmed)) {
+      ignoreIndent = indent;
+      continue;
+    }
+    if (/^enabled\s*:\s*false\b/i.test(trimmed) || /^disabled\s*:\s*true\b/i.test(trimmed)) {
+      cur.active = false;
+      continue;
+    }
+    if (/^(?:name|cmd|command|args)\s*:/i.test(trimmed) || trimmed.startsWith('- ')) {
+      cur.fields.push(trimmed);
+    }
   }
-  return false;
+  return checkCur();
 }
 
 function browserMcpProbe(home) {

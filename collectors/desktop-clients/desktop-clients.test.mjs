@@ -103,7 +103,7 @@ test('desktop-clients: browser_mcp_ready checks installed MCP hosts without leak
   mkdirSync(join(home, '.config', 'goose'), { recursive: true });
   writeFileSync(
     join(home, '.config', 'goose', 'config.yaml'),
-    'extensions:\n  chrome-devtools:\n    cmd: npx\n    args: ["-y", "chrome-devtools-mcp@latest"]\n'
+    'extensions:\n  disabled-browser:\n    enabled: false\n    cmd: npx\n    args: ["-y", "chrome-devtools-mcp@latest"]\n  custom-web:\n    enabled: true\n    cmd: npx\n    args:\n      - -y\n      - chrome-devtools-mcp@latest\n    envs:\n      SECRET_HOST: ignored\nother_section:\n  note: chrome-devtools-mcp\n'
   );
 
   const out = await collect({ root: repo, mode: 'local', home });
@@ -113,6 +113,24 @@ test('desktop-clients: browser_mcp_ready checks installed MCP hosts without leak
   const dump = JSON.stringify(out);
   assert.ok(!dump.includes(home));
   assert.ok(!dump.includes('do-not-leak-value'));
+});
+
+test('desktop-clients: browser_mcp_ready supports OpenCode command arrays and ignores disabled Goose/non-extensions YAML', async () => {
+  const repo = makeRepo();
+  const home = mkdtempSync(join(tmpdir(), 'dc-arr-'));
+  mkdirSync(join(home, '.config', 'opencode'), { recursive: true });
+  writeFileSync(
+    join(home, '.config', 'opencode', 'opencode.json'),
+    JSON.stringify({ mcp: { web: { type: 'local', command: ['npx', '-y', 'chrome-devtools-mcp@latest', '--autoConnect'] } } })
+  );
+  mkdirSync(join(home, '.config', 'goose'), { recursive: true });
+  writeFileSync(
+    join(home, '.config', 'goose', 'config.yaml'),
+    'notes:\n  cmd: chrome-devtools-mcp\nextensions:\n  browser-off:\n    enabled: false\n    cmd: npx\n    args: ["chrome-devtools-mcp@latest"]\n  envs-only:\n    cmd: echo\n    envs:\n      chrome-devtools-mcp: ignored\n'
+  );
+  const out = await collect({ root: repo, mode: 'local', home });
+  assert.equal(out['desktop_clients.browser_mcp_ready'].value, 50);
+  assert.deepEqual(out['desktop_clients.browser_mcp_ready'].detail, ['OpenCode:ok', 'Goose:missing']);
 });
 
 test('desktop-clients: browser_mcp_ready skips empty homes and ignores malformed or disabled MCP configs', async () => {
