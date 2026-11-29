@@ -6,7 +6,7 @@
  "docs": {
   "maps": "quality/process/config.json"
  },
- "repo_url": "https://github.com/Colorado-Startups/codysseus/blob/main",
+ "repo_url": "https://github.com/SoulCraft-Org/codysseus/blob/main",
  "maps": [
   {
    "use": "guard"

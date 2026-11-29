@@ -1,8 +1,8 @@
-![Codysseus, an AI agent character](https://raw.githubusercontent.com/Colorado-Startups/brand/v3.2.0/dist/logo/claudius-icon-1024.png)
+![Codysseus, an AI agent character](assets/claudius-icon.png)
 
-# Codysseus by Colorado Startups
+# Codysseus by SoulCraft
 
-**Outcome:** Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, treating frontier models (Gemini, Claude) and open-weight models (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) as equal first-class peers.
+**Outcome:** Codysseus turns AI coding desktop apps (Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop) into visual-first autonomous engineering workspaces, treating frontier models (Gemini, Claude) and open-weight models (Ollama Cloud, OpenRouter, Hugging Face, Workers AI) as equal first-class peers.
 
 Codysseus keeps zero vendor lock-in: it works equally well with open-source plugins, MCP servers, local skill folders, and curated directories, loading capabilities progressively on demand.
 
@@ -19,11 +19,11 @@ Codysseus keeps zero vendor lock-in: it works equally well with open-source plug
 |---|---|
 | Antigravity | Native adapter and workspace setup: [adapters/antigravity/README.md](../adapters/antigravity/README.md) |
 | OpenCode | Reads root `AGENTS.md` and `.agents/skills/` or `plugin/skills/`: [adapters/antigravity/README.md](../adapters/antigravity/README.md#opencode-integration) |
-| Claude Code | `claude plugin marketplace add Colorado-Startups/codysseus` then `claude plugin install codysseus@codysseus` |
+| Claude Code | `claude plugin marketplace add SoulCraft-Org/codysseus` then `claude plugin install codysseus@codysseus` |
 
 ## Where it works
 
-| Skill | Chat / Shell-free | Desktop & CLI Agents (Antigravity, OpenCode, Claude Code) |
+| Skill | Chat / Shell-free | Desktop & CLI Agents (Antigravity, OpenCode, Ollama, Zed, Goose, Claude Code) |
 |---|---|---|
 | `plan` | Visual tables and worker briefs | Full visual plan, GitHub issues, parallel worktrees/workers, `watch_workers.py` |
 | `merge` | Reviews pasted diff (`MERGE`/`BLOCK`) | Parallel independent reviews, pinned head SHA comment, squash merge / queue |
@@ -45,7 +45,7 @@ Each skill checks for `gh`, `git`, `claude`, or local catalogs first and degrade
 | `plain-voice` | ✅ +0.33 | ✅ +0.67 | ✅ +0.44 |
 | `visibility` | ✅ +0.33 | ✅ +0.33 | ✅ +0.33 |
 
-Baseline lift (with plugin minus without) was measured over the 18 tasks in [evals/](evals/) using `claude plugin eval` on 2026-11-15 (`plan` and `visibility` re-measured 2026-11-19 at plugin 0.4.1 under previous name Claudius). Reports: [quality/evals](https://github.com/Colorado-Startups/codysseus/tree/main/quality/evals).
+Baseline lift (with plugin minus without) was measured over the 18 tasks in [evals/](evals/) using `claude plugin eval` on 2026-11-15 (`plan` and `visibility` re-measured 2026-11-19 at plugin 0.4.1 under previous name Claudius). Reports: [quality/evals](https://github.com/SoulCraft-Org/codysseus/tree/main/quality/evals).
 
 ## What it runs and changes
 
@@ -64,6 +64,6 @@ Baseline lift (with plugin minus without) was measured over the 18 tasks in [eva
 | `plain-voice` | nothing | Nothing; returns text and change table |
 | `visibility` | `gh api`, `git clone`, `curl` | Enables secret scanning/push protection on public repos, sets private repo Pages private, reports counts |
 
-The plugin collects nothing and sends nothing of its own. `watch_workers.py` reads branches, PRs, and checks through your signed-in `gh` CLI and stores only timestamps and SHAs in `$TMPDIR`. Details: [PRIVACY.md](https://github.com/Colorado-Startups/codysseus/blob/main/PRIVACY.md).
+The plugin collects nothing and sends nothing of its own. `watch_workers.py` reads branches, PRs, and checks through your signed-in `gh` CLI and stores only timestamps and SHAs in `$TMPDIR`. Details: [PRIVACY.md](https://github.com/SoulCraft-Org/codysseus/blob/main/PRIVACY.md).
 
-Codysseus is an independent open-source project by Colorado Startups and is not affiliated with Anthropic, Google, or any model vendor. Source: [Colorado-Startups/codysseus](https://github.com/Colorado-Startups/codysseus). Credits: [NOTICE](NOTICE).
+Codysseus is an independent open-source project by SoulCraft and is not affiliated with Anthropic, Google, or any model vendor. Source: [SoulCraft-Org/codysseus](https://github.com/SoulCraft-Org/codysseus). Credits: [NOTICE](NOTICE).

@@ -1,20 +1,20 @@
 {
   "name": "codysseus",
-  "displayName": "Codysseus by Colorado Startups",
-  "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally.",
+  "displayName": "Codysseus by SoulCraft",
+  "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop, treating frontier and open-weight models equally.",
   "version": "0.4.6",
   "author": {
-    "name": "Colorado Startups",
-    "url": "https://github.com/Colorado-Startups"
+    "name": "SoulCraft",
+    "url": "https://github.com/SoulCraft-Org"
   },
   "license": "Apache-2.0",
-  "homepage": "https://github.com/Colorado-Startups/codysseus/tree/main/plugin",
-  "repository": "https://github.com/Colorado-Startups/codysseus",
+  "homepage": "https://github.com/SoulCraft-Org/codysseus/tree/main/plugin",
+  "repository": "https://github.com/SoulCraft-Org/codysseus",
   "icon": "./assets/claudius-icon.png",
-  "documentationUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/plugin/README.md",
-  "supportUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/SUPPORT.md",
-  "privacyPolicyUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/PRIVACY.md",
-  "termsOfServiceUrl": "https://github.com/Colorado-Startups/codysseus/blob/main/LICENSE",
+  "documentationUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/SUPPORT.md",
+  "privacyPolicyUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/LICENSE",
   "keywords": [
     "workflow",
     "pull-requests",

@@ -13,7 +13,7 @@ flowchart LR
 | --- | --- |
 | [`worker.mjs`](worker.mjs) | The handler. `createHandler(catalog)` returns `fetch(request, env)` |
 | [`build.mjs`](build.mjs) | Reads the folder, hashes every file except dotfiles, `node_modules` and `__pycache__` (sha256) and writes `catalog.json` plus one deployable `worker.mjs` |
-| [`tests/skills-server.test.mjs`](https://github.com/Colorado-Startups/claudius/blob/main/tests/skills-server.test.mjs) | Builds this repo's own `plugin/skills` and calls every method |
+| [`tests/skills-server.test.mjs`](https://github.com/SoulCraft-Org/codysseus/blob/main/tests/skills-server.test.mjs) | Builds this repo's own `plugin/skills` and calls every method |
 
 ## Use it
 
