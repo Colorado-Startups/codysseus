@@ -94,5 +94,21 @@
     "source": "largest UTF-8 byte length among AGENTS.md, GEMINI.md, CLAUDE.md, .rules, and .goosehints at repo root divided by 1000",
     "needs": "repo-files",
     "chart": "bar"
+  },
+  {
+    "id": "desktop_clients.browser_mcp_ready",
+    "tab": "desktop-clients",
+    "kind": "quality",
+    "group": "Connectors",
+    "label": "Desktop MCP hosts with browser driving configured",
+    "means": "Installed desktop MCP hosts (Antigravity, Claude Desktop, OpenCode, Zed, Goose) with browser driving set.",
+    "unit": "%",
+    "goal": 100,
+    "near": 50,
+    "direction": "higher",
+    "goal_source": "Codysseus multi-browser desktop contract across Chrome, Brave, Edge, and Safari (read 2026-11-29)",
+    "source": "local MCP config server keys and commands only for Antigravity, Claude Desktop, OpenCode, Zed, and Goose (no env, headers, or secrets read)",
+    "needs": "local-files",
+    "chart": "bar"
   }
 ]
