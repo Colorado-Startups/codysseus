@@ -318,3 +318,35 @@ test('watch: --once past --max-minutes prints the over line and exits 3', () => 
   assert.deepEqual(JSON.parse(out[out.length - 1]), { watch: 'over', max_minutes: 1 });
   assert.equal(out.length, 2);
 });
+
+test('watch: --reset-watch clears _watch so the same workers list can run again past --max-minutes', () => {
+  const { workers, state, run } = local();
+  run(T0);
+  const capped = spawnSync('python3', ['-I', SCRIPT, '--workers', workers, '--state', state, '--once', '--now', String(T0 + 120), '--max-minutes', '1'], { encoding: 'utf8' });
+  assert.equal(capped.status, 3);
+  const reset = spawnSync('python3', ['-I', SCRIPT, '--state', state, '--reset-watch'], { encoding: 'utf8' });
+  assert.equal(reset.status, 0, reset.stderr);
+  assert.match(reset.stdout, /reset _watch/);
+  const restarted = spawnSync('python3', ['-I', SCRIPT, '--workers', workers, '--state', state, '--once', '--now', String(T0 + 120), '--max-minutes', '1'], { encoding: 'utf8' });
+  assert.equal(restarted.status, 0, restarted.stderr);
+  assert.equal(JSON.parse(restarted.stdout.trim()).idle_min, 2);
+});
+
+test('watch: sustained failed reads surface after done or confirming-done grace', () => {
+  const doneCase = cloud(pr({}));
+  doneCase.run(T0, '--once');
+  assert.equal(doneCase.run(T0 + 60, '--once')[0].verdict, 'done');
+  for (const t of [T0 + 120, T0 + 180, T0 + 240]) assert.equal(doneCase.fail(t)[0].verdict, 'done');
+  const fourth = doneCase.fail(T0 + 300)[0];
+  assert.equal(fourth.verdict, 'nudge');
+  assert.match(fourth.signal, /^error:/);
+  assert.equal(doneCase.fail(T0 + 360)[0].verdict, 'restart');
+
+  const confirmCase = cloud(pr({}));
+  assert.equal(confirmCase.run(T0, '--once')[0].verdict, 'ok');
+  assert.equal(confirmCase.fail(T0 + 60)[0].verdict, 'ok');
+  assert.equal(confirmCase.fail(T0 + 120)[0].verdict, 'ok');
+  const third = confirmCase.fail(T0 + 180)[0];
+  assert.equal(third.verdict, 'nudge');
+  assert.match(third.signal, /^error:/);
+});

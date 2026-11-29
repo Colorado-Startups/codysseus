@@ -59,13 +59,13 @@ Baseline lift (with plugin minus without) was measured over the 18 tasks in [eva
 
 | Skill | Runs | Changes |
 |---|---|---|
-| `plan` | `gh`, `python3 watch_workers.py` | GitHub issues in your repo; worker branches/sessions; a state file and `.lock` in `$TMPDIR` |
+| `plan` | `gh`, `git`, `python3 watch_workers.py` | GitHub issues in your repo; worker branches/sessions; a state file and `.lock` in `$TMPDIR` |
 | `merge` | `gh`, `git` | A PR verdict comment and a squash merge or queue entry at the reviewed commit SHA |
 | `equip` | `claude plugin`, local config tools (when present) | Audits and repairs broken plugins/connectors, configures progressive loading, cleans orphaned project entries |
 | `find-plugin` | Optional `claude plugin install` / `npx skills` | Searches all ecosystems equally; installs only user-approved or reversible verified picks with license shown |
 | `plain-voice` | nothing | Nothing; returns text and change table |
 | `visibility` | `gh api`, `git clone`, `curl` | Enables secret scanning/push protection on public repos, sets private repo Pages private, reports counts |
 
-The plugin collects nothing and sends nothing of its own. `watch_workers.py` reads branches, PRs, and checks through your signed-in `gh` CLI and stores only timestamps and SHAs in `$TMPDIR`. Details: [PRIVACY.md](https://github.com/SoulCraft-Org/codysseus/blob/main/PRIVACY.md).
+The plugin collects nothing and sends nothing of its own. `watch_workers.py` reads branches, PRs, and checks through your signed-in `gh` CLI, reads local worktree paths with read-only `git`, and stores only timestamps and SHAs in `$TMPDIR`. Details: [PRIVACY.md](https://github.com/SoulCraft-Org/codysseus/blob/main/PRIVACY.md).
 
 Codysseus is an independent open-source project by SoulCraft and is not affiliated with Anthropic, Google, or any model vendor. Source: [SoulCraft-Org/codysseus](https://github.com/SoulCraft-Org/codysseus). Credits: [NOTICE](NOTICE).
