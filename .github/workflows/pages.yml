@@ -80,7 +80,7 @@ jobs:
           permission-organization-administration: read
           permission-members: read
 
-      - uses: SoulCraft-Org/git-crafter/actions/pages@5f70d6fcf310915737f024030e1d32187967333d # v7.2.0
+      - uses: SoulCraft-Org/git-crafter/actions/pages@feedd40e028a73d4eca485d455bdd20b8fa21a5a # v7.2.0
         with:
           pages: process quality
           config: quality/public/process.json
@@ -172,7 +172,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: SoulCraft-Org/git-crafter
-          ref: 5f70d6fcf310915737f024030e1d32187967333d # v7.2.0
+          ref: feedd40e028a73d4eca485d455bdd20b8fa21a5a # v7.2.0
           path: _engine
           persist-credentials: false
 

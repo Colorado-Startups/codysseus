@@ -1,12 +1,24 @@
 <p align="center">
-  <a href="https://codysseus.app">
-    <img src="docs/codysseus-banner.png" alt="Codysseus Hero Banner" width="100%">
+  <a href="https://soulcraft.computer/">
+    <img src="docs/codysseus-banner.png" alt="Tekton (SoulCraft Building) Banner" width="100%">
   </a>
 </p>
 
+# Tekton (SoulCraft Building)
+
+> Multi-app agent relay gate for [**SoulCraft**](https://soulcraft.computer/): rules, progressive skills, and open-weight routing (`Thinking Machines Inkling / Tinker`, `Ai2 OLMo 3.1 / SERA`, `Google Gemma 4`) across six desktop coding apps (`Apache-2.0`).
+
+| Building | Public Repo | Role in SoulCraft |
+|---|---|---|
+| **Tekton** *(this)* | `SoulCraft-Org/tekton` | 6-app peer dispatch, local open-weight routing, and guardrails |
+| **Bastion** | [SoulCraft-Org/bastion](https://github.com/SoulCraft-Org/bastion) | GitHub CI standard, Quality/Speed/Consumption scorecards, and SHA merges |
+| **Lighthouse** | [SoulCraft-Org/lighthouse](https://github.com/SoulCraft-Org/lighthouse) | Web UX budget, Astro/Starlight starters, Playwright checks, and 3D kits |
+| **Pylon** | [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon) | Open-weight compute catalog and `$0` overage spend stops |
+| **Spire** | [SoulCraft-Org/spire](https://github.com/SoulCraft-Org/spire) | Cloudflare Workers, Pages, D1, and R2 edge reactor |
+| **Aurelius** | [SoulCraft-Org/aurelius](https://github.com/SoulCraft-Org/aurelius) | Guided advisor and upcoming orchestrator harness |
+
 <p align="center">
-  <a href="https://codysseus.dev"><img src="https://img.shields.io/badge/Website-codysseus.dev-8E5B16?style=for-the-badge" alt="codysseus.dev"></a>
-  <a href="https://codysseus.app"><img src="https://img.shields.io/badge/3D_Command_Center-codysseus.app-D99B26?style=for-the-badge" alt="codysseus.app"></a>
+  <a href="https://soulcraft.computer/"><img src="https://img.shields.io/badge/Game-SoulCraft-0D1330?style=for-the-badge" alt="SoulCraft"></a>
   <a href="https://soulcraft-org.github.io/codysseus/"><img src="https://img.shields.io/badge/Live_Score-100%2F100-52D18C?style=for-the-badge" alt="Live Score 100 of 100"></a>
   <a href="https://github.com/orgs/SoulCraft-Org/projects/12"><img src="https://img.shields.io/badge/Roadmap-Project_%2312-2E8B57?style=for-the-badge" alt="Project 12 Roadmap"></a>
   <a href="#quality-time-and-cost-per-task-scorecard"><img src="https://img.shields.io/badge/Plugin_Lift-+52_pts_(63%25)-C42429?style=for-the-badge" alt="Plugin Lift +52 pts"></a>
@@ -15,7 +27,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/codysseus-workflow.svg" alt="Codysseus 6-Stage Autonomous Build Loop" width="100%">
+  <img src="docs/codysseus-workflow.svg" alt="Tekton 6-Stage Autonomous Build Loop" width="100%">
 </p>
 
 **Grand Objective:** Increase **Code & Build Quality**, accelerate **Build Speed**, and cut **Cost per Task** (flat subscriptions + `$0` overage open-weight routing) across **Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop**. Every template, Quality page, Process map, and plugin skill exists to drive these three outcomes:
@@ -31,17 +43,18 @@
 </p>
 
 <p align="center">
-  <img src="docs/codysseus-live-score.svg" alt="Codysseus v2.0.0 Live Telemetry Scorecard (100/100, read 2026-11-29)" width="100%">
+  <img src="docs/codysseus-live-score.svg" alt="Tekton v2.0.0 Live Telemetry Scorecard (100/100, read 2026-11-29)" width="100%">
 </p>
 
 ## ⚔️ Ownership & Ecosystem Boundaries
 
 | Layer | Repository | Owns |
 |---|---|---|
-| 🛡️ **Desktop Coding Apps** | `SoulCraft-Org/codysseus` (this) | Rules (`AGENTS.md`), progressive `SKILL.md` packs, MCP/guardrails, Quality / Time / Cost telemetry |
-| 🧱 **GitHub Platform** | [SoulCraft-Org/git-crafter](https://github.com/SoulCraft-Org/git-crafter) | GitHub repo, user account, org, enterprise settings, CI gates, security, visibility |
-| 🔋 **Open-Weight Compute** | [SoulCraft-Org/compute-crafter](https://github.com/SoulCraft-Org/compute-crafter) | Open-weight provider setup, free credits, flat plans, `$0` spend stops |
-| ☁️ **Cloudflare *(planned)*** | `cloudflare-crafter` *(planned)* | Workers, Pages, D1, R2, and KV Quality, Speed, Consumption scorecards and maps |
+| 🛡️ **Desktop Coding Apps (Tekton)** | `SoulCraft-Org/tekton` (this) | Rules (`AGENTS.md`), progressive `SKILL.md` packs, MCP/guardrails, Quality / Time / Cost telemetry |
+| 🧱 **GitHub Platform (Bastion)** | [SoulCraft-Org/bastion](https://github.com/SoulCraft-Org/bastion) | GitHub repo, user account, org, enterprise settings, CI gates, security, visibility |
+| 🔋 **Open-Weight Compute (Pylon)** | [SoulCraft-Org/pylon](https://github.com/SoulCraft-Org/pylon) | Open-weight provider setup, free credits, flat plans, `$0` spend stops |
+| 🗼 **Web & 3D Media (Lighthouse)** | [SoulCraft-Org/lighthouse](https://github.com/SoulCraft-Org/lighthouse) | Website UX gates, Starlight/Astro starters, Playwright checks, and 3D kits |
+| ☁️ **Cloudflare Edge (Spire)** | [SoulCraft-Org/spire](https://github.com/SoulCraft-Org/spire) | Workers, Pages, D1, R2, and KV guardrails and `$0` cap verification |
 
 | 👤 Who | ⚡ Action |
 |---|---|
@@ -90,13 +103,13 @@ Calibrated on Artificial Analysis Coding Agent Index v2.1 (read `2026-11-28`):
 
 Live page proof, `2026-11-15`, commit `116d655`. Independent open-source project by [SoulCraft-Org](https://github.com/SoulCraft-Org) (transferred from Colorado Startups on `2026-11-28`); not affiliated with Anthropic, Google, or any model vendor.
 
-## 🚀 Quickstart: Free CLI, 1-Click Cloud Deploy, or Codysseus Pro
+## 🚀 Quickstart: Free CLI, 1-Click Cloud Deploy, or SoulCraft Game
 
 | Option | For | Command or Link |
 |---|---|---|
 | **Local Desktop Setup (Free)** | Wire shared skills + loopback Browser MCP across 6 desktop apps (macOS, Windows, Linux) | `node tools/install.mjs --with-browser-mcp --dry-run` then `node tools/install.mjs --with-browser-mcp` |
-| **Own Cloud Dashboard (Free)** | Fork & deploy [`site/`](site/wrangler.jsonc) onto your own Cloudflare Worker | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/SoulCraft-Org/codysseus/tree/main/site) |
-| **Codysseus Pro (`$99`)** | Signed one-click macOS `.pkg` installer built from release tags (`SoulCraft-Org/codysseus-pro`) | Zero locked features; identical open-source engine |
+| **Own Cloud Dashboard (Free)** | Fork & deploy [`site/`](site/wrangler.jsonc) onto your own Cloudflare Worker | [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/SoulCraft-Org/tekton/tree/main/site) |
+| **SoulCraft Game (`$99` Installer)** | Local 3D RTS command center & offline Node 26 macOS `.pkg` ([soulcraft.computer/shop](https://soulcraft.computer/shop/)) | Powers the full SoulCraft fleet across Tekton, Bastion, Lighthouse, Pylon, and Spire |
 
 ### Repo Quality Pack Setup
 

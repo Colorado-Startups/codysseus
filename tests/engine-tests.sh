@@ -6,14 +6,14 @@
 #     here, given the engine's lib (tests/engine-lib.mjs, GIT_CRAFTER), as collect.mjs gives each collector.
 set -euo pipefail
 src=$(node -p 'require("./tests/moved.json").source_commit')
-pin=$(sed -nE 's|.*SoulCraft-Org/git-crafter/.github/workflows/ci-standard.yml@([0-9a-f]{40}).*|\1|p' .github/workflows/ci.yml)
+pin=$(sed -nE 's|.*SoulCraft-Org/bastion/.github/workflows/ci-standard.yml@([0-9a-f]{40}).*|\1|p' .github/workflows/ci.yml)
 pages_pin=$(sed -nE 's|.*SoulCraft-Org/git-crafter/actions/pages@([0-9a-f]{40}).*|\1|p' .github/workflows/pages.yml)
 if [ -z "$pin" ] || [ "$pin" != "$pages_pin" ]; then echo "::error::ci.yml and pages.yml must pin one engine SHA ($pin, $pages_pin)"; exit 1; fi
 
 eng="${RUNNER_TEMP:-$(mktemp -d)}/git-crafter"
 git init -q "$eng"
-git -C "$eng" fetch -q --depth 1 https://github.com/SoulCraft-Org/git-crafter "$src"
-if [ "$pin" != "$src" ]; then git -C "$eng" fetch -q --depth 1 https://github.com/SoulCraft-Org/git-crafter "$pin"; fi
+git -C "$eng" fetch -q --depth 1 https://github.com/SoulCraft-Org/bastion "$src"
+if [ "$pin" != "$src" ]; then git -C "$eng" fetch -q --depth 1 https://github.com/SoulCraft-Org/bastion "$pin"; fi
 
 bad=0
 while IFS=$'\t' read -r from to edited; do
