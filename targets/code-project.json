@@ -360,7 +360,7 @@
         }
       },
       "settings_file": ".claude/settings.json",
-      "plugin_allow": "@claude-plugins-official$|^codysseus@codysseus$|^claudius@claudius$"
+      "plugin_allow": "@claude-plugins-official$|^tekton@tekton$|^codysseus@codysseus$|^claudius@claudius$"
     },
     "tab": "code-project",
     "kind": "quality",

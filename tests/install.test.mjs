@@ -37,16 +37,17 @@ test('install: mergeGooseYaml inserts chrome-devtools cleanly and stays idempote
 });
 
 test('install: dry-run makes zero filesystem writes', () => {
-  const home = mkdtempSync(join(tmpdir(), 'codysseus-dry-'));
+  const home = mkdtempSync(join(tmpdir(), 'tekton-dry-'));
   mkdirSync(join(home, '.gemini'), { recursive: true });
   const summary = runInstall({ home, withBrowserMcp: true, dryRun: true });
   assert.equal(summary.dryRun, true);
-  assert.equal(existsSync(join(home, '.agents', 'skills', 'codysseus')), false);
+  assert.equal(summary.skillsPath, '~/.agents/skills/tekton');
+  assert.equal(existsSync(join(home, '.agents', 'skills', 'tekton')), false);
   assert.equal(existsSync(join(home, '.gemini', 'config', 'mcp_config.json')), false);
 });
 
 test('install: creates .bak backup on overwrite, preserves .bak on rerun, and leaves corrupted JSON untouched', () => {
-  const home = mkdtempSync(join(tmpdir(), 'codysseus-bak-'));
+  const home = mkdtempSync(join(tmpdir(), 'tekton-bak-'));
   const cfgPath = join(home, '.gemini', 'config', 'mcp_config.json');
   mkdirSync(join(home, '.gemini', 'config'), { recursive: true });
   const initial = JSON.stringify({ mcpServers: { custom: { command: 'node' } } }, null, 2);
@@ -75,8 +76,8 @@ test('install: creates .bak backup on overwrite, preserves .bak on rerun, and le
 });
 
 test('install: wires all 5 MCP desktop hosts cleanly and scores 100 on browser_mcp_ready', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'codysseus-full-'));
-  const repo = mkdtempSync(join(tmpdir(), 'codysseus-repo-'));
+  const home = mkdtempSync(join(tmpdir(), 'tekton-full-'));
+  const repo = mkdtempSync(join(tmpdir(), 'tekton-repo-'));
   writeFileSync(join(repo, 'AGENTS.md'), '# Agents\n\nFollow rules.\n');
   mkdirSync(join(repo, 'plugin', 'skills', 'plan'), { recursive: true });
   writeFileSync(join(repo, 'plugin', 'skills', 'plan', 'SKILL.md'), '---\nname: plan\ndescription: Short plan skill.\n---\n');
@@ -88,7 +89,9 @@ test('install: wires all 5 MCP desktop hosts cleanly and scores 100 on browser_m
     clients: ['antigravity', 'claude-desktop', 'opencode', 'zed', 'goose'],
   });
   assert.equal(summary.clients.filter((c) => c.status === 'updated').length, 5);
-  assert.equal(existsSync(join(home, '.agents', 'skills', 'codysseus', 'AGENTS.md')), true);
+  assert.equal(summary.skillsPath, '~/.agents/skills/tekton');
+  assert.equal(summary.legacySkillsPath, null);
+  assert.equal(existsSync(join(home, '.agents', 'skills', 'tekton', 'AGENTS.md')), true);
 
   const openCode = JSON.parse(readFileSync(join(home, '.config', 'opencode', 'opencode.json'), 'utf8'));
   assert.ok(Array.isArray(openCode.mcp['chrome-devtools'].command));
@@ -117,8 +120,8 @@ test('install: mergeGooseYaml keeps 2-space extension indent under multi-level b
   assert.doesNotMatch(once, /\n {4}chrome-devtools:/);
   assert.equal(mergeGooseYaml(once, 'http://127.0.0.1:9222'), once);
 
-  const home = mkdtempSync(join(tmpdir(), 'codysseus-goose-multi-'));
-  const repo = mkdtempSync(join(tmpdir(), 'codysseus-goose-repo-'));
+  const home = mkdtempSync(join(tmpdir(), 'tekton-goose-multi-'));
+  const repo = mkdtempSync(join(tmpdir(), 'tekton-goose-repo-'));
   writeFileSync(join(repo, 'AGENTS.md'), '# Agents\n\nFollow rules.\n');
   mkdirSync(join(repo, 'plugin', 'skills', 'plan'), { recursive: true });
   writeFileSync(join(repo, 'plugin', 'skills', 'plan', 'SKILL.md'), '---\nname: plan\ndescription: Short plan skill.\n---\n');
@@ -129,4 +132,17 @@ test('install: mergeGooseYaml keeps 2-space extension indent under multi-level b
   const metrics = await collect({ root: repo, mode: 'local', home });
   assert.equal(metrics['desktop_clients.browser_mcp_ready'].value, 100);
   assert.deepEqual(metrics['desktop_clients.browser_mcp_ready'].detail, ['Goose:ok']);
+});
+
+test('install: installs into ~/.agents/skills/tekton and reports legacy ~/.agents/skills/codysseus untouched', () => {
+  const home = mkdtempSync(join(tmpdir(), 'tekton-legacy-'));
+  const legacyDir = join(home, '.agents', 'skills', 'codysseus');
+  mkdirSync(legacyDir, { recursive: true });
+  writeFileSync(join(legacyDir, 'AGENTS.md'), '# Legacy\n');
+
+  const summary = runInstall({ home });
+  assert.equal(summary.skillsPath, '~/.agents/skills/tekton');
+  assert.equal(summary.legacySkillsPath, '~/.agents/skills/codysseus');
+  assert.equal(existsSync(join(home, '.agents', 'skills', 'tekton', 'AGENTS.md')), true);
+  assert.equal(readFileSync(join(legacyDir, 'AGENTS.md'), 'utf8'), '# Legacy\n');
 });

@@ -1,15 +1,15 @@
 {
-  "name": "codysseus",
-  "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally.",
+  "name": "tekton",
+  "description": "Tekton is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally.",
   "owner": {
     "name": "SoulCraft",
     "url": "https://github.com/SoulCraft-Org"
   },
   "plugins": [
     {
-      "name": "codysseus",
+      "name": "tekton",
       "source": "./plugin",
-      "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally."
+      "description": "Tekton is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, and Claude across GitHub and Cloudflare, supporting frontier and open-weight models equally."
     }
   ]
 }
