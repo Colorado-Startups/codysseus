@@ -1,7 +1,7 @@
 {
-  "name": "codysseus",
-  "displayName": "Codysseus by SoulCraft",
-  "description": "Codysseus is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop, treating frontier and open-weight models equally.",
+  "name": "tekton",
+  "displayName": "Tekton by SoulCraft",
+  "description": "Tekton is a desktop-app-agnostic autonomous engineering workflow pack for Antigravity, OpenCode, Ollama, Zed, Goose, and Claude Desktop, treating frontier and open-weight models equally.",
   "version": "0.4.6",
   "author": {
     "name": "SoulCraft",
@@ -9,12 +9,12 @@
   },
   "license": "Apache-2.0",
   "homepage": "https://codysseus.dev",
-  "repository": "https://github.com/SoulCraft-Org/codysseus",
+  "repository": "https://github.com/SoulCraft-Org/tekton",
   "icon": "./assets/codysseus-icon.png",
-  "documentationUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/plugin/README.md",
-  "supportUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/SUPPORT.md",
-  "privacyPolicyUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/PRIVACY.md",
-  "termsOfServiceUrl": "https://github.com/SoulCraft-Org/codysseus/blob/main/LICENSE",
+  "documentationUrl": "https://github.com/SoulCraft-Org/tekton/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/SoulCraft-Org/tekton/blob/main/SUPPORT.md",
+  "privacyPolicyUrl": "https://github.com/SoulCraft-Org/tekton/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/SoulCraft-Org/tekton/blob/main/LICENSE",
   "keywords": [
     "workflow",
     "pull-requests",

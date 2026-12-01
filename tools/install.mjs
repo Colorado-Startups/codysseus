@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Cross-platform Codysseus setup for Antigravity, Claude Desktop, OpenCode, Zed, Goose, and Ollama.
-// Configures shared skills (~/.agents/skills/codysseus) and optional local browser MCP entries safely.
+// Cross-platform Tekton setup for Antigravity, Claude Desktop, OpenCode, Zed, Goose, and Ollama.
+// Configures shared skills (~/.agents/skills/tekton) and optional local browser MCP entries safely.
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -199,7 +199,7 @@ function displayPath(filePath, home) {
   return filePath.startsWith(home) ? `~${filePath.slice(home.length)}` : filePath;
 }
 
-/** Install Codysseus skills and optionally wire loopback browser MCP across desktop clients. */
+/** Install Tekton skills and optionally wire loopback browser MCP across desktop clients. */
 export function runInstall(options = {}) {
   const home = path.resolve(options.home ?? os.homedir());
   const platform = options.platform ?? process.platform;
@@ -218,7 +218,9 @@ export function runInstall(options = {}) {
     }
   }
 
-  const skillsDest = path.join(home, '.agents', 'skills', 'codysseus');
+  const skillsDest = path.join(home, '.agents', 'skills', 'tekton');
+  const legacySkillsDest = path.join(home, '.agents', 'skills', 'codysseus');
+  const legacySkillsPath = existsSync(legacySkillsDest) ? displayPath(legacySkillsDest, home) : null;
   const skillsSrc = path.join(REPO_ROOT, 'plugin', 'skills');
   const agentsSrc = path.join(REPO_ROOT, 'AGENTS.md');
   if (!dryRun) {
@@ -255,7 +257,7 @@ export function runInstall(options = {}) {
     results.push({ id: client.id, name: client.name, status, backedUp, config: displayPath(client.configPath, home) });
   }
 
-  return { dryRun, withBrowserMcp, browserUrl, skillsPath: displayPath(skillsDest, home), clients: results };
+  return { dryRun, withBrowserMcp, browserUrl, skillsPath: displayPath(skillsDest, home), legacySkillsPath, clients: results };
 }
 
 function parseArgs(argv) {
@@ -285,7 +287,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (opts.json) {
       console.log(JSON.stringify(summary, null, 2));
     } else {
-      console.log(`Codysseus install (${summary.dryRun ? 'dry-run' : 'applied'}): skills -> ${summary.skillsPath}`);
+      console.log(`Tekton install (${summary.dryRun ? 'dry-run' : 'applied'}): skills -> ${summary.skillsPath}`);
+      if (summary.legacySkillsPath) {
+        console.log(`  Note: legacy ${summary.legacySkillsPath} still exists; move it to Trash once verified.`);
+      }
       for (const c of summary.clients) console.log(`  - ${c.name} (${c.id}): ${c.status} [${c.config}]`);
     }
   } catch (err) {

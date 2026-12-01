@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "enabledPlugins": {
-    "codysseus@codysseus": true
+    "tekton@tekton": true
   },
   "extraKnownMarketplaces": {
-    "codysseus": {
+    "tekton": {
       "source": {
         "source": "github",
-        "repo": "SoulCraft-Org/codysseus"
+        "repo": "SoulCraft-Org/tekton"
       },
       "autoUpdate": true
     }
