@@ -13,7 +13,7 @@ const README_FILE = join(ROOT, 'adapters', 'antigravity', 'README.md');
 
 test('antigravity safety_guard: --self-test passes all cases cleanly', () => {
   const out = execFileSync('python3', ['-I', SCRIPT_FILE, '--self-test'], { encoding: 'utf8' });
-  assert.match(out, /\b19\/19 ok\b/);
+  assert.match(out, /\b25\/25 ok\b/);
 });
 
 test('antigravity hooks.json: wires safety_guard.py across file and command tools with no personal paths or em dashes', () => {
@@ -24,7 +24,7 @@ test('antigravity hooks.json: wires safety_guard.py across file and command tool
   const entry = parsed['codysseus-safety-guard']?.PreToolUse?.[0];
   assert.equal(entry?.matcher, 'run_command|read_file|write_file|edit_file');
   assert.equal(entry?.hooks?.[0]?.command, 'python3 -I ./scripts/safety_guard.py');
-  const homeRe = new RegExp(`/${['Users', 'soulcraft'].join('/')}`, 'i');
+  const homeRe = /\/Users\/(?!example\b)[A-Za-z0-9._-]+/i;
   for (const text of [hooksRaw, scriptRaw, readmeRaw]) {
     assert.ok(!text.includes('\u2014'), 'no em dash');
     assert.doesNotMatch(text, homeRe);

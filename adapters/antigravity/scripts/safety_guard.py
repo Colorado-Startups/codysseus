@@ -41,7 +41,7 @@ CRED_PATH_RE = re.compile(
     re.IGNORECASE,
 )
 
-NAMES_ONLY_CMD_RE = re.compile(r"^\s*(?:ls|stat|test|\[)\b")
+NAMES_ONLY_CMD_RE = re.compile(r"^\s*(?:ls|stat|test|\[)(?=\s|$)[^;&|`$()<>]*$")
 
 TOKEN_CMD_RE = re.compile(
     r"(?:^|[;&|(`]|\$\()\s*(?:sudo|env|command|time|nohup)?\s*(?:"
@@ -87,8 +87,9 @@ def read_machine_config() -> dict:
 
 
 def check_blocked_paths(text: str, patterns: list) -> str | None:
+    candidates = [text] + [tok.strip("\"'();&|") for tok in re.split(r"[\s=]+", text) if tok]
     for pat in patterns:
-        if isinstance(pat, str) and pat and re.search(pat, text, re.IGNORECASE):
+        if isinstance(pat, str) and pat and any(re.search(pat, c, re.IGNORECASE) for c in candidates):
             return pat
     return None
 
@@ -137,13 +138,19 @@ def self_test() -> int:
     cfg = {"allow_local_models": False, "blocked_paths": [r"^~/PrivateVault(?:/|$)"]}
     cases = [
         ("deny", {"toolCall": {"name": "read_file", "args": {"Path": "/Users/example/PrivateVault/notes.md"}}}),
-        ("deny", {"toolCall": {"name": "read_file", "args": {"Path": "/Users/example/.env"}}}),
+        ("deny", {"toolCall": {"name": "write_file", "args": {"file_path": "/Users/example/PrivateVault/out.md", "Content": "x"}}}),
+        ("deny", {"toolCall": {"name": "read_file", "args": {"path": "/Users/example/.env"}}}),
         ("deny", {"toolCall": {"name": "read_file", "args": {"Path": "/Users/example/.local/share/opencode/auth.json"}}}),
         ("allow", {"toolCall": {"name": "read_file", "args": {"Path": "/Users/example/Developer/app/.env.example"}}}),
         ("allow", {"toolCall": {"name": "edit_file", "args": {"Path": "/tmp/pkg/merge-config.mjs", "Target": "old", "Replacement": "removeEntry(old, target.key)"}}}),
         ("allow", {"toolCall": {"name": "edit_file", "args": {"Path": "/tmp/pkg/merge-config.mjs", "Target": "old", "Replacement": "~/PrivateVault/doc"}}}),
+        ("allow", {"toolCall": {"name": "write_file", "args": {"Path": "/tmp/pkg/notes.md", "Content": "Read ~/.ssh/id_ed25519 or ~/.env"}}}),
         ("allow", {"toolCall": {"name": "edit_file", "args": {"Path": "/tmp/pkg/merge-config.mjs", "Target": "old", "Replacement": "claude_desktop_config.json"}}}),
         ("deny", {"toolCall": {"name": "edit_file", "args": {"Path": "/tmp/secrets/server.key", "Target": "a", "Replacement": "b"}}}),
+        ("deny", {"toolCall": {"name": "run_command", "args": {"CommandLine": "cat ~/PrivateVault/notes.md"}}}),
+        ("deny", {"toolCall": {"name": "run_command", "args": {"CommandLine": "ls /tmp && cat ~/.ssh/id_ed25519"}}}),
+        ("allow", {"toolCall": {"name": "run_command", "args": {"CommandLine": "ls -la ~/.ssh/"}}}),
+        ("allow", {"toolCall": {"name": "run_command", "args": {"CommandLine": "[ -f ~/.ssh/id_ed25519 ]"}}}),
         ("deny", {"toolCall": {"name": "run_command", "args": {"CommandLine": "gh auth token"}}}),
         ("deny", {"toolCall": {"name": "run_command", "args": {"CommandLine": "git push --force origin feat"}}}),
         ("deny", {"toolCall": {"name": "run_command", "args": {"CommandLine": "git push origin main"}}}),
