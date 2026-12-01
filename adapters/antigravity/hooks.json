@@ -1,0 +1,16 @@
+{
+  "codysseus-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ./scripts/safety_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

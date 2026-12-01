@@ -33,6 +33,7 @@ Antigravity discovers workspace instructions from `AGENTS.md` and loads Codysseu
 | Workspace skills | Symlink or copy `plugin/skills/*` into `.agents/skills/` (or reference `plugin/skills/*/SKILL.md`) |
 | Workspace rules | Keep root `AGENTS.md` in sync with visual-first and model-neutral rules |
 | Multi-model routing | Route lightweight surveys to fast models (`flash` / open-weight) and complex audits to independent frontier or open-weight peers |
+| Safety guard template | Install [hooks.json](hooks.json) and [safety_guard.py](scripts/safety_guard.py); file tools check only file path arguments (never edit/write content bodies) so code referencing config or key identifiers edits without false blocks |
 
 ## OpenCode integration
 
