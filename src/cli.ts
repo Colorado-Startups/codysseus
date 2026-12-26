@@ -649,7 +649,7 @@ offline static verification only | aggregate only | no protocol run
 
 ${renderTable(['Metric', 'Value'], rows)}
 
-Activation: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT=${client}; unmarked launches fail closed (all models removed).
+Activation: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT=${client} and per-run CODYSSEUS_TEAM_TOKEN (64 lowercase hex chars); unmarked or untokened launches fail closed (all models removed).
 Privacy note: real-input workspace output is aggregate only and omits model identifiers, provider names, families, pools, and paths.`;
 }
 
@@ -1147,7 +1147,7 @@ Output:
   --help            Show this help
 
 Behavior:
-  Starts a loopback createTeamGate(0), applies project-scoped opencode.json, runs fresh primary sessions per role on OpenCode 2.6.3, 2.6.6, or 2.6.7, optionally executes a bounded zero-shell --test-cmd on change intent, aborts immediately on any nonzero or missing step cost, and rolls back in finally.`;
+  Starts a loopback createTeamGate(0) with a per-run 64-hex CODYSSEUS_TEAM_TOKEN for mutual HMAC-SHA256 challenge-response on /team/authorize (never written to disk or receipts), applies project-scoped opencode.json, runs fresh primary sessions per role on OpenCode 2.6.3, 2.6.6, or 2.6.7, optionally executes a bounded zero-shell --test-cmd on change intent (with CODYSSEUS_* and OPENCODE_* stripped), aborts immediately on any nonzero or missing step cost, and rolls back in finally.`;
 }
 
 function parseTeamRunIntent(value: string | undefined): Intent {

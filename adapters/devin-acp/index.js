@@ -1,8 +1,22 @@
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+
 const TEAM_AGENTS = ['team', 'research', 'writer', 'reviewer'];
 const MANUAL_AGENTS = ['build', 'plan'];
 const VERIFIED_VERSIONS = ['2.6.3', '2.6.6', '2.6.7'];
 const INVENTORY_GROUPS = ['free-private', 'free-public', 'included-private'];
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
+const HEX_64 = /^[0-9a-f]{64}$/;
+
+function hmacHex(token, message) {
+  return createHmac('sha256', token).update(message).digest('hex');
+}
+
+function validHmac(token, message, header) {
+  if (typeof header !== 'string' || !HEX_64.test(header)) return false;
+  const expected = Buffer.from(hmacHex(token, message), 'hex');
+  const actual = Buffer.from(header, 'hex');
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
 
 function validInventoryId(value) {
   if (typeof value !== 'string') return false;
@@ -56,8 +70,10 @@ export default {
       ctx.location.directory === ctx.options.workspace;
     const teamRequested = ctx.options.teamPort !== undefined;
     const team = teamRequested ? validTeamOptions(ctx.options) : null;
-    // An explicit but invalid team option fails closed: nothing is scoped.
-    const scoped = base && (!teamRequested || team !== null);
+    const teamToken = process.env.CODYSSEUS_TEAM_TOKEN;
+    const validTeamToken = typeof teamToken === 'string' && HEX_64.test(teamToken);
+    // An explicit but invalid team option or missing/invalid token fails closed: nothing is scoped.
+    const scoped = base && (!teamRequested || (team !== null && validTeamToken));
 
     const choices = new Map((ctx.options.choices ?? []).map((choice) => [choice.id, choice.effort]));
     const allowedIds = team === null
@@ -92,13 +108,24 @@ export default {
         ) {
           blocked(event.kind);
         }
+        const nonce = randomBytes(16).toString('hex');
+        const payload = JSON.stringify({ sessionID: event.sessionID, agent: event.agent, id: key, effort, nonce });
+        const reqAuth = hmacHex(teamToken, `codysseus-team-req-v1\n${payload}`);
         const response = await fetch(`http://127.0.0.1:${port}/team/authorize`, {
           method: 'POST',
           redirect: 'error',
           signal: AbortSignal.timeout(2000),
-          body: JSON.stringify({ sessionID: event.sessionID, agent: event.agent, id: key, effort }),
+          headers: {
+            'content-type': 'application/json',
+            'x-codysseus-auth': reqAuth,
+          },
+          body: payload,
         });
-        if (response.status !== 204) blocked(event.kind);
+        const expectedRes = `codysseus-team-res-v1\n${JSON.stringify([event.sessionID, event.agent, key, effort, nonce])}`;
+        const resHeader = typeof response.headers?.get === 'function' ? response.headers.get('x-codysseus-auth') : null;
+        if (response.status !== 204 || !validHmac(teamToken, expectedRes, resHeader)) {
+          blocked(event.kind);
+        }
         event.headers['x-codysseus-kind'] = event.kind;
         event.headers['x-codysseus-agent'] = event.agent;
       });

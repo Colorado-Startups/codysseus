@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac, randomBytes } from 'node:crypto';
 import test from 'node:test';
 import { InputError } from '../adapters/public.ts';
 import { createTeam, createTeamGate, parseTeamRoster, teamInputs, type Agent, type TeamData, type TeamIO, type TurnResult, type Worker } from '../src/team.ts';
@@ -721,20 +722,32 @@ test('parseTeamRoster accepts valid real-shaped rosters and rejects extra fields
   }
 });
 
-test('createTeamGate enforces loopback exact slots, single use, body limit, and stats', async () => {
+test('createTeamGate enforces loopback mutual HMAC auth, exact slots, nonce replay, body limit, and stats', async () => {
   const gate = await createTeamGate(0);
+  const hmac = (msg: string) => createHmac('sha256', gate.token).update(msg).digest('hex');
   try {
     assert.ok(gate.port >= 1024 && gate.port <= 65535);
+    assert.match(gate.token, /^[0-9a-f]{64}$/);
+    assert.equal(Object.keys(gate).includes('token'), false);
+    assert.equal(JSON.stringify(gate).includes(gate.token), false);
     const url = `http://127.0.0.1:${gate.port}/team/authorize`;
-    const post = (body: string, target = url, method = 'POST') => fetch(target, {
+    const post = (body: string, target = url, method = 'POST', headers?: Record<string, string>) => fetch(target, {
       method,
       body: method === 'GET' ? undefined : body,
+      headers,
       redirect: 'error',
     });
+    const signedPost = (body: string, target = url, method = 'POST') =>
+      post(body, target, method, { 'content-type': 'application/json', 'x-codysseus-auth': hmac(`codysseus-team-req-v1\n${body}`) });
+    const makeNonce = () => randomBytes(16).toString('hex');
 
-    // Disarmed denial.
-    const disarmed = await post(JSON.stringify({ sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default' }));
-    assert.equal(disarmed.status, 403);
+    // Unauthenticated or wrong-MAC requests are denied.
+    const unsignedBody = JSON.stringify({ sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default', nonce: makeNonce() });
+    assert.equal((await post(unsignedBody)).status, 403);
+    assert.equal((await post(unsignedBody, url, 'POST', { 'x-codysseus-auth': '0'.repeat(64) })).status, 403);
+
+    // Disarmed signed denial.
+    assert.equal((await signedPost(unsignedBody)).status, 403);
 
     let budget = 1;
     gate.arm({
@@ -753,26 +766,36 @@ test('createTeamGate enforces loopback exact slots, single use, body limit, and 
       InputError,
     );
 
-    // Exact match returns 204 once, second call hits exhausted budget -> 403.
-    const ok = await post(JSON.stringify({ sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default' }));
+    // Exact match returns 204 with valid response HMAC once; replay and exhausted budget return 403.
+    const firstNonce = makeNonce();
+    const firstBody = JSON.stringify({ sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default', nonce: firstNonce });
+    const ok = await signedPost(firstBody);
     assert.equal(ok.status, 204);
-    const exhausted = await post(JSON.stringify({ sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default' }));
+    assert.equal(
+      ok.headers.get('x-codysseus-auth'),
+      hmac(`codysseus-team-res-v1\n${JSON.stringify(['s1', 'writer', 'beta-vendor/writer-a', 'default', firstNonce])}`),
+    );
+    const replay = await signedPost(firstBody);
+    assert.equal(replay.status, 403);
+    const exhaustedBody = JSON.stringify({ sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default', nonce: makeNonce() });
+    const exhausted = await signedPost(exhaustedBody);
     assert.equal(exhausted.status, 403);
 
     // Mismatched fields -> denied.
     for (const payload of [
-      { sessionID: 'other', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default' },
-      { sessionID: 's1', agent: 'reviewer', id: 'beta-vendor/writer-a', effort: 'default' },
-      { sessionID: 's1', agent: 'writer', id: 'alpha-vendor/lead-a', effort: 'default' },
-      { sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'high' },
+      { sessionID: 'other', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default', nonce: makeNonce() },
+      { sessionID: 's1', agent: 'reviewer', id: 'beta-vendor/writer-a', effort: 'default', nonce: makeNonce() },
+      { sessionID: 's1', agent: 'writer', id: 'alpha-vendor/lead-a', effort: 'default', nonce: makeNonce() },
+      { sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'high', nonce: makeNonce() },
     ]) {
-      assert.equal((await post(JSON.stringify(payload))).status, 403);
+      assert.equal((await signedPost(JSON.stringify(payload))).status, 403);
     }
 
-    // Wrong method, wrong path, malformed JSON, and oversized body -> malformed.
+    // Wrong method, wrong path, malformed JSON, bad nonce (with valid MAC), and oversized body -> malformed.
     assert.equal((await post('', url, 'GET')).status, 403);
     assert.equal((await post('{}', `http://127.0.0.1:${gate.port}/other`)).status, 403);
-    assert.equal((await post('{not-json')).status, 403);
+    assert.equal((await signedPost('{not-json')).status, 403);
+    assert.equal((await signedPost(JSON.stringify({ sessionID: 's1', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default', nonce: 'bad' }))).status, 403);
     assert.equal((await post(JSON.stringify({ pad: 'x'.repeat(5000) }))).status, 403);
 
     gate.disarm();
@@ -794,11 +817,11 @@ test('createTeamGate enforces loopback exact slots, single use, body limit, and 
       },
     });
     assert.equal(
-      (await post(JSON.stringify({ sessionID: 's-throw', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default' }))).status,
+      (await signedPost(JSON.stringify({ sessionID: 's-throw', agent: 'writer', id: 'beta-vendor/writer-a', effort: 'default', nonce: makeNonce() }))).status,
       403,
     );
     gate.disarm();
-    assert.deepEqual(gate.stats(), { granted: 1, denied: 7, malformed: 4 });
+    assert.deepEqual(gate.stats(), { granted: 1, denied: 10, malformed: 5 });
   } finally {
     await gate.close();
   }

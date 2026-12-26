@@ -1,5 +1,6 @@
 // Shared synthetic Team probe scenarios for both bundled verified 2.6.3 / 2.6.6 / 2.6.7 clients.
 import assert from 'node:assert/strict';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -9,6 +10,19 @@ import { createTeam, teamInputs } from '../src/team.ts';
 import { InputError } from '../adapters/public.ts';
 
 const PROVIDER_PREFIX = 'example-vendor/';
+const HEX_64 = /^[0-9a-f]{64}$/;
+const HEX_32 = /^[0-9a-f]{32}$/;
+
+function hmacHex(token, message) {
+  return createHmac('sha256', token).update(message).digest('hex');
+}
+
+function validHmac(token, message, header) {
+  if (typeof header !== 'string' || !HEX_64.test(header)) return false;
+  const expected = Buffer.from(hmacHex(token, message), 'hex');
+  const actual = Buffer.from(header, 'hex');
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
 
 function completion(script) {
   const chunks = [{ choices: [{ delta: { role: 'assistant' }, finish_reason: null }] }];
@@ -33,6 +47,8 @@ export async function probeTeam({ root, client, connect }) {
   const written = `team-written-content-${seed}`;
   writeFileSync(join(workspace, 'fixture.txt'), `${sentinel}\n`);
 
+  const token = randomBytes(32).toString('hex');
+  const usedNonces = new Set();
   const state = {
     slot: null,
     outstanding: false,
@@ -55,20 +71,32 @@ export async function probeTeam({ root, client, connect }) {
     try { parsed = JSON.parse(body); } catch { /* malformed traffic is prohibited */ }
 
     if (req.method === 'POST' && req.url === '/team/authorize') {
+      if (!validHmac(token, `codysseus-team-req-v1\n${body}`, req.headers['x-codysseus-auth'])) {
+        state.prohibited++;
+        return res.writeHead(403).end();
+      }
       const { slot } = state;
-      const exact = slot !== null && parsed !== null && typeof parsed === 'object' &&
+      const validNonce = parsed !== null && typeof parsed === 'object' &&
+        typeof parsed.nonce === 'string' && HEX_32.test(parsed.nonce) && !usedNonces.has(parsed.nonce);
+      const exact = slot !== null && validNonce &&
         typeof parsed.sessionID === 'string' && typeof parsed.agent === 'string' &&
         typeof parsed.id === 'string' && typeof parsed.effort === 'string' &&
         parsed.sessionID === slot.sessionID && parsed.agent === slot.agent &&
         parsed.id === slot.id && parsed.effort === slot.effort &&
         slot.steps.length > 0 && !state.outstanding && slot.authorize() === true;
       if (exact) {
+        usedNonces.add(parsed.nonce);
         state.outstanding = true;
-        return res.writeHead(204).end();
+        const resAuth = hmacHex(
+          token,
+          `codysseus-team-res-v1\n${JSON.stringify([parsed.sessionID, parsed.agent, parsed.id, parsed.effort, parsed.nonce])}`,
+        );
+        return res.writeHead(204, { 'x-codysseus-auth': resAuth }).end();
       }
       const wellFormed = parsed !== null && typeof parsed === 'object' &&
         typeof parsed.sessionID === 'string' && typeof parsed.agent === 'string' &&
-        typeof parsed.id === 'string' && typeof parsed.effort === 'string';
+        typeof parsed.id === 'string' && typeof parsed.effort === 'string' &&
+        typeof parsed.nonce === 'string' && HEX_32.test(parsed.nonce);
       if (wellFormed) {
         state.denials.set(state.active, (state.denials.get(state.active) ?? 0) + 1);
       } else {
@@ -217,7 +245,7 @@ export async function probeTeam({ root, client, connect }) {
     digest = previewDigest;
     assert.match(digest, /^[0-9a-f]{64}$/);
     assert.deepEqual(sandbox.apply(digest), { digest, verified: true });
-    conn = await connect(port);
+    conn = await connect(port, token);
 
     // Positive paths: simple 1, research 3, change 5 with exact traces.
     await scenario('simple', 'simple', { 'pool-lead': 1 },

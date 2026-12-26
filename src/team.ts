@@ -1,3 +1,4 @@
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
@@ -57,6 +58,7 @@ export type TeamGateSlot = {
 export type TeamGateStats = { granted: number; denied: number; malformed: number };
 export type TeamGate = {
   readonly port: number;
+  readonly token: string;
   arm(slot: TeamGateSlot): void;
   disarm(): void;
   stats(): TeamGateStats;
@@ -68,6 +70,19 @@ const GATE_AGENTS: readonly (Agent | 'build' | 'plan')[] = ['team', 'research', 
 const ROSTER_KEYS = 'agent,effort,family,group,id,pool,version';
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 const MAX_GATE_BODY_BYTES = 4096;
+const HEX_64 = /^[0-9a-f]{64}$/;
+const HEX_32 = /^[0-9a-f]{32}$/;
+
+function hmacHex(token: string, message: string): string {
+  return createHmac('sha256', token).update(message).digest('hex');
+}
+
+function validHmac(token: string, message: string, header: unknown): boolean {
+  if (typeof header !== 'string' || !HEX_64.test(header)) return false;
+  const expected = Buffer.from(hmacHex(token, message), 'hex');
+  const actual = Buffer.from(header, 'hex');
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
 const INTENTS: readonly Intent[] = ['simple', 'research', 'change'];
 const EXAMPLE_PREFIX = 'example-vendor/';
 const COOLDOWN_MS = 60_000;
@@ -505,12 +520,14 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 export async function createTeamGate(port = 0): Promise<TeamGate> {
   if (port !== 0 && (!Number.isInteger(port) || port < 1024 || port > 65535)) fail();
 
+  const token = randomBytes(32).toString('hex');
   let activeSlot: TeamGateSlot | null = null;
   let closed = false;
   let granted = 0;
   let denied = 0;
   let malformed = 0;
   const seenSessions = new Set<string>();
+  const usedNonces = new Set<string>();
 
   const server: Server = createServer((req, res) => {
     if (req.method !== 'POST' || req.url !== '/team/authorize') {
@@ -523,10 +540,10 @@ export async function createTeamGate(port = 0): Promise<TeamGate> {
     let totalBytes = 0;
     let finished = false;
 
-    const finish = (status: number): void => {
+    const finish = (status: number, headers?: Record<string, string>): void => {
       if (finished) return;
       finished = true;
-      res.writeHead(status).end();
+      res.writeHead(status, headers).end();
     };
 
     req.on('data', (chunk: Buffer) => {
@@ -554,9 +571,15 @@ export async function createTeamGate(port = 0): Promise<TeamGate> {
 
     req.on('end', () => {
       if (finished) return;
+      const rawBody = Buffer.concat(chunks).toString('utf8');
+      if (!validHmac(token, `codysseus-team-req-v1\n${rawBody}`, req.headers['x-codysseus-auth'])) {
+        denied += 1;
+        finish(403);
+        return;
+      }
       let parsed: unknown;
       try {
-        parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
+        parsed = JSON.parse(rawBody) as unknown;
       } catch {
         malformed += 1;
         finish(403);
@@ -567,13 +590,16 @@ export async function createTeamGate(port = 0): Promise<TeamGate> {
         typeof parsed.sessionID !== 'string' ||
         typeof parsed.agent !== 'string' ||
         typeof parsed.id !== 'string' ||
-        typeof parsed.effort !== 'string'
+        typeof parsed.effort !== 'string' ||
+        typeof parsed.nonce !== 'string' ||
+        !HEX_32.test(parsed.nonce)
       ) {
         malformed += 1;
         finish(403);
         return;
       }
       if (
+        !usedNonces.has(parsed.nonce) &&
         activeSlot !== null &&
         parsed.sessionID === activeSlot.sessionID &&
         parsed.agent === activeSlot.agent &&
@@ -587,8 +613,13 @@ export async function createTeamGate(port = 0): Promise<TeamGate> {
           allowed = false;
         }
         if (allowed) {
+          usedNonces.add(parsed.nonce);
           granted += 1;
-          finish(204);
+          const resAuth = hmacHex(
+            token,
+            `codysseus-team-res-v1\n${JSON.stringify([parsed.sessionID, parsed.agent, parsed.id, parsed.effort, parsed.nonce])}`,
+          );
+          finish(204, { 'x-codysseus-auth': resAuth });
           return;
         }
       }
@@ -606,7 +637,7 @@ export async function createTeamGate(port = 0): Promise<TeamGate> {
   }
   const boundPort = address.port;
 
-  return {
+  const gate = {
     get port(): number {
       return boundPort;
     },
@@ -644,5 +675,10 @@ export async function createTeamGate(port = 0): Promise<TeamGate> {
       server.close();
       await closing;
     },
-  };
+  } as TeamGate;
+  Object.defineProperty(gate, 'token', {
+    get: () => token,
+    enumerable: false,
+  });
+  return gate;
 }

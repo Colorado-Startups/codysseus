@@ -244,7 +244,7 @@ export function resolveOpenCodeBinary(env: NodeJS.ProcessEnv = process.env): str
   fail('opencode-unavailable');
 }
 
-function buildOpenCodeEnv(baseEnv: NodeJS.ProcessEnv, client: TeamClient): NodeJS.ProcessEnv {
+function buildOpenCodeEnv(baseEnv: NodeJS.ProcessEnv, client: TeamClient, teamToken: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(baseEnv)) {
     if (value === undefined) continue;
@@ -252,6 +252,7 @@ function buildOpenCodeEnv(baseEnv: NodeJS.ProcessEnv, client: TeamClient): NodeJ
     env[key] = value;
   }
   env.CODYSSEUS_CLIENT = client;
+  env.CODYSSEUS_TEAM_TOKEN = teamToken;
   env.OPENCODE_DISABLE_AUTOUPDATE = 'true';
   return env;
 }
@@ -260,7 +261,7 @@ function buildTestEnv(baseEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(baseEnv)) {
     if (value === undefined) continue;
-    if (key === 'CODYSSEUS_CLIENT' || key.startsWith('OPENCODE_')) continue;
+    if (key.startsWith('CODYSSEUS_') || key.startsWith('OPENCODE_')) continue;
     env[key] = value;
   }
   return env;
@@ -374,7 +375,7 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
   process.on('SIGINT', onSignal);
   process.on('SIGTERM', onSignal);
 
-  const opencodeEnv = buildOpenCodeEnv(baseEnv, input.client);
+  const opencodeEnv = buildOpenCodeEnv(baseEnv, input.client, gate.token);
   const testEnv = buildTestEnv(baseEnv);
 
   try {

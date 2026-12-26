@@ -121,6 +121,7 @@ const DEFAULT_ENTRIES: readonly FixtureEntry[] = [
 
 function writeShimOpenCode(binDir: string, scriptPath: string): void {
   const shim = `#!/usr/bin/env node
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -141,11 +142,26 @@ if (!args.includes('--standalone') || !args.includes('--archived') || format !==
   process.exit(2);
 }
 
-const cfg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'opencode.json'), 'utf8'));
+const cfgRaw = fs.readFileSync(path.join(process.cwd(), 'opencode.json'), 'utf8');
+const cfg = JSON.parse(cfgRaw);
 const opts = cfg.plugins[0].options;
 const expectedClient = process.env.SHIM_EXPECTED_CLIENT || opts.client;
 if (process.env.CODYSSEUS_CLIENT !== expectedClient) {
   process.stderr.write('client mismatch\\n');
+  process.exit(1);
+}
+const teamToken = process.env.CODYSSEUS_TEAM_TOKEN;
+if (typeof teamToken !== 'string' || !/^[0-9a-f]{64}$/.test(teamToken)) {
+  process.stderr.write('missing team token\\n');
+  process.exit(1);
+}
+if (cfgRaw.includes(teamToken)) {
+  process.stderr.write('token leaked into config\\n');
+  process.exit(1);
+}
+const receiptPath = path.join(process.cwd(), '.codysseus.json');
+if (fs.existsSync(receiptPath) && fs.readFileSync(receiptPath, 'utf8').includes(teamToken)) {
+  process.stderr.write('token leaked into receipt\\n');
   process.exit(1);
 }
 
@@ -161,11 +177,32 @@ function emit(obj) {
   process.stdout.write(JSON.stringify(obj) + '\\n');
 }
 
+function hmacHex(msg) {
+  return crypto.createHmac('sha256', teamToken).update(msg).digest('hex');
+}
+
 async function authorize() {
+  if (scenario === 'unauthenticated') {
+    const res = await fetch('http://127.0.0.1:' + opts.teamPort + '/team/authorize', {
+      method: 'POST',
+      body: JSON.stringify({ sessionID, agent, id, effort, nonce: crypto.randomBytes(16).toString('hex') }),
+    });
+    return res.status;
+  }
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const payload = JSON.stringify({ sessionID, agent, id, effort, nonce });
   const res = await fetch('http://127.0.0.1:' + opts.teamPort + '/team/authorize', {
     method: 'POST',
-    body: JSON.stringify({ sessionID, agent, id, effort }),
+    headers: {
+      'content-type': 'application/json',
+      'x-codysseus-auth': hmacHex('codysseus-team-req-v1\\n' + payload),
+    },
+    body: payload,
   });
+  if (res.status === 204) {
+    const expected = hmacHex('codysseus-team-res-v1\\n' + JSON.stringify([sessionID, agent, id, effort, nonce]));
+    if (res.headers.get('x-codysseus-auth') !== expected) return 403;
+  }
   return res.status;
 }
 
@@ -253,7 +290,7 @@ async function authorize() {
 function runCli(args: readonly string[], extraEnv: Record<string, string | undefined> = {}) {
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const key of Object.keys(env)) {
-    if (key.startsWith('OPENCODE_') || key === 'CODYSSEUS_CLIENT') delete env[key];
+    if (key.startsWith('OPENCODE_') || key.startsWith('CODYSSEUS_')) delete env[key];
   }
   for (const [key, value] of Object.entries(extraEnv)) {
     if (value === undefined) delete env[key];
@@ -559,6 +596,24 @@ test('team run stops on failed test, blocked review, nonzero/null/missing cost, 
     assert.equal(thrJson.status, 'stopped');
     assert.equal(thrJson.reason, 'throttled');
     assert.equal(thrJson.rolledBack, true);
+
+    // Unauthenticated /team/authorize request is rejected with 403 and counted as denied
+    const unauthRes = runCli([
+      'team', 'run',
+      '--desktop', 'included-private',
+      '--workspace', ws.path,
+      '--roster', rosterPath,
+      '--intent', 'simple',
+      '--prompt', 'secret-prompt-canary',
+      ...flags,
+      '--json',
+    ], { PATH: pathEnv, SHIM_INTENT: 'simple', SHIM_SCENARIO: 'unauthenticated' });
+    assert.equal(unauthRes.status, 1);
+    const unauthJson = JSON.parse(unauthRes.stdout);
+    assert.equal(unauthJson.status, 'stopped');
+    assert.equal(unauthJson.gate.granted, 0);
+    assert.equal(unauthJson.gate.denied, 1);
+    assert.equal(unauthJson.rolledBack, true);
   } finally {
     inputsDir.cleanup();
     ws.cleanup();
@@ -747,9 +802,9 @@ test('team run strips OpenCode env from --test-cmd, fails past 64 KiB output, an
     writeShimOpenCode(binDir.path, shimPath);
     const pathEnv = `${binDir.path}:${dirname(process.execPath)}:/usr/bin:/bin`;
 
-    // --test-cmd sees neither CODYSSEUS_CLIENT nor OPENCODE_* vars
+    // --test-cmd sees neither CODYSSEUS_* nor OPENCODE_* vars
     writeFileSync(join(ws.path, 'note.txt'), 'initial\n');
-    const envCheckCmd = `${process.execPath} -e "const bad=Object.keys(process.env).filter(k=>k==='CODYSSEUS_CLIENT'||k.startsWith('OPENCODE_')); process.exit(bad.length===0?0:1);"`;
+    const envCheckCmd = `${process.execPath} -e "const bad=Object.keys(process.env).filter(k=>k.startsWith('CODYSSEUS_')||k.startsWith('OPENCODE_')); process.exit(bad.length===0?0:1);"`;
     const envRes = runCli([
       'team', 'run',
       '--desktop', 'included-private',
