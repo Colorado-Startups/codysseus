@@ -26,10 +26,26 @@ flowchart LR
 | --- | --- |
 | `node src/cli.ts --pylon DIR --perks FILE [--perkules FILE] [--mine FILE] [--inventory FILE] [--plan ID] [--json]` | Preview pinned exports |
 | `node src/cli.ts rank --catalog FILE --prices FILE [--evidence FILE] [filters] [--public-cleared] [--json]` | Rank local catalog and sidecars |
+| `node src/cli.ts doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]` | Read-only preflight check for OpenCode version, plugin digest, env overrides, dir hygiene, and sidecar expiry |
 
 For detailed synthetic JSON, run `node src/cli.ts --demo --json` or `node src/cli.ts rank --demo --json`. Ranking filters also work with `--demo`.
 
 In catalog mode, `--pylon DIR` expects `plans.json` and `logins.json` directly inside `DIR`. Both `--pylon` and `--perks` are required outside catalog `--demo`; ranking mode uses its own inputs. Catalog `--demo` cannot be combined with input flags. `--plan` may repeat. Ranking flags do not repeat.
+
+## Preflight doctor
+
+| Command pattern | Writes | Proof boundary |
+| --- | --- | --- |
+| `node src/cli.ts doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]` | None | Strictly read-only, offline, aggregate-only preflight summary |
+
+| Contract | Meaning |
+| --- | --- |
+| Offline and read-only | Never modifies files, makes network requests, or runs OpenCode completions |
+| Version and plugin pin | Checks installed OpenCode version against `VERIFIED_VERSIONS` (`2.6.3`, `2.6.6`, `2.6.7`) and verifies `adapters/devin-acp/index.js` SHA-256 against `PLUGIN_DIGEST` |
+| Env override scan | Reports conflicting `OPENCODE_*` config environment variable names only, never values (blocking desktop overrides fail; other `OPENCODE_*CONFIG*` names warn) |
+| Directory hygiene | Optional repeatable `--workspace DIR` and `--acp-dir DIR` checks enforce `0700` ownership, no symlinks, global settings guards, override files, stale `.codysseus.lock`, and unmanaged config/profile modes |
+| Sidecar freshness | Optional `--prices FILE` and `--evidence FILE` checks validate standalone schemas and flag expired, future, stale, incomplete, or expiring-soon rows (`--warn-days N`, `0` to `3650`, default `14`) |
+| Redaction and exit codes | Text and `--json` stdout/stderr omit paths, model IDs, price scopes, source URLs, and env values; exits `0` on `pass`/`warn`, `1` on hard `fail`, and `2` on invalid arguments |
 
 ## ACP setup projection and sandbox
 

@@ -4,6 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { INVENTORY_GROUPS, InputError, PERKS_PIN, PYLON_PIN } from '../adapters/public.ts';
 import { parseRanking } from '../adapters/ranking.ts';
 import { assembleCatalogDetailed, type CatalogSection } from './catalog.ts';
+import {
+  DEFAULT_WARN_DAYS,
+  MAX_WARN_DAYS,
+  runDoctor,
+  type DoctorCheck,
+  type DoctorReport,
+} from './doctor.ts';
 import { rank, type RankOutput } from './rank.ts';
 import { projectProfiles, type Profile } from './setup.ts';
 import {
@@ -122,6 +129,7 @@ Usage:
   node src/cli.ts rank --help
   node src/cli.ts setup preview --help
   node src/cli.ts team run --help
+  node src/cli.ts doctor --help
 
 Required outside demo:
   --pylon DIR       Directory containing pinned plans.json and logins.json
@@ -1268,10 +1276,187 @@ async function runTeam(args: readonly string[]): Promise<number> {
   }
 }
 
+type DoctorCliOptions = {
+  help: boolean;
+  json: boolean;
+  workspaces: string[];
+  acpDir?: string;
+  prices?: string;
+  evidence?: string;
+  warnDays?: string;
+};
+
+const DOCTOR_BOOLEAN_FLAGS = new Set(['help', 'json']);
+const DOCTOR_STRING_FLAGS = new Set(['workspace', 'acp-dir', 'prices', 'evidence', 'warn-days']);
+
+function parseDoctorCliArgs(args: readonly string[]): DoctorCliOptions {
+  const options: DoctorCliOptions = {
+    help: false,
+    json: false,
+    workspaces: [],
+  };
+  const seen = new Set<string>();
+
+  for (let index = 0; index < args.length; index += 1) {
+    const token = args[index];
+    if (!token.startsWith('--') || token === '--') usageFail();
+    const equals = token.indexOf('=');
+    const flag = token.slice(2, equals === -1 ? undefined : equals);
+    const inlineValue = equals === -1 ? undefined : token.slice(equals + 1);
+
+    if (DOCTOR_BOOLEAN_FLAGS.has(flag)) {
+      if (inlineValue !== undefined || seen.has(flag)) usageFail();
+      seen.add(flag);
+      if (flag === 'help') options.help = true;
+      if (flag === 'json') options.json = true;
+      continue;
+    }
+
+    if (!DOCTOR_STRING_FLAGS.has(flag)) usageFail();
+    if (flag !== 'workspace' && seen.has(flag)) usageFail();
+    seen.add(flag);
+    let value: string;
+    if (inlineValue !== undefined) {
+      value = inlineValue;
+    } else {
+      index += 1;
+      if (index >= args.length) usageFail();
+      value = args[index];
+    }
+    if (value.length === 0 || value.startsWith('--')) usageFail();
+
+    if (flag === 'workspace') options.workspaces.push(value);
+    if (flag === 'acp-dir') options.acpDir = value;
+    if (flag === 'prices') options.prices = value;
+    if (flag === 'evidence') options.evidence = value;
+    if (flag === 'warn-days') options.warnDays = value;
+  }
+  return options;
+}
+
+function parseWarnDays(value: string | undefined): number {
+  if (value === undefined) return DEFAULT_WARN_DAYS;
+  if (!/^\d+$/.test(value)) usageFail('warn-days-invalid');
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > MAX_WARN_DAYS) {
+    usageFail('warn-days-invalid');
+  }
+  return parsed;
+}
+
+function doctorHelpText(): string {
+  return `Codysseus offline preflight doctor
+
+Usage:
+  node src/cli.ts doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]
+
+Checks:
+  OpenCode binary version against verified versions (2.6.3, 2.6.6, 2.6.7)
+  Pinned plugin SHA-256 integrity (adapters/devin-acp/index.js)
+  OPENCODE_* config environment override names (never values)
+  --workspace DIR   Optional hygiene check (0700, symlinks, override files, stale lock); repeatable
+  --acp-dir DIR     Optional ACP profile dir hygiene check (0700, symlinks, overrides, unmanaged 0600 profiles)
+  --prices FILE     Optional price sidecar freshness check
+  --evidence FILE   Optional evidence sidecar expiry and staleness check
+
+Options:
+  --warn-days N     Warning horizon in days (0 to ${MAX_WARN_DAYS}, default ${DEFAULT_WARN_DAYS})
+  --json            Emit aggregate JSON only
+  --help            Show this help
+
+Exit codes:
+  0                 All checks passed or warned
+  1                 One or more checks failed
+  2                 Invalid arguments
+
+Doctor is strictly read-only, offline, and aggregate-only. It never modifies files, makes network requests, runs model completions, or prints raw paths, model IDs, or environment variable values.`;
+}
+
+function summarizeDoctorCheck(check: DoctorCheck): string {
+  const details = check.details;
+  if (check.id === 'opencode-version') {
+    if (!details.found) return 'binary not found';
+    return details.version === null ? 'version unreadable' : `version=${String(details.version)}`;
+  }
+  if (check.id === 'plugin-integrity') {
+    return details.matches ? 'sha256 verified' : String(check.code);
+  }
+  if (check.id === 'env-overrides') {
+    const names = Array.isArray(details.names) ? (details.names as string[]) : [];
+    return names.length === 0 ? 'clean' : `blocking=${String(details.blockingCount)} advisory=${String(details.advisoryCount)} names=${names.join(',')}`;
+  }
+  if (check.id === 'workspace-hygiene' || check.id === 'acp-dir-hygiene') {
+    const issues = Array.isArray(details.issues) ? (details.issues as string[]) : [];
+    const base = `checked=${String(details.checked)} passed=${String(details.passed)} failed=${String(details.failed)}`;
+    return issues.length === 0 ? base : `${base} issues=${issues.join(',')}`;
+  }
+  if (check.id === 'prices-freshness') {
+    return `rows=${String(details.rows)} ageDays=${details.ageDays === null ? 'n/a' : String(details.ageDays)} future=${details.future ? 'yes' : 'no'} stale=${details.stale ? 'yes' : 'no'}`;
+  }
+  return `rows=${String(details.rows)} expired=${String(details.expired)} expiringSoon=${String(details.expiringSoon)} missingExpiry=${String(details.missingExpiry)} soonestDays=${details.soonestExpiryDays === null ? 'n/a' : String(details.soonestExpiryDays)}`;
+}
+
+function renderDoctorText(report: DoctorReport): string {
+  const summaryRows: string[][] = [
+    ['status', report.status],
+    ['warnDays', String(report.warnDays)],
+    ['checks', String(report.summary.total)],
+    ['pass', String(report.summary.pass)],
+    ['warn', String(report.summary.warn)],
+    ['fail', String(report.summary.fail)],
+  ];
+  const checkRows = report.checks.map((check) => [
+    check.id,
+    check.status,
+    check.code,
+    summarizeDoctorCheck(check),
+  ]);
+  return `Codysseus preflight doctor
+offline only | read-only | aggregate only
+
+${renderTable(['Metric', 'Value'], summaryRows)}
+
+${renderTable(['Check', 'Status', 'Code', 'Summary'], checkRows)}
+
+Privacy note: doctor output is aggregate only and omits paths, model IDs, source URLs, and environment variable values.`;
+}
+
+function runDoctorCli(args: readonly string[]): number {
+  try {
+    const options = parseDoctorCliArgs(args);
+    if (options.help) {
+      if (args.length !== 1) throw new UsageError();
+      console.log(doctorHelpText());
+      return 0;
+    }
+    const warnDays = parseWarnDays(options.warnDays);
+    const report = runDoctor({
+      workspaces: options.workspaces,
+      acpDir: options.acpDir,
+      prices: options.prices,
+      evidence: options.evidence,
+      warnDays,
+    });
+    if (options.json) console.log(JSON.stringify(report, null, 2));
+    else console.log(renderDoctorText(report));
+    return report.status === 'fail' ? 1 : 0;
+  } catch (error) {
+    if (error instanceof UsageError) {
+      console.error(error.detail === undefined
+        ? 'error: invalid arguments; run doctor with --help for usage'
+        : `error: ${error.detail}`);
+      return 2;
+    }
+    console.error('error: doctor failed unexpectedly');
+    return 1;
+  }
+}
+
 async function run(args: readonly string[]): Promise<number> {
   if (args[0] === 'rank') return runRank(args.slice(1));
   if (args[0] === 'setup') return runSetup(args.slice(1));
   if (args[0] === 'team') return runTeam(args.slice(1));
+  if (args[0] === 'doctor') return runDoctorCli(args.slice(1));
   try {
     const options = parseCliArgs(args);
     if (options.help) {
