@@ -79,6 +79,8 @@ const MAX_TEXT_BYTES = 131_072;
 const MAX_LINE_BYTES = 1_048_576;
 const MAX_TEST_OUTPUT_BYTES = 65_536;
 const KILL_GRACE_MS = 1_000;
+const USE_PROCESS_GROUP = process.platform !== 'win32';
+const killedChildren = new WeakSet<ChildProcess>();
 const MAX_SUMMARY_CHARS = 4_000;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 const UNQUOTED_SHELL_META = /[;&|`$<>()]/;
@@ -267,25 +269,73 @@ function buildTestEnv(baseEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return env;
 }
 
-function killChild(child: ChildProcess | null): void {
-  if (child === null || child.exitCode !== null || child.signalCode !== null) return;
+function isProcessGroupAlive(pid: number): boolean {
   try {
-    child.kill('SIGTERM');
+    process.kill(-pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+function signalProcessTree(child: ChildProcess, signal: NodeJS.Signals): boolean {
+  if (USE_PROCESS_GROUP && typeof child.pid === 'number' && child.pid > 0) {
+    try {
+      process.kill(-child.pid, signal);
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ESRCH') return false;
+      // Fall through to direct child signaling if group signaling is unavailable.
+    }
+  }
+  try {
+    return child.kill(signal);
   } catch {
+    return false;
+  }
+}
+
+function killChild(child: ChildProcess | null): void {
+  if (child === null || killedChildren.has(child)) return;
+  const pid = typeof child.pid === 'number' && child.pid > 0 ? child.pid : null;
+  const groupAlive = USE_PROCESS_GROUP && pid !== null && isProcessGroupAlive(pid);
+  if ((child.exitCode !== null || child.signalCode !== null) && !groupAlive) return;
+  killedChildren.add(child);
+  if (!signalProcessTree(child, 'SIGTERM')) return;
+  const timer = setTimeout(() => {
+    const stillAlive = USE_PROCESS_GROUP && pid !== null
+      ? isProcessGroupAlive(pid)
+      : child.exitCode === null && child.signalCode === null;
+    if (stillAlive) signalProcessTree(child, 'SIGKILL');
+  }, KILL_GRACE_MS);
+  const maybeClear = (): void => {
+    if (!(USE_PROCESS_GROUP && pid !== null && isProcessGroupAlive(pid))) {
+      clearTimeout(timer);
+    }
+  };
+  child.once('close', maybeClear);
+  child.once('error', maybeClear);
+  timer.unref();
+}
+
+async function waitForProcessGroupExit(child: ChildProcess, maxWaitMs: number): Promise<void> {
+  if (!USE_PROCESS_GROUP || !killedChildren.has(child) || typeof child.pid !== 'number' || child.pid <= 0) {
     return;
   }
-  const timer = setTimeout(() => {
-    if (child.exitCode === null && child.signalCode === null) {
-      try {
-        child.kill('SIGKILL');
-      } catch {
-        // Process already exited.
-      }
+  const pid = child.pid;
+  const deadline = Date.now() + maxWaitMs;
+  const killAt = Date.now() + KILL_GRACE_MS;
+  let sentKill = false;
+  while (isProcessGroupAlive(pid) && Date.now() < deadline) {
+    if (!sentKill && Date.now() >= killAt) {
+      sentKill = true;
+      signalProcessTree(child, 'SIGKILL');
     }
-  }, KILL_GRACE_MS);
-  child.once('close', () => clearTimeout(timer));
-  child.once('error', () => clearTimeout(timer));
-  timer.unref();
+    await new Promise<void>((resolve) => setTimeout(resolve, 25));
+  }
+  if (!sentKill && isProcessGroupAlive(pid)) {
+    signalProcessTree(child, 'SIGKILL');
+  }
 }
 
 async function waitForChildClose(closePromise: Promise<void> | null, maxWaitMs: number): Promise<void> {
@@ -441,6 +491,7 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
           {
             cwd: canonicalWorkspace,
             shell: false,
+            detached: USE_PROCESS_GROUP,
             env: opencodeEnv,
             stdio: ['ignore', 'pipe', 'pipe'],
           },
@@ -565,6 +616,9 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
           return parsed;
         } finally {
           signal.removeEventListener('abort', onAbort);
+          if (killedChildren.has(child)) {
+            await waitForProcessGroupExit(child, KILL_GRACE_MS + 1_000);
+          }
           if (activeChild === child) {
             activeChild = null;
             activeChildClose = null;
@@ -596,6 +650,7 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
         const child = spawn(testArgv[0], testArgv.slice(1), {
           cwd: canonicalWorkspace,
           shell: false,
+          detached: USE_PROCESS_GROUP,
           env: testEnv,
           stdio: ['ignore', 'pipe', 'pipe'],
         });
@@ -631,6 +686,9 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
           return testPassed;
         } finally {
           signal.removeEventListener('abort', onAbort);
+          if (killedChildren.has(child)) {
+            await waitForProcessGroupExit(child, KILL_GRACE_MS + 1_000);
+          }
           if (activeChild === child) {
             activeChild = null;
             activeChildClose = null;
@@ -647,6 +705,7 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
     if (pendingChild !== null) {
       killChild(pendingChild);
       await waitForChildClose(pendingClose, KILL_GRACE_MS + 2_000);
+      await waitForProcessGroupExit(pendingChild, KILL_GRACE_MS + 1_000);
     }
     await gate.close().catch(() => {});
     try {

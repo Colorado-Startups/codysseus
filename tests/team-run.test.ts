@@ -890,3 +890,134 @@ setTimeout(() => {}, 30000);
     binDir.cleanup();
   }
 });
+
+test('team run kills SIGTERM-ignoring grandchild processes on timeout and test output overflow', { skip: process.platform === 'win32' }, () => {
+  const inputsDir = makeTempDir('codysseus-trun-pg-in-');
+  const ws = makeTempDir('codysseus-trun-pg-ws-');
+  const binDir = makeTempDir('codysseus-trun-pg-bin-');
+  const shimPath = join(binDir.path, 'opencode');
+  const rosterPath = join(inputsDir.path, 'roster.json');
+  const childPidPath = join(inputsDir.path, 'child.pid');
+  const grandPidPath = join(inputsDir.path, 'grand.pid');
+  const testGrandPidPath = join(inputsDir.path, 'test-grand.pid');
+
+  const isAlive = (pid: number): boolean => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const cleanupPidFile = (file: string): void => {
+    if (!existsSync(file)) return;
+    const pid = Number(readFileSync(file, 'utf8').trim());
+    if (Number.isInteger(pid) && pid > 0 && isAlive(pid)) {
+      try {
+        process.kill(pid, 'SIGKILL');
+      } catch {
+        // Already exited.
+      }
+    }
+  };
+
+  try {
+    const { flags } = writeFixtures(inputsDir.path, DEFAULT_ENTRIES);
+    writeDefaultRoster(rosterPath);
+    writeShimOpenCode(binDir.path, shimPath);
+    const pathEnv = `${binDir.path}:${dirname(process.execPath)}:/usr/bin:/bin`;
+
+    // 1. Timeout kills both child and stdio-ignored SIGTERM-ignoring grandchild.
+    const pgHangShim = `#!/usr/bin/env node
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+process.on('SIGTERM', () => {});
+fs.writeFileSync(process.env.SHIM_PID_FILE, String(process.pid));
+spawn(process.execPath, ['-e', "const fs=require('node:fs'); process.on('SIGTERM',()=>{}); fs.writeFileSync(process.env.GRAND_PID_FILE,String(process.pid)); setTimeout(()=>{},30000);"], {
+  stdio: 'ignore',
+  env: process.env,
+});
+setTimeout(() => {}, 30000);
+`;
+    const pgHangBin = makeTempDir('codysseus-trun-pghang-');
+    try {
+      const pgHangPath = join(pgHangBin.path, 'opencode');
+      writeFileSync(pgHangPath, pgHangShim);
+      chmodSync(pgHangPath, 0o700);
+      const res = runCli([
+        'team', 'run',
+        '--desktop', 'included-private',
+        '--workspace', ws.path,
+        '--roster', rosterPath,
+        '--intent', 'simple',
+        '--prompt', 'grandchild timeout test',
+        '--timeout-ms', '1000',
+        ...flags,
+        '--json',
+      ], {
+        PATH: `${pgHangBin.path}:${dirname(process.execPath)}:/usr/bin:/bin`,
+        SHIM_PID_FILE: childPidPath,
+        GRAND_PID_FILE: grandPidPath,
+      });
+      assert.equal(res.status, 1);
+      const parsed = JSON.parse(res.stdout);
+      assert.equal(parsed.status, 'stopped');
+      assert.equal(parsed.reason, 'timeout');
+      assert.equal(parsed.rolledBack, true);
+      const childPid = Number(readFileSync(childPidPath, 'utf8').trim());
+      const grandPid = Number(readFileSync(grandPidPath, 'utf8').trim());
+      assert.ok(Number.isInteger(childPid) && childPid > 0);
+      assert.ok(Number.isInteger(grandPid) && grandPid > 0);
+      assert.equal(isAlive(childPid), false, 'child should be dead after timeout');
+      assert.equal(isAlive(grandPid), false, 'grandchild should be dead after timeout');
+    } finally {
+      cleanupPidFile(grandPidPath);
+      cleanupPidFile(childPidPath);
+      pgHangBin.cleanup();
+    }
+
+    // 2. Output overflow (> 64 KiB) in --test-cmd kills stdio-ignored SIGTERM-ignoring grandchild.
+    writeFileSync(join(ws.path, 'note.txt'), 'initial\n');
+    const helperPath = join(inputsDir.path, 'overflow-test.cjs');
+    writeFileSync(helperPath, `const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const pidFile = process.argv[2];
+const grand = spawn(process.execPath, ['-e', "const fs=require('node:fs'); process.on('SIGTERM',()=>{}); fs.writeFileSync(process.argv[1],String(process.pid)); setTimeout(()=>{},30000);", pidFile], {
+  stdio: 'ignore',
+});
+const deadline = Date.now() + 2000;
+while (!fs.existsSync(pidFile) && Date.now() < deadline) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+}
+process.stdout.write('x'.repeat(70000));
+setTimeout(() => { grand.unref(); }, 30000);
+`);
+    const overflowRes = runCli([
+      'team', 'run',
+      '--desktop', 'included-private',
+      '--workspace', ws.path,
+      '--roster', rosterPath,
+      '--intent', 'change',
+      '--prompt', 'grandchild overflow test',
+      '--test-cmd', `${process.execPath} "${helperPath}" "${testGrandPidPath}"`,
+      ...flags,
+      '--json',
+    ], { PATH: pathEnv, SHIM_INTENT: 'change' });
+    assert.equal(overflowRes.status, 1);
+    const overflowJson = JSON.parse(overflowRes.stdout);
+    assert.equal(overflowJson.status, 'stopped');
+    assert.equal(overflowJson.reason, 'test-failed');
+    assert.equal(overflowJson.testPassed, false);
+    assert.equal(overflowJson.rolledBack, true);
+    const testGrandPid = Number(readFileSync(testGrandPidPath, 'utf8').trim());
+    assert.ok(Number.isInteger(testGrandPid) && testGrandPid > 0);
+    assert.equal(isAlive(testGrandPid), false, 'test grandchild should be dead after output overflow');
+  } finally {
+    cleanupPidFile(testGrandPidPath);
+    cleanupPidFile(grandPidPath);
+    cleanupPidFile(childPidPath);
+    inputsDir.cleanup();
+    ws.cleanup();
+    binDir.cleanup();
+  }
+});
