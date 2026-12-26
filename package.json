@@ -52,7 +52,7 @@
     "rank:demo": "node bin/codysseus.mjs rank --demo"
   },
   "devDependencies": {
-    "@types/node": "^24.10.1",
-    "typescript": "^5.9.2"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }
