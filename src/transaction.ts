@@ -17,7 +17,7 @@ import {
 } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { homedir } from 'node:os';
-import { join, parse } from 'node:path';
+import { join, parse, sep } from 'node:path';
 import { INVENTORY_GROUPS } from '../adapters/public.ts';
 import type { Group } from './types.ts';
 
@@ -73,18 +73,35 @@ function lockPath(root: string): string {
   return join(root, '.codysseus.lock');
 }
 
+export function stripTrailingDirSyntax(targetPath: string): string {
+  let trimmed = targetPath;
+  while (trimmed.length > 1) {
+    if (trimmed.endsWith(sep)) {
+      trimmed = trimmed.slice(0, -sep.length);
+      continue;
+    }
+    if (trimmed.endsWith(`${sep}.`)) {
+      trimmed = trimmed.slice(0, -(sep.length + 1));
+      continue;
+    }
+    break;
+  }
+  return trimmed.length === 0 ? sep : trimmed;
+}
+
 function validateRoot(root: string): string {
   if (typeof root !== 'string' || root.length === 0 || root.includes('\0')) fail('invalid-input');
+  const trimmed = stripTrailingDirSyntax(root);
   let direct;
   try {
-    direct = lstatSync(root);
+    direct = lstatSync(trimmed);
   } catch {
     fail('insecure-root');
   }
   if (direct.isSymbolicLink() || !direct.isDirectory()) fail('insecure-root');
   let canonical: string;
   try {
-    canonical = realpathSync(root);
+    canonical = realpathSync(trimmed);
   } catch {
     fail('insecure-root');
   }
