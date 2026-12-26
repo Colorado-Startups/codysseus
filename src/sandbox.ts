@@ -115,11 +115,12 @@ export type AcpProfilesInput = {
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 
-const PLUGIN_DIGEST = '8ff358298addf90d96c8caf8d52bd62c301dfae862244a1203e10c91522592b8';
+export const PLUGIN_DIGEST = '8ff358298addf90d96c8caf8d52bd62c301dfae862244a1203e10c91522592b8';
+export const VERIFIED_VERSIONS: readonly string[] = Object.freeze(['2.6.3', '2.6.6', '2.6.7']);
 const EXAMPLE_PROVIDER = 'example-vendor';
 const EXAMPLE_PREFIX = `${EXAMPLE_PROVIDER}/`;
-const OVERRIDES = ['opencode.json', 'opencode.jsonc', '.opencode'] as const;
-const DESKTOP_ENV_OVERRIDES = [
+export const OVERRIDE_FILES = ['opencode.json', 'opencode.jsonc', '.opencode'] as const;
+export const DESKTOP_ENV_OVERRIDES = [
   'OPENCODE_CONFIG',
   'OPENCODE_CONFIG_CONTENT',
   'OPENCODE_CONFIG_DIR',
@@ -144,7 +145,7 @@ function validatePort(port: number): void {
 }
 
 function rejectOverrides(directory: string, includeManagedDocument: boolean): void {
-  for (const name of OVERRIDES) {
+  for (const name of OVERRIDE_FILES) {
     if (!includeManagedDocument && name === 'opencode.json') continue;
     try {
       lstatSync(join(directory, name));
@@ -319,14 +320,26 @@ function render(
   };
 }
 
-function verifyPlugin(): void {
+export type PluginDigestCheck =
+  | { ok: true; expected: string; actual: string }
+  | { ok: false; reason: 'plugin-unavailable' | 'plugin-digest'; expected: string; actual: string | null };
+
+export function verifyPluginDigest(pluginFile: string = pluginIndex): PluginDigestCheck {
   let digest: string;
   try {
-    digest = createHash('sha256').update(readFileSync(pluginIndex)).digest('hex');
+    digest = createHash('sha256').update(readFileSync(pluginFile)).digest('hex');
   } catch {
-    fail('plugin-unavailable');
+    return { ok: false, reason: 'plugin-unavailable', expected: PLUGIN_DIGEST, actual: null };
   }
-  if (digest !== PLUGIN_DIGEST) fail('plugin-digest');
+  if (digest !== PLUGIN_DIGEST) {
+    return { ok: false, reason: 'plugin-digest', expected: PLUGIN_DIGEST, actual: digest };
+  }
+  return { ok: true, expected: PLUGIN_DIGEST, actual: digest };
+}
+
+function verifyPlugin(): void {
+  const result = verifyPluginDigest();
+  if (!result.ok) fail(result.reason);
 }
 
 function verifyInstalled(root: string, rendered: Rendered, desktop?: Group): void {
@@ -694,11 +707,11 @@ function isGlobalPathIn(canonical: string, dirs: readonly string[]): boolean {
   return false;
 }
 
-function isGlobalSettingsPath(canonical: string): boolean {
+export function isGlobalSettingsPath(canonical: string): boolean {
   return isGlobalPathIn(canonical, globalSettingsDirs());
 }
 
-function isUnsafeAcpGlobalPath(canonical: string): boolean {
+export function isUnsafeAcpGlobalPath(canonical: string): boolean {
   return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...devinGlobalDirs()]);
 }
 
