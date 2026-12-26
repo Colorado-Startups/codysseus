@@ -12,6 +12,7 @@ import {
   desktopTransaction,
   preview as previewTransaction,
   rollback as rollbackTransaction,
+  stripTrailingDirSyntax,
   TransactionError,
   type Documents,
   type Review,
@@ -163,16 +164,17 @@ function rejectDesktopEnvironment(): void {
 export function validateSandboxScope(root: string, port: number, checkOverrides = true, desktop = false): string {
   validatePort(port);
   if (typeof root !== 'string' || root.length === 0 || root.includes('\0')) fail('invalid-sandbox');
+  const trimmed = stripTrailingDirSyntax(root);
   let direct;
   try {
-    direct = lstatSync(root);
+    direct = lstatSync(trimmed);
   } catch {
     fail('invalid-sandbox');
   }
   if (direct.isSymbolicLink() || !direct.isDirectory()) fail('invalid-sandbox');
   let canonical: string;
   try {
-    canonical = realpathSync(root);
+    canonical = realpathSync(trimmed);
   } catch {
     fail('invalid-sandbox');
   }
@@ -697,22 +699,6 @@ function isGlobalSettingsPath(canonical: string): boolean {
 
 function isUnsafeAcpGlobalPath(canonical: string): boolean {
   return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...devinGlobalDirs()]);
-}
-
-function stripTrailingDirSyntax(targetPath: string): string {
-  let trimmed = targetPath;
-  while (trimmed.length > 1) {
-    if (trimmed.endsWith(sep)) {
-      trimmed = trimmed.slice(0, -sep.length);
-      continue;
-    }
-    if (trimmed.endsWith(`${sep}.`)) {
-      trimmed = trimmed.slice(0, -(sep.length + 1));
-      continue;
-    }
-    break;
-  }
-  return trimmed.length === 0 ? sep : trimmed;
 }
 
 export function validateWorkspaceScope(workspace: string, checkOverrides = true): string {

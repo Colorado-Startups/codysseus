@@ -485,3 +485,38 @@ test('desktop digests bind the fixed document layout and reject stale or cross-s
     box.cleanup();
   }
 });
+
+test('transaction root validation rejects symlinked roots including trailing slash and dot syntax', () => {
+  const box = sandbox();
+  const linked = sandbox();
+  try {
+    const docs = docsFor(['private', 'public', 'included']);
+    const rootLink = join(box.root, 'root-link');
+    symlinkSync(linked.root, rootLink, 'dir');
+    for (const candidate of [rootLink, `${rootLink}/`, `${rootLink}///`, `${rootLink}/.`, `${rootLink}/./`]) {
+      assert.throws(
+        () => preview(candidate, docs, 'binding'),
+        (error: unknown) => errorCode(error) === 'insecure-root',
+        `preview ${candidate}`,
+      );
+      assert.throws(
+        () => apply(candidate, docs, 'binding', '0'.repeat(64), () => {}),
+        (error: unknown) => errorCode(error) === 'insecure-root',
+        `apply ${candidate}`,
+      );
+      assert.throws(
+        () => rollback(candidate, '0'.repeat(64)),
+        (error: unknown) => errorCode(error) === 'insecure-root',
+        `rollback ${candidate}`,
+      );
+      assert.throws(
+        () => desktopTransaction.preview(candidate, { desktop: 'desktop-state' }, 'desktop-binding'),
+        (error: unknown) => errorCode(error) === 'insecure-root',
+        `desktop preview ${candidate}`,
+      );
+    }
+  } finally {
+    box.cleanup();
+    linked.cleanup();
+  }
+});

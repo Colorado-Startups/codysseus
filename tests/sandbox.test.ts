@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { SandboxError, validateSandboxScope } from '../src/sandbox.ts';
 import type { Group } from '../src/types.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -325,5 +326,26 @@ test('plugin accepts the desktop client only when both scoped config and environ
     const unverified = await pluginHarness({ version: unverifiedVersion });
     assert.throws(() => unverified.handler(request()), /Blocked by ACP profile/);
     assert.deepEqual(unverified.removed, ['example-vendor/model-a', 'other-vendor/model-x']);
+  }
+});
+
+test('sandbox root validation rejects symlinked roots including trailing slash and dot syntax', () => {
+  const realBox = sandbox();
+  const linkPath = join(tmpdir(), `codysseus-link-${process.pid}-${Date.now()}`);
+  try {
+    symlinkSync(realBox.root, linkPath, 'dir');
+    for (const candidate of [linkPath, `${linkPath}/`, `${linkPath}///`, `${linkPath}/.`, `${linkPath}/./`]) {
+      assert.throws(
+        () => validateSandboxScope(candidate, port),
+        (error: unknown) => error instanceof SandboxError && error.code === 'invalid-sandbox',
+        candidate,
+      );
+      const res = cli(['setup', 'preview', '--demo', '--public-cleared', '--sandbox', candidate, '--port', String(port)]);
+      assert.equal(res.status, 1, candidate);
+      assert.equal(res.stderr.trim(), 'error: sandbox invalid-sandbox', candidate);
+    }
+  } finally {
+    rmSync(linkPath, { force: true });
+    realBox.cleanup();
   }
 });
