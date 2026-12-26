@@ -4,7 +4,7 @@ labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: Thank you for reporting a bug! For features or improvements, use Project Board #51 or Discussions. For security bugs, use the Security tab privately.
+      value: "Thank you for reporting a bug! For features or improvements, use Project Board #51 or Discussions. For security bugs, use the Security tab privately."
   - type: textarea
     id: summary
     attributes:

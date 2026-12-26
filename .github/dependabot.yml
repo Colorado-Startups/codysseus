@@ -16,5 +16,5 @@ updates:
     cooldown:
       default-days: 14
     groups:
-      dev-dependencies:
+      npm-dependencies:
         patterns: ["*"]
