@@ -529,6 +529,13 @@ test('prices freshness and evidence expiry handle pass, warn-days, stale, future
     const older = findCheck(runDoctor({ prices: freshPrices, evidence: olderThanPriceEvidence }, deps), 'evidence-expiry');
     assert.equal(older.status, 'warn');
     assert.equal(older.code, 'evidence-stale-before-price');
+
+    // Future-dated prices must not falsely flag valid evidence as stale-before-price.
+    const withFuturePrice = runDoctor({ prices: futurePrices, evidence: okEvidence }, deps);
+    assert.equal(findCheck(withFuturePrice, 'prices-freshness').code, 'prices-future');
+    const evWithFuturePrice = findCheck(withFuturePrice, 'evidence-expiry');
+    assert.equal(evWithFuturePrice.status, 'pass');
+    assert.equal(evWithFuturePrice.details.staleBeforePrice, 0);
   } finally {
     dir.cleanup();
   }

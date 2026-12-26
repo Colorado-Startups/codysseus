@@ -608,7 +608,7 @@ function checkPricesFreshness(
         kinds,
       },
     },
-    checkedAtNs,
+    checkedAtNs: future ? null : checkedAtNs,
   };
 }
 
