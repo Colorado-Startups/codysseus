@@ -114,7 +114,7 @@ export type AcpProfilesInput = {
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 
-const PLUGIN_DIGEST = '6b1e1e8d85a8b515bb266f083332e95fb21c6616c9fd2e06e6face44bdad44c2';
+const PLUGIN_DIGEST = 'c9bb1ca171a723bb0350096dcff4aa462c34f1e06769f5744f3dbcbf8cf8f528';
 const EXAMPLE_PROVIDER = 'example-vendor';
 const EXAMPLE_PREFIX = `${EXAMPLE_PROVIDER}/`;
 const OVERRIDES = ['opencode.json', 'opencode.jsonc', '.opencode'] as const;

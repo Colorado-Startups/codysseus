@@ -121,7 +121,7 @@ The roster file is `{ "version": 1, "workers": [...] }` where each worker has ex
 
 | Contract | Meaning |
 | --- | --- |
-| Fail-closed gate | `adapters/devin-acp/` requires OpenCode `2.6.3`, `2.6.6`, or `2.6.7`, matching `CODYSSEUS_CLIENT`, exact workspace directory, exact `(agent, id, effort)` match, and HTTP `204` from `POST http://127.0.0.1:<port>/team/authorize` (`createTeamGate` in `src/team.ts`) |
+| Fail-closed gate | `adapters/devin-acp/` requires OpenCode `2.6.3`, `2.6.6`, or `2.6.7`, matching `CODYSSEUS_CLIENT`, exact workspace directory, exact `(agent, id, effort)` match, and mutual HMAC-SHA256 authentication using per-run `CODYSSEUS_TEAM_TOKEN` (64 lowercase hex chars, never written to disk or receipts) with HTTP `204` and signed `x-codysseus-auth` from `POST http://127.0.0.1:<port>/team/authorize` (`createTeamGate` in `src/team.ts`) |
 | Least-privilege policies | Denies `provider.use`, `mcp.use`, and `websearch.use`, allowing only providers referenced by the validated roster; omits any `providers` block |
 | Agent permissions | `team` denies all tools (`steps: 1`); `research` and `reviewer` allow `read` only; `writer` allows `edit` only; `shell`, `subagent`, and `external_directory` remain denied across all specialist and manual modes |
 | Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, families, pools, and paths |
@@ -135,9 +135,9 @@ The roster file is `{ "version": 1, "workers": [...] }` where each worker has ex
 
 | Contract | Meaning |
 | --- | --- |
-| Loopback gate | Starts `createTeamGate(0)` on `127.0.0.1`, applies the team workspace with the bound port, and closes the gate before rollback |
+| Loopback gate | Starts `createTeamGate(0)` on `127.0.0.1` with a per-run `CODYSSEUS_TEAM_TOKEN` for mutual HMAC-SHA256 challenge-response (passed only via child env, never written to `opencode.json`, receipts, or logs), applies the team workspace with the bound port, and closes the gate before rollback |
 | Fresh primary sessions | Runs `opencode run --standalone --archived --session <id> --agent <agent> --model <model> --format json` per handoff on verified OpenCode `2.6.3`, `2.6.6`, or `2.6.7` with `CODYSSEUS_CLIENT` matching `--client`; appends `#<effort>` only for non-default effort |
-| Bounded host test | Optional `--test-cmd` (allowed only on `--intent change`) is tokenized without a shell, rejects unquoted shell metacharacters, strips `OPENCODE_*` and `CODYSSEUS_CLIENT`, limits stdout and stderr volume (aborts past 64 KiB), and stops before review on failure |
+| Bounded host test | Optional `--test-cmd` (allowed only on `--intent change`) is tokenized without a shell, rejects unquoted shell metacharacters, strips `OPENCODE_*` and `CODYSSEUS_*`, limits stdout and stderr volume (aborts past 64 KiB), and stops before review on failure |
 | Strict zero-cost abort | Every `step_finish` event must report finite numeric `cost === 0`; any nonzero, null, or missing cost disarms the gate, terminates the child process immediately, and exits with `status: "stopped"` and `reason: "nonzero-cost"` |
 | Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, families, pools, prompts, test commands, and paths |
 | Guaranteed rollback | Restores prior workspace state via `rollbackTeamWorkspace` inside `finally`, including on errors, failed checks, cost aborts, and `SIGINT`/`SIGTERM` |

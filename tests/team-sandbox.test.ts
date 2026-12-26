@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -183,7 +184,13 @@ const WORKERS = [
   { agent: 'reviewer', id: 'example-vendor/team/reviewer-a', effort: 'medium' },
 ];
 
-async function teamHarness(options: Record<string, unknown> = {}, env = 'devin-acp', version = '2.6.6') {
+const TEST_TEAM_TOKEN = 'a'.repeat(64);
+
+function signAuth(token: string, message: string): string {
+  return createHmac('sha256', token).update(message).digest('hex');
+}
+
+async function teamHarness(options: Record<string, unknown> = {}, env = 'devin-acp', version = '2.6.6', teamToken: string | null = TEST_TEAM_TOKEN) {
   const workspace = join(root, 'sandbox-workspace');
   const hooks = new Map<string, (event: PluginEvent) => unknown>();
   const editor = {
@@ -196,8 +203,11 @@ async function teamHarness(options: Record<string, unknown> = {}, env = 'devin-a
     remove() {},
   };
   const priorClient = process.env.CODYSSEUS_CLIENT;
+  const priorToken = process.env.CODYSSEUS_TEAM_TOKEN;
   if (env === undefined) delete process.env.CODYSSEUS_CLIENT;
   else process.env.CODYSSEUS_CLIENT = env;
+  if (teamToken === null) delete process.env.CODYSSEUS_TEAM_TOKEN;
+  else process.env.CODYSSEUS_TEAM_TOKEN = teamToken;
   try {
     await plugin.setup({
       app: { version },
@@ -224,6 +234,8 @@ async function teamHarness(options: Record<string, unknown> = {}, env = 'devin-a
   } finally {
     if (priorClient === undefined) delete process.env.CODYSSEUS_CLIENT;
     else process.env.CODYSSEUS_CLIENT = priorClient;
+    if (priorToken === undefined) delete process.env.CODYSSEUS_TEAM_TOKEN;
+    else process.env.CODYSSEUS_TEAM_TOKEN = priorToken;
   }
   const handler = hooks.get('model.request');
   assert.ok(handler);
@@ -246,12 +258,27 @@ function teamRequest(overrides: Partial<Omit<PluginEvent, 'model'>> & { model?: 
   };
 }
 
-function stubFetch(status = 204) {
+function stubFetch(status = 204, mode: 'signed' | 'unsigned' | 'forged' | 'reflect' = 'signed', token = TEST_TEAM_TOKEN) {
   const calls: unknown[] = [];
   const prior = globalThis.fetch;
   globalThis.fetch = (async (...args: unknown[]) => {
     calls.push(args);
-    return { status } as Response;
+    const init = (args[1] ?? {}) as { headers?: Record<string, string>; body?: string };
+    let resAuth: string | null = null;
+    if (status === 204) {
+      if (mode === 'signed' && typeof init.body === 'string') {
+        const parsed = JSON.parse(init.body) as { sessionID: string; agent: string; id: string; effort: string; nonce: string };
+        resAuth = signAuth(token, `codysseus-team-res-v1\n${JSON.stringify([parsed.sessionID, parsed.agent, parsed.id, parsed.effort, parsed.nonce])}`);
+      } else if (mode === 'forged') {
+        resAuth = 'b'.repeat(64);
+      } else if (mode === 'reflect') {
+        resAuth = init.headers?.['x-codysseus-auth'] ?? null;
+      }
+    }
+    return {
+      status,
+      headers: { get: (name: string) => (name.toLowerCase() === 'x-codysseus-auth' ? resAuth : null) },
+    } as unknown as Response;
   }) as typeof fetch;
   return {
     calls,
@@ -261,27 +288,51 @@ function stubFetch(status = 204) {
   };
 }
 
-test('team plugin gates valid exact worker requests through the authorize endpoint', async () => {
+test('team plugin gates valid exact worker requests through the mutually authenticated authorize endpoint', async () => {
   const { handler } = await teamHarness();
   const fetchStub = stubFetch(204);
   try {
     const event = teamRequest();
     await handler(event);
     assert.equal(fetchStub.calls.length, 1);
-    const [url, init] = fetchStub.calls[0] as [string, { method: string; body: string }];
+    const [url, init] = fetchStub.calls[0] as [string, { method: string; headers: Record<string, string>; body: string }];
     assert.equal(url, `http://127.0.0.1:${port}/team/authorize`);
     assert.equal(init.method, 'POST');
     const body = JSON.parse(init.body) as Record<string, unknown>;
-    assert.deepEqual(body, {
-      sessionID: 'session-1',
-      agent: 'writer',
-      id: 'example-vendor/team/writer-a',
-      effort: 'medium',
-    });
+    assert.match(String(body.nonce), /^[0-9a-f]{32}$/);
+    assert.equal(body.sessionID, 'session-1');
+    assert.equal(body.agent, 'writer');
+    assert.equal(body.id, 'example-vendor/team/writer-a');
+    assert.equal(body.effort, 'medium');
+    assert.equal(init.headers['x-codysseus-auth'], signAuth(TEST_TEAM_TOKEN, `codysseus-team-req-v1\n${init.body}`));
     assert.equal(event.headers['x-codysseus-kind'], 'primary');
     assert.equal(event.headers['x-codysseus-agent'], 'writer');
   } finally {
     fetchStub.restore();
+  }
+});
+
+test('team plugin fails closed when CODYSSEUS_TEAM_TOKEN is missing/invalid or 204 response auth is invalid', async () => {
+  for (const badToken of [null, '', 'not-hex', 'a'.repeat(63), 'A'.repeat(64)]) {
+    const { handler } = await teamHarness({}, 'devin-acp', '2.6.6', badToken);
+    const fetchStub = stubFetch(204);
+    try {
+      assert.throws(() => handler(teamRequest()), /Blocked by ACP profile/);
+      assert.equal(fetchStub.calls.length, 0);
+    } finally {
+      fetchStub.restore();
+    }
+  }
+
+  const { handler } = await teamHarness();
+  for (const mode of ['unsigned', 'forged', 'reflect'] as const) {
+    const fetchStub = stubFetch(204, mode);
+    try {
+      await assert.rejects(async () => { await handler(teamRequest()); }, /Blocked by ACP profile/, mode);
+      assert.equal(fetchStub.calls.length, 1, mode);
+    } finally {
+      fetchStub.restore();
+    }
   }
 });
 

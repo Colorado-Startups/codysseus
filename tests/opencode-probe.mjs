@@ -92,7 +92,7 @@ function select(p, group) {
   p.digest = digest;
 }
 
-async function start(home) {
+async function start(home, teamToken) {
   // The test lease authenticates only this disposable server. Never inherit user settings.
   const lease = randomBytes(32).toString('hex');
   const env = {
@@ -103,6 +103,7 @@ async function start(home) {
     OPENCODE_PASSWORD: lease, OPENCODE_DISABLE_AUTOUPDATE: 'true', OPENCODE_DISABLE_MODELS_FETCH: 'true',
     OPENCODE_MODELS_PATH: join(home, 'models.json'), OPENCODE_FLAGS: '-full_codemode',
     CODYSSEUS_CLIENT: 'opencode-desktop',
+    ...(teamToken ? { CODYSSEUS_TEAM_TOKEN: teamToken } : {}),
   };
   const policy = `(version 1)(allow default)(deny network-outbound)
     (allow network-outbound (remote ip "localhost:*") (remote unix-socket))
@@ -255,14 +256,14 @@ async function resumed(api, p, group) {
 }
 
 // --team: synthetic Team probe over the Desktop backend.
-async function desktopTeamConnect(root) {
+async function desktopTeamConnect(root, teamToken) {
   const workspace = join(root, 'workspace');
   const home = join(root, 'home');
   mkdirSync(home, { mode: 0o700, recursive: true });
   writeFileSync(join(home, 'models.json'), '{}');
   let api;
   try {
-    api = await start(home);
+    api = await start(home, teamToken);
     await pluginReady(api, workspace);
   } catch (error) {
     await stop?.().catch(() => {});
@@ -319,7 +320,7 @@ if (process.argv.includes('--team')) {
   const teamRoot = temporary();
   try {
     assert.ok(VERIFIED_VERSIONS.includes(installedVersion), `unsupported OpenCode version: ${installedVersion}`);
-    await probeTeam({ root: teamRoot, client: 'opencode-desktop', connect: () => desktopTeamConnect(teamRoot) });
+    await probeTeam({ root: teamRoot, client: 'opencode-desktop', connect: (_port, token) => desktopTeamConnect(teamRoot, token) });
   } catch (error) {
     console.error(`Team Desktop probe failed (${error.code ?? error.name})`);
     console.error('Probe lines:', error.stack?.split('\n').filter(line => line.includes('.mjs:'))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import {
   chmodSync,
   existsSync,
@@ -466,6 +466,8 @@ test('installed workspace plugin allows exact marked client scope and fails clos
     setup: (ctx: PluginContext) => Promise<void>;
   };
   const priorClient = process.env.CODYSSEUS_CLIENT;
+  const priorToken = process.env.CODYSSEUS_TEAM_TOKEN;
+  const testToken = 'c'.repeat(64);
   try {
     const { flags } = writeFixtures(inputsDir.path, [
       ['included-private', 'alpha-vendor/model-one', 'medium'],
@@ -984,6 +986,8 @@ test('installed real-input team workspace plugin allows marked requests via gate
     setup: (ctx: PluginContext) => Promise<void>;
   };
   const priorClient = process.env.CODYSSEUS_CLIENT;
+  const priorToken = process.env.CODYSSEUS_TEAM_TOKEN;
+  const testToken = 'c'.repeat(64);
   try {
     const entries: readonly FixtureEntry[] = [
       ['included-private', 'alpha-vendor/lead-one', 'default'],
@@ -1009,9 +1013,11 @@ test('installed real-input team workspace plugin allows marked requests via gate
       const options = installed.plugins[0]?.options;
       assert.ok(options);
 
-      const load = async (envClient: string | undefined, version: string, directory: string) => {
+      const load = async (envClient: string | undefined, version: string, directory: string, teamToken: string | null = testToken) => {
         if (envClient === undefined) delete process.env.CODYSSEUS_CLIENT;
         else process.env.CODYSSEUS_CLIENT = envClient;
+        if (teamToken === null) delete process.env.CODYSSEUS_TEAM_TOKEN;
+        else process.env.CODYSSEUS_TEAM_TOKEN = teamToken;
         const removed: string[] = [];
         const hooks = new Map<string, (event: PluginEvent & { sessionID?: string }) => unknown>();
         await plugin.setup({
@@ -1040,9 +1046,23 @@ test('installed real-input team workspace plugin allows marked requests via gate
       const fetchStub = (() => {
         const prior = globalThis.fetch;
         let status = 204;
-        globalThis.fetch = (async () => ({ status } as Response)) as typeof fetch;
+        let signResponse = true;
+        globalThis.fetch = (async (_url: unknown, init?: { body?: string }) => {
+          let resAuth: string | null = null;
+          if (status === 204 && signResponse && typeof init?.body === 'string') {
+            const parsed = JSON.parse(init.body) as { sessionID: string; agent: string; id: string; effort: string; nonce: string };
+            resAuth = createHmac('sha256', testToken)
+              .update(`codysseus-team-res-v1\n${JSON.stringify([parsed.sessionID, parsed.agent, parsed.id, parsed.effort, parsed.nonce])}`)
+              .digest('hex');
+          }
+          return {
+            status,
+            headers: { get: (name: string) => (name.toLowerCase() === 'x-codysseus-auth' ? resAuth : null) },
+          } as unknown as Response;
+        }) as typeof fetch;
         return {
           setStatus(next: number) { status = next; },
+          setSignResponse(next: boolean) { signResponse = next; },
           restore() { globalThis.fetch = prior; },
         };
       })();
@@ -1051,12 +1071,19 @@ test('installed real-input team workspace plugin allows marked requests via gate
           const ok = await load(client, version, realpathSync(ws.path));
           assert.deepEqual(ok.removed, ['other-vendor/x']);
           fetchStub.setStatus(204);
+          fetchStub.setSignResponse(true);
           const ev: PluginEvent & { sessionID: string } = { kind: 'primary', agent: 'writer', sessionID: 's-1', model: { providerID: 'beta-vendor', id: 'writer-one', variant: 'medium' }, headers: {} };
           await ok.handler(ev);
           assert.equal(ev.headers['x-codysseus-agent'], 'writer');
+          fetchStub.setSignResponse(false);
+          await assert.rejects(async () => { await ok.handler({ ...ev, headers: {} }); }, /Blocked by ACP profile/);
           fetchStub.setStatus(403);
+          fetchStub.setSignResponse(true);
           await assert.rejects(async () => { await ok.handler({ ...ev, headers: {} }); }, /Blocked by ACP profile/);
         }
+        const noToken = await load(client, '2.6.7', realpathSync(ws.path), null);
+        assert.deepEqual(noToken.removed, ['alpha-vendor/lead-one', 'beta-vendor/writer-one', 'other-vendor/x']);
+        assert.throws(() => noToken.handler({ kind: 'primary', agent: 'team', sessionID: 's-notok', model: { providerID: 'alpha-vendor', id: 'lead-one' }, headers: {} }), /Blocked by ACP profile/);
         for (const [envClient, version, dir] of [
           [undefined, '2.6.6', realpathSync(ws.path)],
           [client, '2.6.6', inputsDir.path],
@@ -1075,6 +1102,8 @@ test('installed real-input team workspace plugin allows marked requests via gate
   } finally {
     if (priorClient === undefined) delete process.env.CODYSSEUS_CLIENT;
     else process.env.CODYSSEUS_CLIENT = priorClient;
+    if (priorToken === undefined) delete process.env.CODYSSEUS_TEAM_TOKEN;
+    else process.env.CODYSSEUS_TEAM_TOKEN = priorToken;
     inputsDir.cleanup();
     ws.cleanup();
   }

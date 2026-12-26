@@ -66,7 +66,7 @@ async function command(action, ...extra) {
   return JSON.parse(text);
 }
 
-function client(group, team = false, port = recorder.address().port) {
+function client(group, team = false, port = recorder.address().port, teamToken = undefined) {
   const home = join(root, group);
   mkdirSync(home, { recursive: true });
   writeFileSync(join(home, 'models.json'), '{}');
@@ -79,6 +79,7 @@ function client(group, team = false, port = recorder.address().port) {
     OPENCODE_DISABLE_AUTOUPDATE: 'true', OPENCODE_DISABLE_MODELS_FETCH: 'true',
     OPENCODE_MODELS_PATH: join(home, 'models.json'), OPENCODE_FLAGS: '-full_codemode',
     CODYSSEUS_CLIENT: 'devin-acp',
+    ...(teamToken ? { CODYSSEUS_TEAM_TOKEN: teamToken } : {}),
   };
   // A lower-priority provider must not escape the merged allowlist.
   mkdirSync(join(home, 'config', 'opencode'), { recursive: true });
@@ -216,8 +217,8 @@ async function exercise([group, id, label, effort]) {
 }
 
 // --team: synthetic Team probe over the same bundled ACP binary.
-async function acpTeamConnect(port) {
-  const acp = client('team', true, port);
+async function acpTeamConnect(port, teamToken) {
+  const acp = client('team', true, port, teamToken);
   try {
     const init = await acp.rpc('initialize', { protocolVersion: 1, clientCapabilities: {} });
     assert.equal(init.agentInfo.version, installedVersion);
