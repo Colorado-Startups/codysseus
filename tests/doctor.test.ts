@@ -26,6 +26,7 @@ import {
   VERIFIED_VERSIONS,
   verifyPluginDigest,
 } from '../src/sandbox.ts';
+import { acpGroupTransactions, desktopTransaction } from '../src/transaction.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cliPath = join(root, 'src', 'cli.ts');
@@ -80,7 +81,12 @@ function runCli(args: readonly string[], env: NodeJS.ProcessEnv = {}) {
   });
 }
 
-function validPrices(checkedAt: string, scope = 'synthetic test rates', id = 'alpha-vendor/model-a') {
+function validPrices(
+  checkedAt: string,
+  scope = 'synthetic test rates',
+  id = 'alpha-vendor/model-a',
+  request: string | number | null = '0',
+) {
   return {
     checkedAt,
     scope,
@@ -92,7 +98,7 @@ function validPrices(checkedAt: string, scope = 'synthetic test rates', id = 'al
         classification: 'zero listed text rates',
         input: '0',
         output: 0,
-        request: '0',
+        request,
       },
     ],
   };
@@ -105,6 +111,7 @@ function validEvidence(options: {
   id?: string;
   source?: string;
   omitExpiresAt?: boolean;
+  omitCheckedAt?: boolean;
 }) {
   const row: Record<string, unknown> = {
     group: 'free-private',
@@ -112,7 +119,6 @@ function validEvidence(options: {
     version: 'v1',
     effort: 'medium',
     source: options.source ?? 'https://example.com/evidence/model-a',
-    checkedAt: options.checkedAt ?? '2026-06-10T00:00:00Z',
     checks: {
       entitlement: true,
       costCoverage: true,
@@ -133,6 +139,9 @@ function validEvidence(options: {
       },
     },
   };
+  if (!options.omitCheckedAt) {
+    row.checkedAt = options.checkedAt ?? '2026-06-10T00:00:00Z';
+  }
   if (!options.omitExpiresAt) {
     row.expiresAt = options.expiresAt ?? '2026-12-31T00:00:00Z';
   }
@@ -344,8 +353,9 @@ test('workspace hygiene detects mode, symlink, missing, global settings, overrid
     const symlinkWs = join(base.path, 'ws-link');
     symlinkSync(wsClean.path, symlinkWs);
 
-    writeFileSync(join(wsManaged.path, 'opencode.json'), '{}\n', { mode: 0o600 });
-    writeFileSync(join(wsManaged.path, '.codysseus.json'), '{}\n', { mode: 0o600 });
+    const managedDoc = { desktop: '{}\n' };
+    const managedReview = desktopTransaction.preview(wsManaged.path, managedDoc, 'binding-v1');
+    desktopTransaction.apply(wsManaged.path, managedDoc, 'binding-v1', managedReview.digest, () => {});
     writeFileSync(join(wsUnmanaged.path, 'opencode.json'), '{}\n', { mode: 0o600 });
     writeFileSync(join(wsJsonc.path, 'opencode.jsonc'), '{}\n', { mode: 0o600 });
     writeFileSync(join(wsLock.path, '.codysseus.lock'), '', { mode: 0o600 });
@@ -409,6 +419,12 @@ test('workspace hygiene detects mode, symlink, missing, global settings, overrid
     } finally {
       acpDir.cleanup();
     }
+
+    // Editing a managed opencode.json fails with concurrent-edit; invalid receipt fails with receipt-invalid.
+    writeFileSync(join(wsManaged.path, 'opencode.json'), '{"edited":true}\n', { mode: 0o600 });
+    assert.equal(findCheck(runDoctor({ workspaces: [wsManaged.path] }, deps), 'workspace-hygiene').code, 'concurrent-edit');
+    writeFileSync(join(wsManaged.path, '.codysseus.json'), '{bad receipt\n', { mode: 0o600 });
+    assert.equal(findCheck(runDoctor({ workspaces: [wsManaged.path] }, deps), 'workspace-hygiene').code, 'receipt-invalid');
   } finally {
     if (prevXdg === undefined) delete process.env.XDG_CONFIG_HOME;
     else process.env.XDG_CONFIG_HOME = prevXdg;
@@ -439,14 +455,27 @@ test('acp-dir hygiene validates 0700 dir, overrides, stale lock, profile modes, 
     assert.equal(unmanaged.status, 'fail');
     assert.equal(unmanaged.code, 'unmanaged-acp-profile');
 
+    rmSync(join(acpDir.path, 'acp-free-private.json'));
+    const acpTx = acpGroupTransactions['free-private'];
+    const acpDoc = { 'free-private': '{}\n' };
+    const acpReview = acpTx.preview(acpDir.path, acpDoc, 'acp-binding-v1');
+    acpTx.apply(acpDir.path, acpDoc, 'acp-binding-v1', acpReview.digest, () => {});
+    assert.equal(findCheck(runDoctor({ acpDir: acpDir.path }, deps), 'acp-dir-hygiene').status, 'pass');
+
     chmodSync(join(acpDir.path, 'acp-free-private.json'), 0o644);
-    writeFileSync(join(acpDir.path, '.codysseus-acp-free-private.json'), '{}\n', { mode: 0o600 });
     const badMode = findCheck(runDoctor({ acpDir: acpDir.path }, deps), 'acp-dir-hygiene');
     assert.equal(badMode.status, 'fail');
-    assert.equal(badMode.code, 'insecure-profile-mode');
+    assert.ok((badMode.details.issues as string[]).includes('insecure-profile-mode'));
+    assert.ok((badMode.details.issues as string[]).includes('concurrent-edit'));
 
     chmodSync(join(acpDir.path, 'acp-free-private.json'), 0o600);
     assert.equal(findCheck(runDoctor({ acpDir: acpDir.path }, deps), 'acp-dir-hygiene').status, 'pass');
+
+    writeFileSync(join(acpDir.path, 'acp-free-private.json'), '{"edited":true}\n', { mode: 0o600 });
+    const edited = findCheck(runDoctor({ acpDir: acpDir.path }, deps), 'acp-dir-hygiene');
+    assert.equal(edited.status, 'fail');
+    assert.equal(edited.code, 'concurrent-edit');
+    writeFileSync(join(acpDir.path, 'acp-free-private.json'), '{}\n', { mode: 0o600 });
 
     writeFileSync(join(acpDir.path, 'opencode.json'), '{}\n', { mode: 0o600 });
     const override = findCheck(runDoctor({ acpDir: acpDir.path }, deps), 'acp-dir-hygiene');
@@ -473,18 +502,24 @@ test('prices freshness and evidence expiry handle pass, warn-days, stale, future
   };
   try {
     const freshPrices = join(dir.path, 'prices-fresh.json');
+    const incompletePrices = join(dir.path, 'prices-incomplete.json');
     const stalePrices = join(dir.path, 'prices-stale.json');
     const futurePrices = join(dir.path, 'prices-future.json');
     const badJson = join(dir.path, 'bad.json');
     const badSchema = join(dir.path, 'bad-schema.json');
 
     writeFileSync(freshPrices, JSON.stringify(validPrices('2026-06-10T00:00:00Z')));
+    writeFileSync(incompletePrices, JSON.stringify(validPrices('2026-06-10T00:00:00Z', 'synthetic', 'alpha-vendor/model-a', null)));
     writeFileSync(stalePrices, JSON.stringify(validPrices('2026-05-01T00:00:00Z')));
     writeFileSync(futurePrices, JSON.stringify(validPrices('2026-06-20T00:00:00Z')));
     writeFileSync(badJson, '{not json');
     writeFileSync(badSchema, JSON.stringify({ checkedAt: '2026-06-10', scope: 'x', rows: 'nope' }));
 
     assert.equal(findCheck(runDoctor({ prices: freshPrices }, deps), 'prices-freshness').status, 'pass');
+    const incomplete = findCheck(runDoctor({ prices: incompletePrices }, deps), 'prices-freshness');
+    assert.equal(incomplete.status, 'warn');
+    assert.equal(incomplete.code, 'prices-incomplete');
+    assert.equal((incomplete.details.kinds as Record<string, number>).incomplete, 1);
     const stale = findCheck(runDoctor({ prices: stalePrices }, deps), 'prices-freshness');
     assert.equal(stale.status, 'warn');
     assert.equal(stale.code, 'prices-stale');
@@ -502,6 +537,7 @@ test('prices freshness and evidence expiry handle pass, warn-days, stale, future
     const expiredEvidence = join(dir.path, 'ev-expired.json');
     const futureEvidence = join(dir.path, 'ev-future.json');
     const missingExpEvidence = join(dir.path, 'ev-missing-exp.json');
+    const missingCheckedAtEvidence = join(dir.path, 'ev-missing-checked.json');
     const olderThanPriceEvidence = join(dir.path, 'ev-older.json');
 
     writeFileSync(okEvidence, JSON.stringify(validEvidence({ expiresAt: '2026-07-30T00:00:00Z' })));
@@ -509,6 +545,7 @@ test('prices freshness and evidence expiry handle pass, warn-days, stale, future
     writeFileSync(expiredEvidence, JSON.stringify(validEvidence({ expiresAt: '2026-06-15T12:00:00Z' })));
     writeFileSync(futureEvidence, JSON.stringify(validEvidence({ checkedAt: '2026-06-16T00:00:00Z' })));
     writeFileSync(missingExpEvidence, JSON.stringify(validEvidence({ omitExpiresAt: true })));
+    writeFileSync(missingCheckedAtEvidence, JSON.stringify(validEvidence({ omitCheckedAt: true, expiresAt: '2026-07-30T00:00:00Z' })));
     writeFileSync(olderThanPriceEvidence, JSON.stringify(validEvidence({ checkedAt: '2026-06-09T12:00:00Z' })));
 
     assert.equal(DEFAULT_WARN_DAYS, 14);
@@ -525,6 +562,10 @@ test('prices freshness and evidence expiry handle pass, warn-days, stale, future
     assert.equal(findCheck(runDoctor({ evidence: expiredEvidence }, deps), 'evidence-expiry').code, 'evidence-expired');
     assert.equal(findCheck(runDoctor({ evidence: futureEvidence }, deps), 'evidence-expiry').code, 'evidence-future');
     assert.equal(findCheck(runDoctor({ evidence: missingExpEvidence }, deps), 'evidence-expiry').code, 'evidence-incomplete');
+    const missingChecked = findCheck(runDoctor({ evidence: missingCheckedAtEvidence }, deps), 'evidence-expiry');
+    assert.equal(missingChecked.status, 'warn');
+    assert.equal(missingChecked.code, 'evidence-incomplete');
+    assert.equal(missingChecked.details.missingCheckedAt, 1);
 
     const older = findCheck(runDoctor({ prices: freshPrices, evidence: olderThanPriceEvidence }, deps), 'evidence-expiry');
     assert.equal(older.status, 'warn');

@@ -661,7 +661,12 @@ function transactions<K extends string>(
       fail('rollback-failed');
     }
   }
-  return { preview, apply, rollback };
+  function inspectState(root: string): { hasReceipt: boolean } {
+    const snap = readSnapshot(root);
+    return { hasReceipt: snap.receipt !== null };
+  }
+
+  return { preview, apply, rollback, inspect: inspectState };
 }
 
 export const { preview, apply, rollback } = transactions(INVENTORY_GROUPS, (group) => `acp-${group}.json`);

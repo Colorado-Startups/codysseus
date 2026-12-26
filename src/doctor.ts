@@ -20,7 +20,13 @@ import {
   verifyPluginDigest,
 } from './sandbox.ts';
 import { resolveOpenCodeBinary } from './team-run.ts';
-import { stripTrailingDirSyntax } from './transaction.ts';
+import {
+  acpGroupTransactions,
+  acpProfilesTransaction,
+  desktopTransaction,
+  stripTrailingDirSyntax,
+  TransactionError,
+} from './transaction.ts';
 import { CHECKS, ROLES, type Group, type Price, type Role } from './types.ts';
 
 export const DEFAULT_WARN_DAYS = 14;
@@ -247,15 +253,6 @@ function checkEnvOverrides(env: NodeJS.ProcessEnv): DoctorCheck {
   };
 }
 
-function isRegularFile(path: string): boolean {
-  try {
-    const stat = lstatSync(path);
-    return !stat.isSymbolicLink() && stat.isFile();
-  } catch {
-    return false;
-  }
-}
-
 function inspectDirectoryBase(
   target: string,
   acpGlobalCheck: boolean,
@@ -336,6 +333,15 @@ function inspectDirectoryBase(
   return { canonical, issues: [...issues] };
 }
 
+function mapTransactionIssue(error: unknown, unmanagedCode: string): string {
+  if (error instanceof TransactionError) {
+    if (error.code === 'concurrent-edit') return 'concurrent-edit';
+    if (error.code === 'receipt-invalid') return 'receipt-invalid';
+    if (error.code === 'unmanaged-target') return unmanagedCode;
+  }
+  return 'missing-or-unreadable';
+}
+
 function checkWorkspaceHygiene(workspaces: readonly string[], hasAcpDir: boolean): DoctorCheck {
   const issueSet = new Set<string>();
   let passed = 0;
@@ -347,6 +353,7 @@ function checkWorkspaceHygiene(workspaces: readonly string[], hasAcpDir: boolean
     for (const issue of base.issues) localIssues.add(issue);
 
     if (base.canonical !== null) {
+      let hasOpencodeJson = false;
       for (const name of OVERRIDE_FILES) {
         const candidate = join(base.canonical, name);
         let entryStat;
@@ -362,8 +369,32 @@ function checkWorkspaceHygiene(workspaces: readonly string[], hasAcpDir: boolean
           localIssues.add('override-conflict');
         } else if (entryStat.isSymbolicLink() || !entryStat.isFile()) {
           localIssues.add('override-conflict');
-        } else if (!isRegularFile(join(base.canonical, '.codysseus.json'))) {
+        } else {
+          hasOpencodeJson = true;
+        }
+      }
+
+      if (!hasAcpDir) {
+        let hasReceiptEntry = false;
+        try {
+          const receiptStat = lstatSync(join(base.canonical, '.codysseus.json'));
+          hasReceiptEntry = true;
+          if (receiptStat.isSymbolicLink() || !receiptStat.isFile()) {
+            localIssues.add('receipt-invalid');
+          }
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+            localIssues.add('missing-or-unreadable');
+          }
+        }
+        if (hasOpencodeJson && !hasReceiptEntry) {
           localIssues.add('unmanaged-opencode-json');
+        } else if ((hasOpencodeJson || hasReceiptEntry) && !localIssues.has('override-conflict') && !localIssues.has('receipt-invalid')) {
+          try {
+            desktopTransaction.inspect(base.canonical);
+          } catch (error) {
+            localIssues.add(mapTransactionIssue(error, 'unmanaged-opencode-json'));
+          }
         }
       }
 
@@ -425,8 +456,49 @@ function checkAcpDirHygiene(acpDir: string): DoctorCheck {
       }
     }
 
-    const hasCombinedReceipt = isRegularFile(join(base.canonical, '.codysseus-acp.json'));
+    let combinedReceiptValid = false;
+    let hasCombinedReceiptEntry = false;
+    try {
+      const combinedStat = lstatSync(join(base.canonical, '.codysseus-acp.json'));
+      hasCombinedReceiptEntry = true;
+      if (combinedStat.isSymbolicLink() || !combinedStat.isFile()) {
+        issueSet.add('receipt-invalid');
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        issueSet.add('missing-or-unreadable');
+      }
+    }
+    if (hasCombinedReceiptEntry && !issueSet.has('receipt-invalid')) {
+      try {
+        combinedReceiptValid = acpProfilesTransaction.inspect(base.canonical).hasReceipt;
+      } catch (error) {
+        issueSet.add(mapTransactionIssue(error, 'unmanaged-acp-profile'));
+      }
+    }
+
     for (const group of INVENTORY_GROUPS) {
+      let hasGroupReceiptEntry = false;
+      let groupReceiptValid = false;
+      try {
+        const groupStat = lstatSync(join(base.canonical, `.codysseus-acp-${group}.json`));
+        hasGroupReceiptEntry = true;
+        if (groupStat.isSymbolicLink() || !groupStat.isFile()) {
+          issueSet.add('receipt-invalid');
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+          issueSet.add('missing-or-unreadable');
+        }
+      }
+      if (hasGroupReceiptEntry && !issueSet.has('receipt-invalid')) {
+        try {
+          groupReceiptValid = acpGroupTransactions[group].inspect(base.canonical).hasReceipt;
+        } catch (error) {
+          issueSet.add(mapTransactionIssue(error, 'unmanaged-acp-profile'));
+        }
+      }
+
       const profilePath = join(base.canonical, `acp-${group}.json`);
       let stat;
       try {
@@ -448,8 +520,7 @@ function checkAcpDirHygiene(acpDir: string): DoctorCheck {
       if ((stat.mode & 0o777) !== 0o600) {
         issueSet.add('insecure-profile-mode');
       }
-      const hasGroupReceipt = isRegularFile(join(base.canonical, `.codysseus-acp-${group}.json`));
-      if (!hasCombinedReceipt && !hasGroupReceipt) {
+      if (!combinedReceiptValid && !groupReceiptValid && !hasCombinedReceiptEntry && !hasGroupReceiptEntry) {
         issueSet.add('unmanaged-acp-profile');
       }
     }
@@ -591,8 +662,8 @@ function checkPricesFreshness(
   const future = checkedAtNs > nowNs;
   const ageDays = future ? null : Number((nowNs - checkedAtNs) / DAY_NS);
   const stale = !future && ageDays !== null && ageDays > warnDays;
-  const status: DoctorStatus = future ? 'fail' : stale ? 'warn' : 'pass';
-  const code = future ? 'prices-future' : stale ? 'prices-stale' : 'ok';
+  const status: DoctorStatus = future ? 'fail' : stale || kinds.incomplete > 0 ? 'warn' : 'pass';
+  const code = future ? 'prices-future' : stale ? 'prices-stale' : kinds.incomplete > 0 ? 'prices-incomplete' : 'ok';
 
   return {
     check: {
@@ -629,6 +700,7 @@ function checkEvidenceExpiry(
         expired: 0,
         expiringSoon: 0,
         missingExpiry: 0,
+        missingCheckedAt: 0,
         futureDated: 0,
         staleBeforePrice: 0,
         staleBeforeResult: 0,
@@ -643,6 +715,7 @@ function checkEvidenceExpiry(
   let expired = 0;
   let expiringSoon = 0;
   let missingExpiry = 0;
+  let missingCheckedAt = 0;
   let futureDated = 0;
   let staleBeforePrice = 0;
   let staleBeforeResult = 0;
@@ -674,6 +747,8 @@ function checkEvidenceExpiry(
       if (row.checkedAt !== undefined) {
         rowCheckedAtNs = rankingDateNs(cleanRequiredString(row, 'checkedAt'));
         if (rowCheckedAtNs > nowNs) rowFuture = true;
+      } else {
+        missingCheckedAt += 1;
       }
 
       if (row.checks !== undefined) {
@@ -748,6 +823,7 @@ function checkEvidenceExpiry(
         expired: 0,
         expiringSoon: 0,
         missingExpiry: 0,
+        missingCheckedAt: 0,
         futureDated: 0,
         staleBeforePrice: 0,
         staleBeforeResult: 0,
@@ -774,7 +850,7 @@ function checkEvidenceExpiry(
   } else if (staleBeforeResult > 0) {
     status = 'warn';
     code = 'evidence-stale-before-result';
-  } else if (missingExpiry > 0) {
+  } else if (missingExpiry > 0 || missingCheckedAt > 0) {
     status = 'warn';
     code = 'evidence-incomplete';
   }
@@ -788,6 +864,7 @@ function checkEvidenceExpiry(
       expired,
       expiringSoon,
       missingExpiry,
+      missingCheckedAt,
       futureDated,
       staleBeforePrice,
       staleBeforeResult,

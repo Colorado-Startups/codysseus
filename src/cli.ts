@@ -1391,9 +1391,13 @@ function summarizeDoctorCheck(check: DoctorCheck): string {
     return issues.length === 0 ? base : `${base} issues=${issues.join(',')}`;
   }
   if (check.id === 'prices-freshness') {
-    return `rows=${String(details.rows)} ageDays=${details.ageDays === null ? 'n/a' : String(details.ageDays)} future=${details.future ? 'yes' : 'no'} stale=${details.stale ? 'yes' : 'no'}`;
+    const kinds = (details.kinds !== null && typeof details.kinds === 'object')
+      ? (details.kinds as Record<string, unknown>)
+      : {};
+    const incomplete = typeof kinds.incomplete === 'number' ? kinds.incomplete : 0;
+    return `rows=${String(details.rows)} incomplete=${String(incomplete)} ageDays=${details.ageDays === null ? 'n/a' : String(details.ageDays)} future=${details.future ? 'yes' : 'no'} stale=${details.stale ? 'yes' : 'no'}`;
   }
-  return `rows=${String(details.rows)} expired=${String(details.expired)} expiringSoon=${String(details.expiringSoon)} missingExpiry=${String(details.missingExpiry)} soonestDays=${details.soonestExpiryDays === null ? 'n/a' : String(details.soonestExpiryDays)}`;
+  return `rows=${String(details.rows)} expired=${String(details.expired)} expiringSoon=${String(details.expiringSoon)} missingExpiry=${String(details.missingExpiry)} missingCheckedAt=${String(details.missingCheckedAt)} soonestDays=${details.soonestExpiryDays === null ? 'n/a' : String(details.soonestExpiryDays)}`;
 }
 
 function renderDoctorText(report: DoctorReport): string {
