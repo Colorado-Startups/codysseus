@@ -1,6 +1,6 @@
 const TEAM_AGENTS = ['team', 'research', 'writer', 'reviewer'];
 const MANUAL_AGENTS = ['build', 'plan'];
-const VERIFIED_VERSIONS = ['2.6.3', '2.6.6'];
+const VERIFIED_VERSIONS = ['2.6.3', '2.6.6', '2.6.7'];
 const INVENTORY_GROUPS = ['free-private', 'free-public', 'included-private'];
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 

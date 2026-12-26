@@ -13,7 +13,7 @@ import { probeTeam } from './team-probe.mjs';
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 const plugin = realpathSync(fileURLToPath(new URL('../adapters/', import.meta.url))) + '/devin-acp';
 const binary = '/Applications/OpenCode.app/Contents/Resources/opencode-cli';
-const VERIFIED_VERSIONS = ['2.6.3', '2.6.6'];
+const VERIFIED_VERSIONS = ['2.6.3', '2.6.6', '2.6.7'];
 const installedVersion = readFileSync(`${binary}.version`, 'utf8').trim();
 const fixtures = [
   ['free-private', 'example-model', 'Example Model', 'medium'],

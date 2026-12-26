@@ -470,7 +470,7 @@ Desktop GROUP and ACP --group are one of free-private, free-public, or included-
 Team CLIENT is opencode-desktop (default) or devin-acp.
 Real-input --workspace is project-scoped only (global OpenCode settings directories are always rejected) and aggregate-only.
 Real-input --acp-dir writes acp-*.json profiles with least-privilege policies, mode 0600, no providers block, and client devin-acp; global OpenCode, Devin, and Windsurf directories are always rejected.
-Activation is fail-closed: launch OpenCode 2.6.3 or 2.6.6 with CODYSSEUS_CLIENT matching CLIENT or all models are removed and requests blocked.
+Activation is fail-closed: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT matching CLIENT or all models are removed and requests blocked.
 
 The preview is offline. It never writes provider configuration, verifies access, activates a model, or treats observation as entitlement.`;
 }
@@ -615,7 +615,7 @@ offline static verification only | aggregate only | no protocol run
 
 ${renderTable(['Metric', 'Value'], rows)}
 
-Activation: launch OpenCode 2.6.3 or 2.6.6 with CODYSSEUS_CLIENT=opencode-desktop; unmarked launches fail closed (all models removed).
+Activation: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT=opencode-desktop; unmarked launches fail closed (all models removed).
 Privacy note: real-input workspace output is aggregate only and omits model identifiers, provider names, and paths.`;
 }
 
@@ -649,7 +649,7 @@ offline static verification only | aggregate only | no protocol run
 
 ${renderTable(['Metric', 'Value'], rows)}
 
-Activation: launch OpenCode 2.6.3 or 2.6.6 with CODYSSEUS_CLIENT=${client}; unmarked launches fail closed (all models removed).
+Activation: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT=${client}; unmarked launches fail closed (all models removed).
 Privacy note: real-input workspace output is aggregate only and omits model identifiers, provider names, families, pools, and paths.`;
 }
 
@@ -686,7 +686,7 @@ offline static verification only | aggregate only | no protocol run
 
 ${renderTable(['Metric', 'Value'], rows)}
 
-Activation: launch OpenCode 2.6.3 or 2.6.6 with CODYSSEUS_CLIENT=devin-acp; unmarked launches fail closed (all models removed).
+Activation: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT=devin-acp; unmarked launches fail closed (all models removed).
 Privacy note: real-input ACP profile output is aggregate only and omits model identifiers, provider names, labels, and paths.`;
 }
 
@@ -1147,7 +1147,7 @@ Output:
   --help            Show this help
 
 Behavior:
-  Starts a loopback createTeamGate(0), applies project-scoped opencode.json, runs fresh primary sessions per role on OpenCode 2.6.3 or 2.6.6, optionally executes a bounded zero-shell --test-cmd on change intent, aborts immediately on any nonzero or missing step cost, and rolls back in finally.`;
+  Starts a loopback createTeamGate(0), applies project-scoped opencode.json, runs fresh primary sessions per role on OpenCode 2.6.3, 2.6.6, or 2.6.7, optionally executes a bounded zero-shell --test-cmd on change intent, aborts immediately on any nonzero or missing step cost, and rolls back in finally.`;
 }
 
 function parseTeamRunIntent(value: string | undefined): Intent {

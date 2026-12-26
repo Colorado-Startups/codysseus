@@ -516,7 +516,7 @@ test('installed workspace plugin allows exact marked client scope and fails clos
       return { removed, handler };
     }
 
-    for (const version of ['2.6.3', '2.6.6']) {
+    for (const version of ['2.6.3', '2.6.6', '2.6.7']) {
       const ok = await runPlugin('opencode-desktop', version, realpathSync(ws.path));
       assert.deepEqual(ok.removed, ['delta-vendor/private-only', 'other-vendor/x']);
       const allowedBuild: PluginEvent = {
@@ -554,7 +554,7 @@ test('installed workspace plugin allows exact marked client scope and fails clos
       [undefined, '2.6.6', realpathSync(ws.path)],
       ['opencode-desktop', '2.6.6', inputsDir.path],
       ['opencode-desktop', '2.6.4', realpathSync(ws.path)],
-      ['opencode-desktop', '2.6.7', realpathSync(ws.path)],
+      ['opencode-desktop', '2.6.8', realpathSync(ws.path)],
     ] as const) {
       const closed = await runPlugin(envClient, version, directory);
       assert.deepEqual(closed.removed, [
@@ -1047,7 +1047,7 @@ test('installed real-input team workspace plugin allows marked requests via gate
         };
       })();
       try {
-        for (const version of ['2.6.3', '2.6.6']) {
+        for (const version of ['2.6.3', '2.6.6', '2.6.7']) {
           const ok = await load(client, version, realpathSync(ws.path));
           assert.deepEqual(ok.removed, ['other-vendor/x']);
           fetchStub.setStatus(204);
@@ -1061,6 +1061,7 @@ test('installed real-input team workspace plugin allows marked requests via gate
           [undefined, '2.6.6', realpathSync(ws.path)],
           [client, '2.6.6', inputsDir.path],
           [client, '2.6.4', realpathSync(ws.path)],
+          [client, '2.6.8', realpathSync(ws.path)],
         ] as const) {
           const closed = await load(envClient, version, dir);
           assert.deepEqual(closed.removed, ['alpha-vendor/lead-one', 'beta-vendor/writer-one', 'other-vendor/x']);
