@@ -937,6 +937,10 @@ spawn(process.execPath, ['-e', "const fs=require('node:fs'); process.on('SIGTERM
   stdio: 'ignore',
   env: process.env,
 });
+const deadline = Date.now() + 2000;
+while (!fs.existsSync(process.env.GRAND_PID_FILE) && Date.now() < deadline) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+}
 setTimeout(() => {}, 30000);
 `;
     const pgHangBin = makeTempDir('codysseus-trun-pghang-');

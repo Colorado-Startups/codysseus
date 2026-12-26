@@ -80,7 +80,7 @@ const MAX_LINE_BYTES = 1_048_576;
 const MAX_TEST_OUTPUT_BYTES = 65_536;
 const KILL_GRACE_MS = 1_000;
 const USE_PROCESS_GROUP = process.platform !== 'win32';
-const killedChildren = new WeakSet<ChildProcess>();
+const killedChildren = new WeakMap<ChildProcess, ReturnType<typeof setTimeout> | null>();
 const MAX_SUMMARY_CHARS = 4_000;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 const UNQUOTED_SHELL_META = /[;&|`$<>()]/;
@@ -295,22 +295,32 @@ function signalProcessTree(child: ChildProcess, signal: NodeJS.Signals): boolean
   }
 }
 
+function clearKillTimer(child: ChildProcess): void {
+  const timer = killedChildren.get(child);
+  if (timer !== null && timer !== undefined) {
+    clearTimeout(timer);
+    killedChildren.set(child, null);
+  }
+}
+
 function killChild(child: ChildProcess | null): void {
   if (child === null || killedChildren.has(child)) return;
   const pid = typeof child.pid === 'number' && child.pid > 0 ? child.pid : null;
   const groupAlive = USE_PROCESS_GROUP && pid !== null && isProcessGroupAlive(pid);
   if ((child.exitCode !== null || child.signalCode !== null) && !groupAlive) return;
-  killedChildren.add(child);
+  killedChildren.set(child, null);
   if (!signalProcessTree(child, 'SIGTERM')) return;
   const timer = setTimeout(() => {
+    killedChildren.set(child, null);
     const stillAlive = USE_PROCESS_GROUP && pid !== null
       ? isProcessGroupAlive(pid)
       : child.exitCode === null && child.signalCode === null;
     if (stillAlive) signalProcessTree(child, 'SIGKILL');
   }, KILL_GRACE_MS);
+  killedChildren.set(child, timer);
   const maybeClear = (): void => {
     if (!(USE_PROCESS_GROUP && pid !== null && isProcessGroupAlive(pid))) {
-      clearTimeout(timer);
+      clearKillTimer(child);
     }
   };
   child.once('close', maybeClear);
@@ -329,12 +339,16 @@ async function waitForProcessGroupExit(child: ChildProcess, maxWaitMs: number): 
   while (isProcessGroupAlive(pid) && Date.now() < deadline) {
     if (!sentKill && Date.now() >= killAt) {
       sentKill = true;
+      clearKillTimer(child);
       signalProcessTree(child, 'SIGKILL');
     }
     await new Promise<void>((resolve) => setTimeout(resolve, 25));
   }
   if (!sentKill && isProcessGroupAlive(pid)) {
+    clearKillTimer(child);
     signalProcessTree(child, 'SIGKILL');
+  } else {
+    clearKillTimer(child);
   }
 }
 
