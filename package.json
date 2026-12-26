@@ -2,17 +2,54 @@
   "name": "codysseus",
   "version": "0.1.0",
   "private": true,
-  "description": "Offline catalog preview and evidence-bound model ranking CLI",
+  "description": "Offline catalog preview, evidence-bound model ranking, and reversible desktop routing CLI for Devin ACP and OpenCode Desktop",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=24"
   },
+  "bin": {
+    "codysseus": "bin/codysseus.mjs"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts",
+    "./rank": "./src/rank.ts",
+    "./setup": "./src/setup.ts",
+    "./team": "./src/team.ts",
+    "./doctor": "./src/doctor.ts"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "adapters/",
+    "examples/",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Colorado-Startups/codysseus.git"
+  },
+  "homepage": "https://github.com/Colorado-Startups/codysseus#readme",
+  "bugs": {
+    "url": "https://github.com/Colorado-Startups/codysseus/issues"
+  },
+  "keywords": [
+    "codysseus",
+    "opencode",
+    "devin",
+    "acp",
+    "model-ranking",
+    "catalog",
+    "offline-cli",
+    "zero-dependency"
+  ],
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
-    "demo": "node src/cli.ts --demo",
-    "rank:demo": "node src/cli.ts rank --demo"
+    "demo": "node bin/codysseus.mjs --demo",
+    "rank:demo": "node bin/codysseus.mjs rank --demo"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
