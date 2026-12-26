@@ -21,6 +21,18 @@ import { join, parse, sep } from 'node:path';
 import { INVENTORY_GROUPS } from '../adapters/public.ts';
 import type { Group } from './types.ts';
 
+export type KeyInspection = {
+  exists: boolean;
+  expectedExists: boolean;
+  matches: boolean;
+};
+
+export type TransactionInspection<K extends string> = {
+  hasReceipt: boolean;
+  undo: boolean;
+  keys: Record<K, KeyInspection>;
+};
+
 export type Documents<K extends string = Group> = Record<K, string>;
 export type Review<K extends string = Group> = {
   digest: string;
@@ -666,7 +678,30 @@ function transactions<K extends string>(
     return { hasReceipt: snap.receipt !== null };
   }
 
-  return { preview, apply, rollback, inspect: inspectState };
+  function inspectKeys(root: string): TransactionInspection<K> {
+    const base = inspect(root);
+    const keyStates = {} as Record<K, KeyInspection>;
+    for (const key of keys) {
+      const file = readState(targetPath(base.root, key));
+      if (base.receipt === null) {
+        keyStates[key] = { exists: file.exists, expectedExists: false, matches: !file.exists };
+      } else {
+        const expected = unstore(base.receipt.baseline[key]);
+        keyStates[key] = {
+          exists: file.exists,
+          expectedExists: expected.exists,
+          matches: same(file, expected),
+        };
+      }
+    }
+    return {
+      hasReceipt: base.receipt !== null,
+      undo: base.receipt?.undo === true,
+      keys: keyStates,
+    };
+  }
+
+  return { preview, apply, rollback, inspect: inspectState, inspectKeys };
 }
 
 export const { preview, apply, rollback } = transactions(INVENTORY_GROUPS, (group) => `acp-${group}.json`);

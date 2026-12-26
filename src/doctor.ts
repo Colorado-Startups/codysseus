@@ -26,6 +26,8 @@ import {
   desktopTransaction,
   stripTrailingDirSyntax,
   TransactionError,
+  type KeyInspection,
+  type TransactionInspection,
 } from './transaction.ts';
 import { CHECKS, ROLES, type Group, type Price, type Role } from './types.ts';
 
@@ -456,49 +458,8 @@ function checkAcpDirHygiene(acpDir: string): DoctorCheck {
       }
     }
 
-    let combinedReceiptValid = false;
-    let hasCombinedReceiptEntry = false;
-    try {
-      const combinedStat = lstatSync(join(base.canonical, '.codysseus-acp.json'));
-      hasCombinedReceiptEntry = true;
-      if (combinedStat.isSymbolicLink() || !combinedStat.isFile()) {
-        issueSet.add('receipt-invalid');
-      }
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        issueSet.add('missing-or-unreadable');
-      }
-    }
-    if (hasCombinedReceiptEntry && !issueSet.has('receipt-invalid')) {
-      try {
-        combinedReceiptValid = acpProfilesTransaction.inspect(base.canonical).hasReceipt;
-      } catch (error) {
-        issueSet.add(mapTransactionIssue(error, 'unmanaged-acp-profile'));
-      }
-    }
-
+    const existingProfiles = new Set<Group>();
     for (const group of INVENTORY_GROUPS) {
-      let hasGroupReceiptEntry = false;
-      let groupReceiptValid = false;
-      try {
-        const groupStat = lstatSync(join(base.canonical, `.codysseus-acp-${group}.json`));
-        hasGroupReceiptEntry = true;
-        if (groupStat.isSymbolicLink() || !groupStat.isFile()) {
-          issueSet.add('receipt-invalid');
-        }
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-          issueSet.add('missing-or-unreadable');
-        }
-      }
-      if (hasGroupReceiptEntry && !issueSet.has('receipt-invalid')) {
-        try {
-          groupReceiptValid = acpGroupTransactions[group].inspect(base.canonical).hasReceipt;
-        } catch (error) {
-          issueSet.add(mapTransactionIssue(error, 'unmanaged-acp-profile'));
-        }
-      }
-
       const profilePath = join(base.canonical, `acp-${group}.json`);
       let stat;
       try {
@@ -520,7 +481,80 @@ function checkAcpDirHygiene(acpDir: string): DoctorCheck {
       if ((stat.mode & 0o777) !== 0o600) {
         issueSet.add('insecure-profile-mode');
       }
-      if (!combinedReceiptValid && !groupReceiptValid && !hasCombinedReceiptEntry && !hasGroupReceiptEntry) {
+      existingProfiles.add(group);
+    }
+
+    let hasCombinedReceiptEntry = false;
+    let combinedReceiptReadable = false;
+    let combinedInspection: TransactionInspection<Group> | null = null;
+    try {
+      const combinedStat = lstatSync(join(base.canonical, '.codysseus-acp.json'));
+      hasCombinedReceiptEntry = true;
+      if (combinedStat.isSymbolicLink() || !combinedStat.isFile()) {
+        issueSet.add('receipt-invalid');
+      } else {
+        combinedReceiptReadable = true;
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        issueSet.add('missing-or-unreadable');
+      }
+    }
+    if (combinedReceiptReadable) {
+      try {
+        combinedInspection = acpProfilesTransaction.inspectKeys(base.canonical);
+      } catch (error) {
+        issueSet.add(mapTransactionIssue(error, 'unmanaged-acp-profile'));
+      }
+    }
+
+    const hasGroupReceiptEntry = new Set<Group>();
+    const groupInspections: Partial<Record<Group, { undo: boolean; key: KeyInspection }>> = {};
+    for (const group of INVENTORY_GROUPS) {
+      let groupReceiptReadable = false;
+      try {
+        const groupStat = lstatSync(join(base.canonical, `.codysseus-acp-${group}.json`));
+        hasGroupReceiptEntry.add(group);
+        if (groupStat.isSymbolicLink() || !groupStat.isFile()) {
+          issueSet.add('receipt-invalid');
+        } else {
+          groupReceiptReadable = true;
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+          issueSet.add('missing-or-unreadable');
+        }
+      }
+      if (groupReceiptReadable) {
+        try {
+          const insp = acpGroupTransactions[group].inspectKeys(base.canonical);
+          const keysMap = insp.keys as Partial<Record<Group, KeyInspection>>;
+          const keyState = keysMap[group];
+          if (keyState !== undefined) {
+            groupInspections[group] = { undo: insp.undo, key: keyState };
+          }
+        } catch (error) {
+          issueSet.add(mapTransactionIssue(error, 'unmanaged-acp-profile'));
+        }
+      }
+    }
+
+    for (const group of INVENTORY_GROUPS) {
+      const combinedKey = combinedInspection?.keys[group];
+      const groupInsp = groupInspections[group];
+      const groupKey = groupInsp?.key;
+      const validatedByCombined = combinedKey !== undefined && combinedKey.exists && combinedKey.expectedExists && combinedKey.matches;
+      const validatedByGroup = groupKey !== undefined && groupKey.exists && groupKey.expectedExists && groupKey.matches;
+
+      if (combinedInspection !== null && combinedKey !== undefined && !combinedKey.matches) {
+        const supersededByGroup = !combinedInspection.undo && !combinedKey.expectedExists && combinedKey.exists && validatedByGroup;
+        if (!supersededByGroup) issueSet.add('concurrent-edit');
+      }
+      if (groupInsp !== undefined && groupKey !== undefined && !groupKey.matches) {
+        const supersededByCombined = !groupInsp.undo && !groupKey.expectedExists && groupKey.exists && validatedByCombined;
+        if (!supersededByCombined) issueSet.add('concurrent-edit');
+      }
+      if (existingProfiles.has(group) && !validatedByCombined && !validatedByGroup && !hasCombinedReceiptEntry && !hasGroupReceiptEntry.has(group)) {
         issueSet.add('unmanaged-acp-profile');
       }
     }

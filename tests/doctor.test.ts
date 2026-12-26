@@ -26,7 +26,7 @@ import {
   VERIFIED_VERSIONS,
   verifyPluginDigest,
 } from '../src/sandbox.ts';
-import { acpGroupTransactions, desktopTransaction } from '../src/transaction.ts';
+import { acpGroupTransactions, acpProfilesTransaction, desktopTransaction } from '../src/transaction.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cliPath = join(root, 'src', 'cli.ts');
@@ -489,6 +489,66 @@ test('acp-dir hygiene validates 0700 dir, overrides, stale lock, profile modes, 
     assert.equal(lock.code, 'stale-lock');
   } finally {
     acpDir.cleanup();
+  }
+
+  // Cross-mode switch: all-3 -> rollback -> single-group apply passes; edit fails.
+  const allToGroup = makeTempDir('codysseus-doctor-acp-a2g-');
+  try {
+    const allDocs = {
+      'free-private': '{}\n',
+      'free-public': '{}\n',
+      'included-private': '{}\n',
+    };
+    const rAll = acpProfilesTransaction.preview(allToGroup.path, allDocs, 'all-binding-v1');
+    const undoAll = acpProfilesTransaction.apply(allToGroup.path, allDocs, 'all-binding-v1', rAll.digest, () => {});
+    assert.ok(undoAll);
+    acpProfilesTransaction.rollback(allToGroup.path, undoAll);
+
+    const fpTx = acpGroupTransactions['free-private'];
+    const fpDoc = { 'free-private': '{"mode":"single"}\n' };
+    const rFp = fpTx.preview(allToGroup.path, fpDoc, 'fp-binding-v1');
+    fpTx.apply(allToGroup.path, fpDoc, 'fp-binding-v1', rFp.digest, () => {});
+
+    const switched = findCheck(runDoctor({ acpDir: allToGroup.path }, deps), 'acp-dir-hygiene');
+    assert.equal(switched.status, 'pass');
+    assert.equal(switched.code, 'ok');
+
+    writeFileSync(join(allToGroup.path, 'acp-free-private.json'), '{"edited":true}\n', { mode: 0o600 });
+    const edited = findCheck(runDoctor({ acpDir: allToGroup.path }, deps), 'acp-dir-hygiene');
+    assert.equal(edited.status, 'fail');
+    assert.equal(edited.code, 'concurrent-edit');
+  } finally {
+    allToGroup.cleanup();
+  }
+
+  // Cross-mode switch: single-group -> rollback -> all-3 apply passes; edit fails.
+  const groupToAll = makeTempDir('codysseus-doctor-acp-g2a-');
+  try {
+    const fpTx = acpGroupTransactions['free-private'];
+    const fpDoc = { 'free-private': '{"mode":"single"}\n' };
+    const rFp = fpTx.preview(groupToAll.path, fpDoc, 'fp-binding-v1');
+    const undoFp = fpTx.apply(groupToAll.path, fpDoc, 'fp-binding-v1', rFp.digest, () => {});
+    assert.ok(undoFp);
+    fpTx.rollback(groupToAll.path, undoFp);
+
+    const allDocs = {
+      'free-private': '{"mode":"all"}\n',
+      'free-public': '{"mode":"all"}\n',
+      'included-private': '{"mode":"all"}\n',
+    };
+    const rAll = acpProfilesTransaction.preview(groupToAll.path, allDocs, 'all-binding-v1');
+    acpProfilesTransaction.apply(groupToAll.path, allDocs, 'all-binding-v1', rAll.digest, () => {});
+
+    const switched = findCheck(runDoctor({ acpDir: groupToAll.path }, deps), 'acp-dir-hygiene');
+    assert.equal(switched.status, 'pass');
+    assert.equal(switched.code, 'ok');
+
+    writeFileSync(join(groupToAll.path, 'acp-free-public.json'), '{"edited":true}\n', { mode: 0o600 });
+    const edited = findCheck(runDoctor({ acpDir: groupToAll.path }, deps), 'acp-dir-hygiene');
+    assert.equal(edited.status, 'fail');
+    assert.equal(edited.code, 'concurrent-edit');
+  } finally {
+    groupToAll.cleanup();
   }
 });
 
