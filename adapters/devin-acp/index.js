@@ -60,14 +60,39 @@ function validTeamOptions(options) {
   return byAgent;
 }
 
+function validWorkspaces(options) {
+  if (options === null || typeof options !== 'object') return null;
+  if (options.workspaces !== undefined) {
+    if (options.workspace !== undefined) return null;
+    if (!Array.isArray(options.workspaces) || options.workspaces.length === 0) return null;
+    const allowed = new Set();
+    for (const entry of options.workspaces) {
+      if (typeof entry !== 'string' || entry.length === 0 || CONTROL_CHARS.test(entry)) return null;
+      const parts = entry.split('/');
+      if (parts.length < 2 || parts[0] !== '') return null;
+      if (parts.slice(1).some((part) => part.length === 0 || part === '.' || part === '..')) return null;
+      if (allowed.has(entry)) return null;
+      allowed.add(entry);
+    }
+    return allowed;
+  }
+  if (typeof options.workspace === 'string' && options.workspace.length > 0 && !options.workspace.includes('\0')) {
+    return new Set([options.workspace]);
+  }
+  return null;
+}
+
 export default {
   id: 'codysseus.devin-acp',
   async setup(ctx) {
     const client = ctx.options.client === undefined ? 'devin-acp' : ctx.options.client;
+    const workspaces = validWorkspaces(ctx.options);
     const base = (client === 'devin-acp' || client === 'opencode-desktop') &&
       process.env.CODYSSEUS_CLIENT === client &&
       VERIFIED_VERSIONS.includes(ctx.app.version) &&
-      ctx.location.directory === ctx.options.workspace;
+      typeof ctx.location?.directory === 'string' &&
+      workspaces !== null &&
+      workspaces.has(ctx.location.directory);
     const teamRequested = ctx.options.teamPort !== undefined;
     const team = teamRequested ? validTeamOptions(ctx.options) : null;
     const teamToken = process.env.CODYSSEUS_TEAM_TOKEN;

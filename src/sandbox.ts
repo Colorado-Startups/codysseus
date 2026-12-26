@@ -92,6 +92,7 @@ export type AcpProfilesPreview = {
   mode: 'aggregate';
   client: 'devin-acp';
   digest: string;
+  workspaces: number;
   groups: AcpProfileGroupSummary[];
   totals: {
     groups: number;
@@ -104,7 +105,7 @@ export type AcpProfilesPreview = {
 };
 export type AcpProfilesInput = {
   acpDir: string;
-  workspace: string;
+  workspaces: readonly string[];
   group?: Group;
   profiles: Profile[];
   inputs: unknown;
@@ -114,7 +115,7 @@ export type AcpProfilesInput = {
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 
-const PLUGIN_DIGEST = 'c9bb1ca171a723bb0350096dcff4aa462c34f1e06769f5744f3dbcbf8cf8f528';
+const PLUGIN_DIGEST = '8ff358298addf90d96c8caf8d52bd62c301dfae862244a1203e10c91522592b8';
 const EXAMPLE_PROVIDER = 'example-vendor';
 const EXAMPLE_PREFIX = `${EXAMPLE_PROVIDER}/`;
 const OVERRIDES = ['opencode.json', 'opencode.jsonc', '.opencode'] as const;
@@ -1112,6 +1113,15 @@ export function validateAcpWorkspaceScope(workspace: string, checkOverrides = tr
   return canonical;
 }
 
+export function validateAcpWorkspacesScope(workspaces: readonly string[], checkOverrides = true): string[] {
+  if (!Array.isArray(workspaces) || workspaces.length === 0) fail('invalid-workspace');
+  const unique = new Set<string>();
+  for (const workspace of workspaces) {
+    unique.add(validateAcpWorkspaceScope(workspace, checkOverrides));
+  }
+  return [...unique].sort();
+}
+
 function validateAcpProfiles(
   profiles: readonly Profile[],
   group?: Group,
@@ -1142,7 +1152,7 @@ function validateAcpProfiles(
 }
 
 function renderAcpProfiles(
-  workspace: string,
+  workspaces: readonly string[],
   entries: readonly { profile: Profile; providers: readonly string[] }[],
   inputs: unknown,
   full: boolean,
@@ -1170,7 +1180,7 @@ function renderAcpProfiles(
       plugins: [{
         package: plugin,
         options: {
-          workspace,
+          workspaces: [...workspaces],
           choices: profile.choices,
           client: 'devin-acp',
           group: profile.group,
@@ -1180,13 +1190,13 @@ function renderAcpProfiles(
     configs[profile.group] = config;
     documents[profile.group] = `${JSON.stringify(config, null, 2)}\n`;
   }
-  const workspaceHash = createHash('sha256').update(workspace).digest('hex');
+  const workspacesHash = createHash('sha256').update(JSON.stringify(workspaces)).digest('hex');
   return {
     documents,
     binding: JSON.stringify([
       'acp-profiles',
       entries.map((entry) => entry.profile.group),
-      workspaceHash,
+      workspacesHash,
       inputs,
       full,
       publicCleared,
@@ -1199,12 +1209,13 @@ function renderAcpProfiles(
 
 function verifyAcpInstalled(
   acpDir: string,
-  workspace: string,
+  workspaces: readonly string[],
   groups: readonly Group[],
   rendered: Rendered,
 ): void {
   validateAcpDirScope(acpDir, true);
-  validateAcpWorkspaceScope(workspace, true);
+  const verifiedWorkspaces = validateAcpWorkspacesScope(workspaces, true);
+  if (JSON.stringify(verifiedWorkspaces) !== JSON.stringify(workspaces)) fail('static-verification');
   verifyPlugin();
   for (const group of groups) {
     const target = join(acpDir, `acp-${group}.json`);
@@ -1345,7 +1356,7 @@ function acpRollbackTx(acpDir: string, digest: string, group?: Group): void {
 
 function prepareAcpProfiles(input: AcpProfilesInput): {
   canonicalAcpDir: string;
-  canonicalWorkspace: string;
+  canonicalWorkspaces: string[];
   groups: Group[];
   entries: { profile: Profile; providers: string[] }[];
   distinctProviders: number;
@@ -1353,20 +1364,20 @@ function prepareAcpProfiles(input: AcpProfilesInput): {
 } {
   verifyPlugin();
   const canonicalAcpDir = validateAcpDirScope(input.acpDir, true);
-  const canonicalWorkspace = validateAcpWorkspaceScope(input.workspace, true);
+  const canonicalWorkspaces = validateAcpWorkspacesScope(input.workspaces, true);
   const { groups, entries, distinctProviders } = validateAcpProfiles(input.profiles, input.group);
   const rendered = renderAcpProfiles(
-    canonicalWorkspace,
+    canonicalWorkspaces,
     entries,
     input.inputs,
     input.full,
     input.publicCleared,
   );
-  return { canonicalAcpDir, canonicalWorkspace, groups, entries, distinctProviders, rendered };
+  return { canonicalAcpDir, canonicalWorkspaces, groups, entries, distinctProviders, rendered };
 }
 
 export function previewAcpProfiles(input: AcpProfilesInput): AcpProfilesPreview {
-  const { canonicalAcpDir, entries, distinctProviders, rendered } = prepareAcpProfiles(input);
+  const { canonicalAcpDir, canonicalWorkspaces, entries, distinctProviders, rendered } = prepareAcpProfiles(input);
   const review = acpPreviewTx(canonicalAcpDir, rendered, input.group);
   const groupSummaries: AcpProfileGroupSummary[] = entries.map(({ profile, providers }) => ({
     group: profile.group,
@@ -1379,6 +1390,7 @@ export function previewAcpProfiles(input: AcpProfilesInput): AcpProfilesPreview 
     mode: 'aggregate',
     client: 'devin-acp',
     digest: review.digest,
+    workspaces: canonicalWorkspaces.length,
     groups: groupSummaries,
     totals: {
       groups: groupSummaries.length,
@@ -1396,13 +1408,13 @@ export function previewAcpProfiles(input: AcpProfilesInput): AcpProfilesPreview 
 }
 
 export function applyAcpProfiles(input: AcpProfilesInput & { digest: string }): SandboxApplyResult {
-  const { canonicalAcpDir, canonicalWorkspace, groups, rendered } = prepareAcpProfiles(input);
+  const { canonicalAcpDir, canonicalWorkspaces, groups, rendered } = prepareAcpProfiles(input);
   const undo = acpApplyTx(
     canonicalAcpDir,
     rendered,
     input.digest,
     () => {
-      verifyAcpInstalled(canonicalAcpDir, canonicalWorkspace, groups, rendered);
+      verifyAcpInstalled(canonicalAcpDir, canonicalWorkspaces, groups, rendered);
     },
     input.group,
   );

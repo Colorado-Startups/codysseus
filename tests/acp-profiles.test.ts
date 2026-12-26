@@ -16,7 +16,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { CHECKS, type Group } from '../src/types.ts';
 
@@ -174,6 +174,7 @@ type PreviewPayload = {
   mode: string;
   client: string;
   digest: string;
+  workspaces: number;
   groups: { group: Group; choices: number; providers: number; hasDefault: boolean; blockers: string[] }[];
   totals: { groups: number; choices: number; providers: number; defaults: number; blocked: number };
   changes: { group: Group; action: string; changedFields: number }[];
@@ -217,6 +218,7 @@ test('all-3 ACP profiles preview, apply, statically verify, re-preview unchanged
     const preview = JSON.parse(previewRes.stdout) as PreviewPayload;
     assert.equal(preview.mode, 'aggregate');
     assert.equal(preview.client, 'devin-acp');
+    assert.equal(preview.workspaces, 1);
     assert.match(preview.digest, /^[0-9a-f]{64}$/);
     assert.deepEqual(preview.totals, { groups: 3, choices: 3, providers: 3, defaults: 3, blocked: 0 });
     assert.deepEqual(preview.changes.map((c) => [c.group, c.action]), [
@@ -249,7 +251,7 @@ test('all-3 ACP profiles preview, apply, statically verify, re-preview unchanged
         model: string;
         default_agent: string;
         policies: { action: string; resource: string; effect: string }[];
-        plugins: { package: string; options: { workspace: string; client: string; group: Group; choices: unknown[] } }[];
+        plugins: { package: string; options: { workspace?: string; workspaces: string[]; client: string; group: Group; choices: unknown[] } }[];
       };
       assert.equal(doc.update, 'disable');
       assert.equal(doc.default_agent, 'build');
@@ -264,7 +266,8 @@ test('all-3 ACP profiles preview, apply, statically verify, re-preview unchanged
       assert.equal(doc.plugins.length, 1);
       assert.equal(doc.plugins[0].options.client, 'devin-acp');
       assert.equal(doc.plugins[0].options.group, group);
-      assert.equal(doc.plugins[0].options.workspace, canonicalWs);
+      assert.equal('workspace' in doc.plugins[0].options, false);
+      assert.deepEqual(doc.plugins[0].options.workspaces, [canonicalWs]);
       const installedDigest = createHash('sha256')
         .update(readFileSync(join(doc.plugins[0].package, 'index.js')))
         .digest('hex');
@@ -614,9 +617,17 @@ test('CLI argument matrix rejects conflicting or invalid --acp-dir and --group f
       ['setup', 'preview', '--acp-dir', acpDir.path, '--workspace', workspace.path, '--group', 'bad-group', '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
       ['setup', 'preview', '--acp-dir', acpDir.path, '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
       ['setup', 'rollback', '--acp-dir', acpDir.path, '--workspace', workspace.path, '--digest', '0'.repeat(64)],
+      ['setup', 'rollback', '--acp-dir', acpDir.path, '--workspace', workspace.path, '--workspace', acpDir.path, '--digest', '0'.repeat(64)],
       ['setup', 'preview', '--acp-dir', acpDir.path, '--workspace', workspace.path, '--digest', '0'.repeat(64)],
       ['setup', 'apply', '--acp-dir', acpDir.path, '--workspace', workspace.path, '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
       ['setup', 'rollback', '--acp-dir', acpDir.path, '--digest', 'not-a-digest'],
+      ['setup', 'preview', '--desktop', 'included-private', '--workspace', workspace.path, '--workspace', acpDir.path, '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
+      ['setup', 'preview', '--desktop', 'included-private', '--workspace', workspace.path, '--workspace', workspace.path, '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
+      ['setup', 'apply', '--desktop', 'included-private', '--workspace', workspace.path, '--workspace', acpDir.path, '--digest', '0'.repeat(64), '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
+      ['setup', 'rollback', '--desktop', 'included-private', '--workspace', workspace.path, '--workspace', workspace.path, '--digest', '0'.repeat(64)],
+      ['setup', 'preview', '--desktop', 'included-private', '--workspace', workspace.path, '--workspace', acpDir.path, '--team', '--roster', 'r.json', '--port', '49152', '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
+      ['setup', 'apply', '--desktop', 'included-private', '--workspace', workspace.path, '--workspace', acpDir.path, '--team', '--roster', 'r.json', '--port', '49152', '--digest', '0'.repeat(64), '--catalog', 'a', '--inventory', 'b', '--prices', 'c'],
+      ['setup', 'rollback', '--desktop', 'included-private', '--workspace', workspace.path, '--workspace', acpDir.path, '--team', '--digest', '0'.repeat(64)],
     ];
     for (const args of conflicts) {
       const res = cli(args);
@@ -652,6 +663,263 @@ test('validateWorkspaceScope preserves non-NUL control-char workspace rollback c
   } finally {
     fixtures.cleanup();
     acpDir.cleanup();
+    tabParent.cleanup();
+  }
+});
+
+test('multi-workspace allowlist deduplicates, sorts canonically, binds digest, enforces runtime scope, and rolls back', async () => {
+  const fixtures = makeTempDir('codysseus-acp-fix-');
+  const acpDir = makeTempDir('codysseus-acp-dir-');
+  const wsA = makeTempDir('codysseus-acp-wsa-');
+  const wsB = makeTempDir('codysseus-acp-wsb-');
+  const wsC = makeTempDir('codysseus-acp-wsc-');
+  const wsUnlisted = makeTempDir('codysseus-acp-wsu-');
+  const wsChild = join(wsA.path, 'sub');
+  mkdirSync(wsChild, { mode: 0o700 });
+  try {
+    const { flags } = writeFixtures(fixtures.path, ALL_THREE);
+    const canaries = [
+      'canary-vendor-a',
+      'canary-vendor-b',
+      'canary-vendor-c',
+      'private-model-1',
+      'public-model-1',
+      'included-model-1',
+      'CanaryLabel',
+      fixtures.path,
+      acpDir.path,
+      wsA.path,
+      wsB.path,
+      wsC.path,
+    ];
+    const orderOne = [
+      '--acp-dir', acpDir.path,
+      '--workspace', wsB.path,
+      '--workspace', `${wsA.path}/`,
+      '--workspace', wsA.path,
+      ...flags,
+      '--group', 'included-private',
+    ];
+    const orderTwo = [
+      '--acp-dir', acpDir.path,
+      '--workspace', wsA.path,
+      '--workspace', wsB.path,
+      ...flags,
+      '--group', 'included-private',
+    ];
+
+    const prev1Res = cli(['setup', 'preview', ...orderOne, '--json']);
+    assert.equal(prev1Res.status, 0, prev1Res.stderr);
+    assertNoLeaks(prev1Res.stdout + prev1Res.stderr, canaries);
+    const prev1 = JSON.parse(prev1Res.stdout) as PreviewPayload;
+    assert.equal(prev1.workspaces, 2);
+
+    const prev2Res = cli(['setup', 'preview', ...orderTwo, '--json']);
+    assert.equal(prev2Res.status, 0, prev2Res.stderr);
+    const prev2 = JSON.parse(prev2Res.stdout) as PreviewPayload;
+    assert.equal(prev2.workspaces, 2);
+    assert.equal(prev2.digest, prev1.digest);
+
+    const prevText = cli(['setup', 'preview', ...orderOne]);
+    assert.equal(prevText.status, 0, prevText.stderr);
+    assertNoLeaks(prevText.stdout + prevText.stderr, canaries);
+    assert.match(prevText.stdout, /workspaces\s*\|\s*2/);
+
+    // Changing allowlist invalidates the preview digest.
+    const expandedArgs = [...orderTwo, '--workspace', wsC.path];
+    const wrongAllowlistApply = cli(['setup', 'apply', ...expandedArgs, '--digest', prev1.digest]);
+    assert.equal(wrongAllowlistApply.status, 1);
+    assert.equal(wrongAllowlistApply.stderr.trim(), 'error: transaction digest-mismatch');
+
+    const shrunkArgs = [
+      '--acp-dir', acpDir.path,
+      '--workspace', wsA.path,
+      ...flags,
+      '--group', 'included-private',
+    ];
+    const shrunkApply = cli(['setup', 'apply', ...shrunkArgs, '--digest', prev1.digest]);
+    assert.equal(shrunkApply.status, 1);
+    assert.equal(shrunkApply.stderr.trim(), 'error: transaction digest-mismatch');
+
+    const applyRes = cli(['setup', 'apply', ...orderOne, '--digest', prev1.digest, '--json']);
+    assert.equal(applyRes.status, 0, applyRes.stderr);
+    assertNoLeaks(applyRes.stdout + applyRes.stderr, canaries);
+    assert.deepEqual(JSON.parse(applyRes.stdout), { digest: prev1.digest, verified: true });
+
+    const target = join(acpDir.path, 'acp-included-private.json');
+    const doc = JSON.parse(readFileSync(target, 'utf8')) as {
+      plugins: {
+        package: string;
+        options: {
+          workspace?: string;
+          workspaces: string[];
+          client: string;
+          choices: { id: string; effort: string }[];
+        };
+      }[];
+    };
+    const expectedWs = [realpathSync(wsA.path), realpathSync(wsB.path)].sort();
+    assert.equal('workspace' in doc.plugins[0].options, false);
+    assert.deepEqual(doc.plugins[0].options.workspaces, expectedWs);
+
+    // Runtime plugin check with the actual installed options.
+    const plugin = (await import(pathToFileURL(join(doc.plugins[0].package, 'index.js')).href)).default as {
+      setup: (ctx: {
+        app: { version: string };
+        location: { directory: string };
+        options: typeof doc.plugins[0]['options'];
+        model: { transform: (edit: (editor: { list: () => { providerID: string; id: string }[]; remove: (p: string, id: string) => void }) => void) => void };
+        session: { hook: (name: string, handler: (event: { kind: string; agent: string; model: { providerID: string; id: string; variant?: string }; headers: Record<string, string> }) => void) => void };
+      }) => Promise<void>;
+    };
+    const choice = doc.plugins[0].options.choices[0];
+    const [choiceProvider, ...choiceRest] = choice.id.split('/');
+    const choiceId = choiceRest.join('/');
+
+    async function invokePlugin(directory: string) {
+      const removed: string[] = [];
+      let handler: ((event: { kind: string; agent: string; model: { providerID: string; id: string; variant?: string }; headers: Record<string, string> }) => void) | undefined;
+      const prior = process.env.CODYSSEUS_CLIENT;
+      process.env.CODYSSEUS_CLIENT = 'devin-acp';
+      try {
+        await plugin.setup({
+          app: { version: '2.6.7' },
+          location: { directory },
+          options: doc.plugins[0].options,
+          model: {
+            transform(edit) {
+              edit({
+                list: () => [{ providerID: choiceProvider, id: choiceId }, { providerID: 'other', id: 'x' }],
+                remove: (p, id) => removed.push(`${p}/${id}`),
+              });
+            },
+          },
+          session: {
+            hook(_name, fn) {
+              handler = fn;
+            },
+          },
+        });
+      } finally {
+        if (prior === undefined) delete process.env.CODYSSEUS_CLIENT;
+        else process.env.CODYSSEUS_CLIENT = prior;
+      }
+      assert.ok(handler);
+      const event = {
+        kind: 'primary',
+        agent: 'build',
+        model: { providerID: choiceProvider, id: choiceId, variant: choice.effort },
+        headers: {} as Record<string, string>,
+      };
+      return { removed, call: () => handler!(event), event };
+    }
+
+    for (const allowedDir of expectedWs) {
+      const run = await invokePlugin(allowedDir);
+      assert.deepEqual(run.removed, ['other/x']);
+      run.call();
+      assert.equal(run.event.headers['x-codysseus-agent'], 'build');
+    }
+
+    for (const deniedDir of [realpathSync(wsUnlisted.path), realpathSync(wsChild), `${expectedWs[0]}/`, realpathSync(join(expectedWs[0], '..'))]) {
+      const run = await invokePlugin(deniedDir);
+      assert.deepEqual(run.removed, [choice.id, 'other/x']);
+      assert.throws(() => run.call(), /Blocked by ACP profile/, deniedDir);
+    }
+
+    // Re-apply with expanded allowlist and rollback cleanly.
+    const expandedPrev = JSON.parse(cli(['setup', 'preview', ...expandedArgs, '--json']).stdout) as PreviewPayload;
+    assert.equal(expandedPrev.workspaces, 3);
+    const expandedApply = cli(['setup', 'apply', ...expandedArgs, '--digest', expandedPrev.digest, '--json']);
+    assert.equal(expandedApply.status, 0, expandedApply.stderr);
+    const undoDigest = (JSON.parse(expandedApply.stdout) as { digest: string }).digest;
+    const expandedDoc = JSON.parse(readFileSync(target, 'utf8')) as typeof doc;
+    assert.deepEqual(
+      expandedDoc.plugins[0].options.workspaces,
+      [realpathSync(wsA.path), realpathSync(wsB.path), realpathSync(wsC.path)].sort(),
+    );
+
+    const rbExpanded = cli(['setup', 'rollback', '--acp-dir', acpDir.path, '--group', 'included-private', '--digest', undoDigest, '--json']);
+    assert.equal(rbExpanded.status, 0, rbExpanded.stderr);
+    assert.deepEqual(JSON.parse(rbExpanded.stdout), { restored: true });
+    assert.deepEqual((JSON.parse(readFileSync(target, 'utf8')) as typeof doc).plugins[0].options.workspaces, expectedWs);
+
+    // One-step undo: rolling back a superseded digest fails closed.
+    const rbSuperseded = cli(['setup', 'rollback', '--acp-dir', acpDir.path, '--group', 'included-private', '--digest', prev1.digest, '--json']);
+    assert.equal(rbSuperseded.status, 1);
+    assert.equal(rbSuperseded.stderr.trim(), 'error: transaction digest-mismatch');
+    assert.deepEqual((JSON.parse(readFileSync(target, 'utf8')) as typeof doc).plugins[0].options.workspaces, expectedWs);
+  } finally {
+    fixtures.cleanup();
+    acpDir.cleanup();
+    wsA.cleanup();
+    wsB.cleanup();
+    wsC.cleanup();
+    wsUnlisted.cleanup();
+  }
+});
+
+test('multi-workspace validation fails closed if any entry is symlinked, loose, global, overridden, or has control chars', () => {
+  const fixtures = makeTempDir('codysseus-acp-fix-');
+  const acpDir = makeTempDir('codysseus-acp-dir-');
+  const validWs = makeTempDir('codysseus-acp-ws-');
+  const looseWs = makeTempDir('codysseus-acp-loose-', 0o755);
+  const fakeHome = makeTempDir('codysseus-acp-home-');
+  const overrideWs = makeTempDir('codysseus-acp-ovr-');
+  const tabParent = makeTempDir('codysseus-acp-tab-');
+  const tabWs = join(tabParent.path, 'ws\ttab');
+  mkdirSync(tabWs, { mode: 0o700 });
+  chmodSync(tabWs, 0o700);
+  try {
+    const { flags } = writeFixtures(fixtures.path, ALL_THREE);
+    const linkWs = join(fixtures.path, 'ws-link');
+    symlinkSync(validWs.path, linkWs, 'dir');
+
+    const globalBad = join(fakeHome.path, '.devin');
+    mkdirSync(globalBad, { recursive: true, mode: 0o700 });
+    chmodSync(globalBad, 0o700);
+
+    const cases: [string, string][] = [
+      [linkWs, 'error: sandbox invalid-workspace'],
+      [looseWs.path, 'error: sandbox invalid-workspace'],
+      [globalBad, 'error: sandbox global-settings-forbidden'],
+      [tabWs, 'error: sandbox invalid-workspace'],
+    ];
+    for (const [badWs, expectedErr] of cases) {
+      const res = cli(
+        ['setup', 'preview', '--acp-dir', acpDir.path, '--workspace', validWs.path, '--workspace', badWs, ...flags, '--group', 'included-private'],
+        { HOME: fakeHome.path },
+      );
+      assert.equal(res.status, 1, badWs);
+      assert.equal(res.stderr.trim(), expectedErr, badWs);
+    }
+
+    for (const name of ['opencode.json', 'opencode.jsonc']) {
+      const target = join(overrideWs.path, name);
+      writeFileSync(target, '{}');
+      const res = cli(
+        ['setup', 'preview', '--acp-dir', acpDir.path, '--workspace', validWs.path, '--workspace', overrideWs.path, ...flags, '--group', 'included-private'],
+        { HOME: fakeHome.path },
+      );
+      assert.equal(res.status, 1, name);
+      assert.equal(res.stderr.trim(), 'error: sandbox override-conflict', name);
+      rmSync(target, { force: true });
+    }
+    const dotDir = join(overrideWs.path, '.opencode');
+    mkdirSync(dotDir, { mode: 0o700 });
+    const dotRes = cli(
+      ['setup', 'preview', '--acp-dir', acpDir.path, '--workspace', validWs.path, '--workspace', overrideWs.path, ...flags, '--group', 'included-private'],
+      { HOME: fakeHome.path },
+    );
+    assert.equal(dotRes.status, 1);
+    assert.equal(dotRes.stderr.trim(), 'error: sandbox override-conflict');
+  } finally {
+    fixtures.cleanup();
+    acpDir.cleanup();
+    validWs.cleanup();
+    looseWs.cleanup();
+    fakeHome.cleanup();
+    overrideWs.cleanup();
     tabParent.cleanup();
   }
 });

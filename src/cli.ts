@@ -21,7 +21,7 @@ import {
   rollbackWorkspace,
   SandboxError,
   validateAcpDirScope,
-  validateAcpWorkspaceScope,
+  validateAcpWorkspacesScope,
   validateWorkspaceScope,
   type AcpProfilesPreview,
   type SandboxApplyResult,
@@ -375,7 +375,7 @@ type SetupCliOptions = {
   roster?: string;
   client?: string;
   sandbox?: string;
-  workspace?: string;
+  workspaces: string[];
   port?: string;
   digest?: string;
   desktop?: string;
@@ -392,6 +392,7 @@ function parseSetupCliArgs(args: readonly string[]): SetupCliOptions {
     publicCleared: false,
     full: false,
     team: false,
+    workspaces: [],
   };
   const seen = new Set<string>();
 
@@ -414,7 +415,8 @@ function parseSetupCliArgs(args: readonly string[]): SetupCliOptions {
       continue;
     }
 
-    if (!SETUP_STRING_FLAGS.has(flag) || seen.has(flag)) usageFail();
+    if (!SETUP_STRING_FLAGS.has(flag)) usageFail();
+    if (flag !== 'workspace' && seen.has(flag)) usageFail();
     seen.add(flag);
     let value: string;
     if (inlineValue !== undefined) {
@@ -436,7 +438,7 @@ function parseSetupCliArgs(args: readonly string[]): SetupCliOptions {
     if (flag === 'roster') options.roster = value;
     if (flag === 'client') options.client = value;
     if (flag === 'sandbox') options.sandbox = value;
-    if (flag === 'workspace') options.workspace = value;
+    if (flag === 'workspace') options.workspaces.push(value);
     if (flag === 'port') options.port = value;
     if (flag === 'digest') options.digest = value;
     if (flag === 'desktop') options.desktop = value;
@@ -458,8 +460,8 @@ Usage:
   node src/cli.ts setup preview --desktop GROUP --workspace DIR --team --roster FILE --port N [--client CLIENT] --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--json]
   node src/cli.ts setup apply --desktop GROUP --workspace DIR --team --roster FILE --port N [--client CLIENT] --digest HEX --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--json]
   node src/cli.ts setup rollback --desktop GROUP --workspace DIR --team [--client CLIENT] --digest HEX [--json]
-  node src/cli.ts setup preview --acp-dir DIR --workspace DIR [--group GROUP] --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--full] [--json]
-  node src/cli.ts setup apply --acp-dir DIR --workspace DIR [--group GROUP] --digest HEX --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--full] [--json]
+  node src/cli.ts setup preview --acp-dir DIR --workspace DIR [--workspace DIR ...] [--group GROUP] --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--full] [--json]
+  node src/cli.ts setup apply --acp-dir DIR --workspace DIR [--workspace DIR ...] [--group GROUP] --digest HEX --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--full] [--json]
   node src/cli.ts setup rollback --acp-dir DIR [--group GROUP] --digest HEX [--json]
 
 Output:
@@ -469,7 +471,7 @@ Output:
 Desktop GROUP and ACP --group are one of free-private, free-public, or included-private.
 Team CLIENT is opencode-desktop (default) or devin-acp.
 Real-input --workspace is project-scoped only (global OpenCode settings directories are always rejected) and aggregate-only.
-Real-input --acp-dir writes acp-*.json profiles with least-privilege policies, mode 0600, no providers block, and client devin-acp; global OpenCode, Devin, and Windsurf directories are always rejected.
+Real-input --acp-dir accepts repeatable --workspace DIR (exact canonical allowlist, no globs or parent/child matches; single-workspace --desktop rejects repeats) and writes acp-*.json profiles with least-privilege policies, mode 0600, no providers block, and client devin-acp; global OpenCode, Devin, and Windsurf directories are always rejected.
 Activation is fail-closed: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT matching CLIENT or all models are removed and requests blocked.
 
 The preview is offline. It never writes provider configuration, verifies access, activates a model, or treats observation as entitlement.`;
@@ -661,6 +663,7 @@ function renderAcpProfilesText(
   const rows: string[][] = [['client', 'devin-acp'], ['scope', group ?? 'all']];
   if ('mode' in value) {
     rows.push(['digest', value.digest]);
+    rows.push(['workspaces', String(value.workspaces)]);
     rows.push(['groups', String(value.totals.groups)]);
     rows.push(['choices', String(value.totals.choices)]);
     rows.push(['providers', String(value.totals.providers)]);
@@ -705,7 +708,7 @@ function runSetup(args: readonly string[]): number {
     const hasFileInput = fileValues.some((value) => value !== undefined);
     const hasSandbox = options.sandbox !== undefined;
     const hasAcpDir = options.acpDir !== undefined;
-    const hasWorkspace = options.workspace !== undefined;
+    const hasWorkspace = options.workspaces.length > 0;
     if (hasAcpDir) {
       if (
         options.demo ||
@@ -729,7 +732,7 @@ function runSetup(args: readonly string[]): number {
         return 0;
       }
       if (
-        options.workspace === undefined ||
+        options.workspaces.length === 0 ||
         options.catalog === undefined ||
         options.inventory === undefined ||
         options.prices === undefined
@@ -737,7 +740,7 @@ function runSetup(args: readonly string[]): number {
         throw new UsageError();
       }
       validateAcpDirScope(options.acpDir ?? '', true);
-      validateAcpWorkspaceScope(options.workspace, true);
+      validateAcpWorkspacesScope(options.workspaces, true);
       const inputs = {
         catalog: readJson(options.catalog),
         inventory: readJson(options.inventory),
@@ -751,7 +754,7 @@ function runSetup(args: readonly string[]): number {
       });
       const acpInput = {
         acpDir: options.acpDir ?? '',
-        workspace: options.workspace,
+        workspaces: options.workspaces,
         group,
         profiles,
         inputs,
@@ -768,7 +771,8 @@ function runSetup(args: readonly string[]): number {
 
     if (options.group !== undefined) throw new UsageError();
     if (hasWorkspace) {
-      if (options.demo || hasSandbox) throw new UsageError();
+      if (options.demo || hasSandbox || options.workspaces.length !== 1) throw new UsageError();
+      const workspace = options.workspaces[0];
       const desktop = setupDesktop(options.desktop);
       if (desktop === undefined) throw new UsageError();
       if (action === 'preview' && options.digest !== undefined) usageFail('digest-forbidden');
@@ -780,7 +784,7 @@ function runSetup(args: readonly string[]): number {
           if (hasFileInput || options.roster !== undefined || options.port !== undefined || options.publicCleared || options.full) {
             throw new UsageError();
           }
-          const result = rollbackTeamWorkspace(options.workspace ?? '', desktop, client, digest ?? '');
+          const result = rollbackTeamWorkspace(workspace, desktop, client, digest ?? '');
           if (options.json) console.log(JSON.stringify(result, null, 2));
           else console.log(renderTeamWorkspaceText(action, result, desktop, client));
           return 0;
@@ -795,7 +799,7 @@ function runSetup(args: readonly string[]): number {
           throw new UsageError();
         }
         const port = setupPort(options.port);
-        validateWorkspaceScope(options.workspace ?? '', true);
+        validateWorkspaceScope(workspace, true);
         const inputs = {
           catalog: readJson(options.catalog),
           inventory: readJson(options.inventory),
@@ -808,7 +812,7 @@ function runSetup(args: readonly string[]): number {
           publicCleared: options.publicCleared,
         });
         const teamInput = {
-          workspace: options.workspace ?? '',
+          workspace,
           desktop,
           client,
           port,
@@ -830,7 +834,7 @@ function runSetup(args: readonly string[]): number {
       }
       if (action === 'rollback') {
         if (hasFileInput || options.publicCleared || options.full) throw new UsageError();
-        const result = rollbackWorkspace(options.workspace ?? '', desktop, digest ?? '');
+        const result = rollbackWorkspace(workspace, desktop, digest ?? '');
         if (options.json) console.log(JSON.stringify(result, null, 2));
         else console.log(renderWorkspaceText(action, result, desktop));
         return 0;
@@ -838,7 +842,7 @@ function runSetup(args: readonly string[]): number {
       if (options.catalog === undefined || options.inventory === undefined || options.prices === undefined) {
         throw new UsageError();
       }
-      validateWorkspaceScope(options.workspace ?? '', true);
+      validateWorkspaceScope(workspace, true);
       const inputs = {
         catalog: readJson(options.catalog),
         inventory: readJson(options.inventory),
@@ -851,7 +855,7 @@ function runSetup(args: readonly string[]): number {
         full: options.full,
       });
       const workspaceInput = {
-        workspace: options.workspace ?? '',
+        workspace,
         desktop,
         profiles,
         inputs,

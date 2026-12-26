@@ -192,7 +192,7 @@ type PluginEvent = {
 type PluginContext = {
   app: { version: string };
   location: { directory: string };
-  options: { workspace: string; choices: { id: string; effort: string }[]; client?: string };
+  options: { workspace?: string; workspaces?: unknown; choices: { id: string; effort: string }[]; client?: string };
   model: { transform: (edit: (editor: unknown) => void) => Promise<void> | void };
   session: { hook: (name: string, handler: (event: PluginEvent) => void) => Promise<void> | void };
 };
@@ -201,8 +201,17 @@ type Plugin = { setup: (ctx: PluginContext) => Promise<void> };
 
 const plugin = (await import(pathToFileURL(join(root, 'adapters', 'devin-acp', 'index.js')).href)).default as Plugin;
 
-async function pluginHarness(options: { workspace?: string; location?: string; client?: string; optionClient?: string; version?: string } = {}) {
-  const workspace = options.workspace ?? join(root, 'sandbox-workspace');
+async function pluginHarness(options: {
+  workspace?: string;
+  includeWorkspace?: boolean;
+  workspaces?: unknown;
+  location?: string;
+  client?: string;
+  optionClient?: string;
+  version?: string;
+} = {}) {
+  const defaultWorkspace = join(root, 'sandbox-workspace');
+  const workspace = options.workspace ?? defaultWorkspace;
   const location = options.location ?? workspace;
   const choices = [
     { id: 'example-vendor/model-a', effort: 'medium' },
@@ -221,6 +230,16 @@ async function pluginHarness(options: { workspace?: string; location?: string; c
       removed.push(`${providerID}/${id}`);
     },
   };
+  const pluginOptions: PluginContext['options'] = {
+    choices,
+    ...(options.optionClient === undefined ? {} : { client: options.optionClient }),
+  };
+  if (options.workspaces !== undefined) {
+    pluginOptions.workspaces = options.workspaces;
+    if (options.includeWorkspace) pluginOptions.workspace = workspace;
+  } else if (options.includeWorkspace !== false) {
+    pluginOptions.workspace = workspace;
+  }
   const priorClient = process.env.CODYSSEUS_CLIENT;
   if (options.client === undefined) process.env.CODYSSEUS_CLIENT = 'devin-acp';
   else process.env.CODYSSEUS_CLIENT = options.client;
@@ -228,7 +247,7 @@ async function pluginHarness(options: { workspace?: string; location?: string; c
     await plugin.setup({
       app: { version: options.version ?? '2.6.3' },
       location: { directory: location },
-      options: { workspace, choices, ...(options.optionClient === undefined ? {} : { client: options.optionClient }) },
+      options: pluginOptions,
       model: {
         transform(edit) {
           edit(editor);
@@ -347,5 +366,70 @@ test('sandbox root validation rejects symlinked roots including trailing slash a
   } finally {
     rmSync(linkPath, { force: true });
     realBox.cleanup();
+  }
+});
+
+test('plugin supports options.workspaces allowlist with exact match and fails closed on invalid shapes', async () => {
+  const allowedA = '/tmp/codysseus-allow-a';
+  const allowedB = '/tmp/codysseus-allow-b';
+
+  for (const version of ['2.6.3', '2.6.6', '2.6.7']) {
+    for (const client of ['devin-acp', 'opencode-desktop']) {
+      for (const location of [allowedA, allowedB]) {
+        const harness = await pluginHarness({
+          workspaces: [allowedA, allowedB],
+          location,
+          client,
+          optionClient: client,
+          version,
+        });
+        assert.deepEqual(harness.removed, ['other-vendor/model-x']);
+        for (const agent of ['build', 'plan']) {
+          const event = request({ agent });
+          harness.handler(event);
+          assert.equal(event.headers['x-codysseus-kind'], 'primary');
+          assert.equal(event.headers['x-codysseus-agent'], agent);
+        }
+      }
+    }
+  }
+
+  for (const deniedLocation of [
+    '/tmp/codysseus-allow-c',
+    '/tmp/codysseus-allow-a/child',
+    '/tmp',
+    `${allowedA}/`,
+  ]) {
+    const denied = await pluginHarness({
+      workspaces: [allowedA, allowedB],
+      location: deniedLocation,
+    });
+    assert.deepEqual(denied.removed, ['example-vendor/model-a', 'other-vendor/model-x']);
+    assert.throws(() => denied.handler(request()), /Blocked by ACP profile/, deniedLocation);
+  }
+
+  const invalidCases: { name: string; opts: Parameters<typeof pluginHarness>[0] }[] = [
+    { name: 'empty array', opts: { workspaces: [], location: allowedA } },
+    { name: 'string instead of array', opts: { workspaces: allowedA, location: allowedA } },
+    { name: 'null', opts: { workspaces: null, location: allowedA } },
+    { name: 'object', opts: { workspaces: { 0: allowedA }, location: allowedA } },
+    { name: 'duplicate entries', opts: { workspaces: [allowedA, allowedA], location: allowedA } },
+    { name: 'tab control char', opts: { workspaces: [`${allowedA}\t`], location: `${allowedA}\t` } },
+    { name: 'newline control char', opts: { workspaces: [`${allowedA}\n`], location: `${allowedA}\n` } },
+    { name: 'nul control char', opts: { workspaces: [`${allowedA}\0`], location: `${allowedA}\0` } },
+    { name: 'non-string entry', opts: { workspaces: [allowedA, 123], location: allowedA } },
+    { name: 'empty string entry', opts: { workspaces: [''], location: '' } },
+    { name: 'relative path', opts: { workspaces: ['relative/dir'], location: 'relative/dir' } },
+    { name: 'root path', opts: { workspaces: ['/'], location: '/' } },
+    { name: 'trailing slash', opts: { workspaces: [`${allowedA}/`], location: `${allowedA}/` } },
+    { name: 'dot segment', opts: { workspaces: ['/tmp/./a'], location: '/tmp/./a' } },
+    { name: 'parent segment', opts: { workspaces: ['/tmp/../tmp/a'], location: '/tmp/../tmp/a' } },
+    { name: 'both workspace and workspaces', opts: { workspaces: [allowedA], workspace: allowedA, includeWorkspace: true, location: allowedA } },
+    { name: 'neither workspace nor workspaces', opts: { includeWorkspace: false, location: allowedA } },
+  ];
+  for (const invalid of invalidCases) {
+    const harness = await pluginHarness(invalid.opts);
+    assert.deepEqual(harness.removed, ['example-vendor/model-a', 'other-vendor/model-x'], invalid.name);
+    assert.throws(() => harness.handler(request()), /Blocked by ACP profile/, invalid.name);
   }
 });
