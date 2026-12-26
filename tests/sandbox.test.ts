@@ -315,7 +315,15 @@ test('plugin accepts the desktop client only when both scoped config and environ
   assert.equal(event266.headers['x-codysseus-kind'], 'primary');
   assert.deepEqual(verified266.removed, ['other-vendor/model-x']);
 
-  const unverified267 = await pluginHarness({ version: '2.6.7' });
-  assert.throws(() => unverified267.handler(request()), /Blocked by ACP profile/);
-  assert.deepEqual(unverified267.removed, ['example-vendor/model-a', 'other-vendor/model-x']);
+  const verified267 = await pluginHarness({ version: '2.6.7' });
+  const event267 = request();
+  verified267.handler(event267);
+  assert.equal(event267.headers['x-codysseus-kind'], 'primary');
+  assert.deepEqual(verified267.removed, ['other-vendor/model-x']);
+
+  for (const unverifiedVersion of ['2.6.4', '2.6.8']) {
+    const unverified = await pluginHarness({ version: unverifiedVersion });
+    assert.throws(() => unverified.handler(request()), /Blocked by ACP profile/);
+    assert.deepEqual(unverified.removed, ['example-vendor/model-a', 'other-vendor/model-x']);
+  }
 });

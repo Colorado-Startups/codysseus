@@ -183,7 +183,7 @@ const WORKERS = [
   { agent: 'reviewer', id: 'example-vendor/team/reviewer-a', effort: 'medium' },
 ];
 
-async function teamHarness(options: Record<string, unknown> = {}, env = 'devin-acp') {
+async function teamHarness(options: Record<string, unknown> = {}, env = 'devin-acp', version = '2.6.6') {
   const workspace = join(root, 'sandbox-workspace');
   const hooks = new Map<string, (event: PluginEvent) => unknown>();
   const editor = {
@@ -200,7 +200,7 @@ async function teamHarness(options: Record<string, unknown> = {}, env = 'devin-a
   else process.env.CODYSSEUS_CLIENT = env;
   try {
     await plugin.setup({
-      app: { version: '2.6.6' },
+      app: { version },
       location: { directory: workspace },
       options: {
         workspace,
@@ -413,5 +413,22 @@ test('team plugin accepts non-example-vendor workers across groups and enforces 
     } finally {
       fetchStub.restore();
     }
+  }
+});
+
+test('team plugin allows verified 2.6.7 and fails closed on unverified 2.6.8', async () => {
+  const ok = await teamHarness({}, 'devin-acp', '2.6.7');
+  const fetchStub = stubFetch(204);
+  try {
+    const event = teamRequest();
+    await ok.handler(event);
+    assert.equal(fetchStub.calls.length, 1);
+    assert.equal(event.headers['x-codysseus-kind'], 'primary');
+
+    const closed = await teamHarness({}, 'devin-acp', '2.6.8');
+    assert.throws(() => closed.handler(teamRequest()), /Blocked by ACP profile/);
+    assert.equal(fetchStub.calls.length, 1);
+  } finally {
+    fetchStub.restore();
   }
 });
