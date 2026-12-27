@@ -92,6 +92,29 @@ export type {
 } from './doctor.ts';
 
 export {
+  buildDemoObservedModels,
+  buildObservedSnapshot,
+  buildObservedSnapshotDetailed,
+  DEFAULT_OBSERVE_TIMEOUT_MS,
+  dumpOpenCodeModelsFromCli,
+  MAX_OBSERVE_TIMEOUT_MS,
+  MIN_OBSERVE_TIMEOUT_MS,
+  ObserveError,
+  runObserve,
+  validateObserveOutputPath,
+  writeObservedSnapshotAtomic0600,
+} from './observe.ts';
+export type {
+  BuildObservedResult,
+  ObserveDeps,
+  ObserveGroupAggregate,
+  ObserveInput,
+  ObserveReport,
+  ObserveRunResult,
+  ObserveSource,
+} from './observe.ts';
+
+export {
   evaluateTrialTask,
   TASKS_PER_ROLE,
   TRIAL_SUITE,
