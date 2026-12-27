@@ -175,27 +175,74 @@ function kindPriority(kind: Result['kind']): number {
   return 2;
 }
 
-function buildPicks(rows: readonly RankRow[], roles: readonly Role[]): PickRow[] {
+function compareResultScore(
+  left: Result | null | undefined,
+  right: Result | null | undefined,
+): number {
+  if (left === null || left === undefined || right === null || right === undefined) {
+    return 0;
+  }
+  const kinds = kindPriority(left.kind) - kindPriority(right.kind);
+  if (kinds !== 0) return kinds;
+  const fractions = right.passed * left.total - left.passed * right.total;
+  if (fractions !== 0) return fractions;
+  return right.total - left.total;
+}
+
+function roundRobinProviders(bucket: readonly RankRow[]): RankRow[] {
+  const byProvider = new Map<string, RankRow[]>();
+  for (const row of bucket) {
+    const queue = byProvider.get(row.provider);
+    if (queue === undefined) {
+      byProvider.set(row.provider, [row]);
+    } else {
+      queue.push(row);
+    }
+  }
+  const providers = [...byProvider.keys()].sort(compareText);
+  const interleaved: RankRow[] = [];
+  for (let round = 0; interleaved.length < bucket.length; round += 1) {
+    for (const provider of providers) {
+      const queue = byProvider.get(provider);
+      if (queue !== undefined && round < queue.length) {
+        const row = queue[round];
+        if (row !== undefined) interleaved.push(row);
+      }
+    }
+  }
+  return interleaved;
+}
+
+function buildPicks(rows: readonly RankRow[], roles: readonly Role[], diversifyProviders = false): PickRow[] {
   const picks: PickRow[] = [];
   for (const group of INVENTORY_GROUPS) {
     for (const role of roles) {
-      const candidates = rows
+      const sorted = rows
         .filter((row) => row.group === group && row.roles[role]?.status === 'qualified')
         .sort((left, right) => {
-          const leftResult = left.roles[role]?.result;
-          const rightResult = right.roles[role]?.result;
-          if (leftResult === null || leftResult === undefined || rightResult === null || rightResult === undefined) {
-            return compareText(left.id, right.id);
+          const score = compareResultScore(left.roles[role]?.result, right.roles[role]?.result);
+          return score !== 0 ? score : compareText(left.id, right.id);
+        });
+      let ordered: RankRow[];
+      if (!diversifyProviders) {
+        ordered = sorted;
+      } else {
+        ordered = [];
+        let bucketStart = 0;
+        while (bucketStart < sorted.length && ordered.length < 5) {
+          let bucketEnd = bucketStart + 1;
+          const baseResult = sorted[bucketStart]?.roles[role]?.result;
+          while (
+            bucketEnd < sorted.length &&
+            compareResultScore(baseResult, sorted[bucketEnd]?.roles[role]?.result) === 0
+          ) {
+            bucketEnd += 1;
           }
-          const kinds = kindPriority(leftResult.kind) - kindPriority(rightResult.kind);
-          if (kinds !== 0) return kinds;
-          const fractions = rightResult.passed * leftResult.total - leftResult.passed * rightResult.total;
-          if (fractions !== 0) return fractions;
-          const totals = rightResult.total - leftResult.total;
-          if (totals !== 0) return totals;
-          return compareText(left.id, right.id);
-        })
-        .slice(0, 5);
+          ordered.push(...roundRobinProviders(sorted.slice(bucketStart, bucketEnd)));
+          bucketStart = bucketEnd;
+        }
+      }
+      const candidates = ordered.slice(0, 5);
       candidates.forEach((row, index) => {
         const rank = index + 1;
         picks.push({
@@ -292,7 +339,7 @@ export function rank(data: RankingData, filters: Filters = {}, now: number | big
   return {
     roles,
     rows,
-    picks: buildPicks(rows, roles),
+    picks: buildPicks(rows, roles, filters.diversifyProviders === true),
     summary: summarize(rows, roles),
   };
 }

@@ -6,7 +6,7 @@
 
 - `node bin/codysseus.mjs --demo [--json]`: Preview grouped synthetic catalog listings (all `unverified`).
 - `node bin/codysseus.mjs --pylon DIR --perks FILE [--perkules FILE] [--mine FILE] [--inventory FILE] [--plan ID] [--json]`: Preview pinned local exports offline.
-- `node bin/codysseus.mjs rank --demo [--id TEXT] [--provider NAME] [--group GROUP] [--role ROLE] [--status STATUS] [--public-cleared] [--json]`: Rank synthetic listings, prices, and role evidence (replace `--demo` with `--catalog`, `--prices`, and optional `--evidence` for real inputs).
+- `node bin/codysseus.mjs rank --demo [--id TEXT] [--provider NAME] [--group GROUP] [--role ROLE] [--status STATUS] [--public-cleared] [--diversify-providers] [--json]`: Rank synthetic listings, prices, and role evidence (replace `--demo` with `--catalog`, `--prices`, and optional `--evidence` for real inputs).
 - `node bin/codysseus.mjs doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]`: Read-only offline preflight check for OpenCode version, plugin digest, env overrides, dir hygiene, and sidecar expiry.
 - `node bin/codysseus.mjs trial --demo|--catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]`: Run the 9-task deterministic role trial suite (`lead`, `coder`, `reviewer`) with strict `cost === 0` abort and optional `0600` evidence output (never auto-sets policy checks).
 - `node bin/codysseus.mjs observe --demo|--inventory FILE (--models-file FILE|--from-cli) [--out FILE] [--json]`: Export a schema-valid `acp.json` snapshot filtered strictly against `inventory.json` with atomic `0600` output and aggregate-only stdout.
