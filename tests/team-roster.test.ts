@@ -502,7 +502,9 @@ test('validateTeamRosterOutputPath and writeTeamRosterAtomic0600 enforce hardene
     expectRosterError(() => validateTeamRosterOutputPath(''), 'invalid-out');
     expectRosterError(() => validateTeamRosterOutputPath(`${dir.path}/`), 'invalid-out');
     expectRosterError(() => validateTeamRosterOutputPath(join(dir.path, 'bad\u0000name.json')), 'invalid-out');
-    expectRosterError(() => validateTeamRosterOutputPath(dir.path), 'invalid-out');
+    const targetDir = join(dir.path, 'target-dir');
+    mkdirSync(targetDir, { mode: 0o700 });
+    expectRosterError(() => validateTeamRosterOutputPath(targetDir), 'invalid-out');
 
     // Home and root directories rejected
     expectRosterError(() => validateTeamRosterOutputPath(join(homedir(), 'roster.json')), 'insecure-parent');

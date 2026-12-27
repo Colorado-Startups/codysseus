@@ -27,7 +27,7 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | Entrypoint | Target | Primary exports |
 | --- | --- | --- |
 | `codysseus` (`bin`) | `bin/codysseus.mjs` | Executable CLI entrypoint (`#!/usr/bin/env node`) delegating to `src/cli.ts` |
-| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `parseFamilyMetadata`, `planTeamRoster`, `runTeamRoster`, `TeamRosterError`, `runTeamDriver`, `runDoctor`, `buildObservedSnapshot`, `runObserve`, `ObserveError`, `TRIAL_SUITE`, `evaluateTrialTask`, `runRoleTrials`, `verifyPluginDigest`, error classes, and constants |
+| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `parseFamilyMetadata`, `planTeamRoster`, `runTeamRoster`, `TeamRosterError`, `validateTeamRosterOutputPath`, `writeTeamRosterAtomic0600`, `runTeamDriver`, `runDoctor`, `buildObservedSnapshot`, `runObserve`, `ObserveError`, `TRIAL_SUITE`, `evaluateTrialTask`, `runRoleTrials`, `verifyPluginDigest`, error classes, and constants |
 | `codysseus/catalog` | `src/catalog.ts` | `assembleCatalog`, `assembleCatalogDetailed` |
 | `codysseus/rank` | `src/rank.ts` | `rank` |
 | `codysseus/setup` | `src/setup.ts` | `projectProfiles` |

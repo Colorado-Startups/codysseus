@@ -1,19 +1,3 @@
-import { randomBytes } from 'node:crypto';
-import {
-  closeSync,
-  constants,
-  fchmodSync,
-  fstatSync,
-  fsyncSync,
-  lstatSync,
-  openSync,
-  realpathSync,
-  renameSync,
-  rmSync,
-  writeSync,
-} from 'node:fs';
-import { homedir } from 'node:os';
-import { basename, dirname, join, parse, resolve } from 'node:path';
 import {
   cleanRequiredString,
   expectArray,
@@ -23,19 +7,14 @@ import {
   validInventoryId,
 } from '../adapters/public.ts';
 import { parseRanking } from '../adapters/ranking.ts';
+import { validateManagedOutputPath, writeJsonAtomic0600 } from './observe.ts';
 import { rank } from './rank.ts';
-import { isGlobalSettingsPath, isUnsafeAcpGlobalPath } from './sandbox.ts';
 import { projectProfiles, type ProjectionInputs } from './setup.ts';
 import { createTeam, parseTeamRoster, type Agent, type Worker } from './team.ts';
-import { stripTrailingDirSyntax } from './transaction.ts';
 import type { Group, Role } from './types.ts';
 
 const ROOT_KEYS = 'models,version';
 const MODEL_KEYS = 'family,id,pool';
-const MANAGED_OUTPUT_MODE = 0o600;
-const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
-const NOFOLLOW = constants.O_NOFOLLOW ?? 0;
-const MACOS_SYSTEM_SYMLINKS = new Set(['/tmp', '/var', '/etc']);
 
 export class TeamRosterError extends Error {
   readonly code: string;
@@ -389,120 +368,10 @@ export function planTeamRoster(
   };
 }
 
-function isUnsafeGlobalPath(targetPath: string): boolean {
-  return isGlobalSettingsPath(targetPath) || isUnsafeAcpGlobalPath(targetPath);
-}
-
-function checkExistingTarget(targetPath: string): void {
-  try {
-    const existing = lstatSync(targetPath);
-    if (existing.isSymbolicLink()) failRoster('symlink-forbidden');
-    if (!existing.isFile() || existing.nlink !== 1) failRoster('invalid-out');
-    if (typeof process.getuid === 'function' && existing.uid !== process.getuid()) {
-      failRoster('invalid-out');
-    }
-  } catch (error) {
-    if (error instanceof TeamRosterError) throw error;
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') failRoster('invalid-out');
-  }
-}
-
 export function validateTeamRosterOutputPath(
   outPath: string,
 ): { parent: string; target: string } {
-  if (typeof outPath !== 'string' || outPath.trim().length === 0 || CONTROL_CHARS.test(outPath)) {
-    failRoster('invalid-out');
-  }
-  if (outPath.endsWith('/') || outPath.endsWith('\\')) failRoster('invalid-out');
-  const resolved = resolve(outPath);
-  const rawParent = dirname(resolved);
-  const fileName = basename(resolved);
-  if (fileName.length === 0 || fileName === '.' || fileName === '..') {
-    failRoster('invalid-out');
-  }
-  if (isUnsafeGlobalPath(resolved) || isUnsafeGlobalPath(rawParent)) {
-    failRoster('unsafe-out');
-  }
-
-  const trimmedParent = stripTrailingDirSyntax(rawParent);
-  let parentStat;
-  try {
-    parentStat = lstatSync(trimmedParent);
-  } catch {
-    failRoster('invalid-out');
-  }
-  if (parentStat.isSymbolicLink()) failRoster('symlink-forbidden');
-  if (!parentStat.isDirectory()) failRoster('invalid-out');
-
-  let current = trimmedParent;
-  for (;;) {
-    const skipMacAlias = process.platform === 'darwin' && MACOS_SYSTEM_SYMLINKS.has(current);
-    if (!skipMacAlias) {
-      let ancestorStat;
-      try {
-        ancestorStat = lstatSync(current);
-      } catch {
-        failRoster('invalid-out');
-      }
-      if (ancestorStat.isSymbolicLink()) failRoster('symlink-forbidden');
-    }
-    const next = dirname(current);
-    if (next === current) break;
-    current = next;
-  }
-
-  let canonicalParent: string;
-  try {
-    canonicalParent = realpathSync(trimmedParent);
-  } catch {
-    failRoster('invalid-out');
-  }
-  let canonicalStat;
-  try {
-    canonicalStat = lstatSync(canonicalParent);
-  } catch {
-    failRoster('invalid-out');
-  }
-  if (canonicalStat.isSymbolicLink()) failRoster('symlink-forbidden');
-  if (!canonicalStat.isDirectory()) failRoster('invalid-out');
-
-  const target = join(canonicalParent, fileName);
-  if (isUnsafeGlobalPath(canonicalParent) || isUnsafeGlobalPath(target)) {
-    failRoster('unsafe-out');
-  }
-
-  if (parse(canonicalParent).root === canonicalParent) failRoster('insecure-parent');
-  const home = homedir();
-  if (home.length > 0) {
-    let realHome = home;
-    try {
-      realHome = realpathSync(home);
-    } catch {
-      realHome = home;
-    }
-    if (canonicalParent === home || canonicalParent === realHome) {
-      failRoster('insecure-parent');
-    }
-  }
-  if (typeof process.getuid === 'function' && canonicalStat.uid !== process.getuid()) {
-    failRoster('insecure-parent');
-  }
-  if (process.platform !== 'win32' && (canonicalStat.mode & 0o077) !== 0) {
-    failRoster('insecure-parent');
-  }
-
-  checkExistingTarget(join(trimmedParent, fileName));
-  checkExistingTarget(target);
-
-  return { parent: canonicalParent, target };
-}
-
-function closeBestEffort(fd: number): void {
-  try {
-    closeSync(fd);
-  } catch {
-    // Original filesystem failure takes precedence.
-  }
+  return validateManagedOutputPath(outPath, failRoster);
 }
 
 export function writeTeamRosterAtomic0600(
@@ -510,48 +379,7 @@ export function writeTeamRosterAtomic0600(
   document: TeamRosterDocument,
 ): void {
   const validated = parseTeamRoster(document);
-  const { parent, target } = validateTeamRosterOutputPath(outPath);
-  const bytes = Buffer.from(
-    `${JSON.stringify({ version: 1, workers: validated }, null, 2)}\n`,
-    'utf8',
-  );
-  const temporary = join(parent, `.codysseus-roster-${randomBytes(8).toString('hex')}.tmp`);
-  let created = false;
-  let fd: number | null = null;
-  try {
-    fd = openSync(
-      temporary,
-      constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | NOFOLLOW,
-      MANAGED_OUTPUT_MODE,
-    );
-    created = true;
-    fchmodSync(fd, MANAGED_OUTPUT_MODE);
-    const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.nlink !== 1) failRoster('write-failed');
-    if (process.platform !== 'win32' && (stat.mode & 0o777) !== MANAGED_OUTPUT_MODE) {
-      failRoster('write-failed');
-    }
-    let offset = 0;
-    while (offset < bytes.length) {
-      offset += writeSync(fd, bytes, offset, bytes.length - offset);
-    }
-    fsyncSync(fd);
-    closeSync(fd);
-    fd = null;
-    validateTeamRosterOutputPath(outPath);
-    renameSync(temporary, target);
-  } catch (error) {
-    if (fd !== null) closeBestEffort(fd);
-    if (created) {
-      try {
-        rmSync(temporary, { force: true });
-      } catch {
-        // Best-effort cleanup of the temp file created by this call.
-      }
-    }
-    if (error instanceof TeamRosterError) throw error;
-    failRoster('write-failed');
-  }
+  writeJsonAtomic0600(outPath, { version: 1, workers: validated }, 'roster', failRoster);
 }
 
 export function runTeamRoster(
