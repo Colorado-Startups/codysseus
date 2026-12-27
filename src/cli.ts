@@ -39,6 +39,14 @@ import {
 } from './sandbox.ts';
 import { parseTeamRoster, type Intent } from './team.ts';
 import { runTeamDriver, TeamRunError, type TeamRunResult } from './team-run.ts';
+import {
+  DEFAULT_TRIAL_TIMEOUT_MS,
+  MAX_TRIAL_TIMEOUT_MS,
+  MIN_TRIAL_TIMEOUT_MS,
+  runRoleTrials,
+  TrialRunError,
+  type TrialRunReport,
+} from './trials/runner.ts';
 import { TransactionError } from './transaction.ts';
 import { ROLES, type Catalog, type Group, type Listing, type Role, type Status } from './types.ts';
 
@@ -130,6 +138,7 @@ Usage:
   node src/cli.ts setup preview --help
   node src/cli.ts team run --help
   node src/cli.ts doctor --help
+  node src/cli.ts trial --help
 
 Required outside demo:
   --pylon DIR       Directory containing pinned plans.json and logins.json
@@ -1462,11 +1471,196 @@ function runDoctorCli(args: readonly string[]): number {
   }
 }
 
+type TrialCliOptions = {
+  help: boolean;
+  json: boolean;
+  demo: boolean;
+  group?: string;
+  catalog?: string;
+  prices?: string;
+  out?: string;
+  timeoutMs?: string;
+};
+
+const TRIAL_BOOLEAN_FLAGS = new Set(['help', 'json', 'demo']);
+const TRIAL_STRING_FLAGS = new Set(['group', 'catalog', 'prices', 'out', 'timeout-ms']);
+
+function parseTrialCliArgs(args: readonly string[]): TrialCliOptions {
+  const options: TrialCliOptions = {
+    help: false,
+    json: false,
+    demo: false,
+  };
+  const seen = new Set<string>();
+
+  for (let index = 0; index < args.length; index += 1) {
+    const token = args[index];
+    if (!token.startsWith('--') || token === '--') usageFail();
+    const equals = token.indexOf('=');
+    const flag = token.slice(2, equals === -1 ? undefined : equals);
+    const inlineValue = equals === -1 ? undefined : token.slice(equals + 1);
+
+    if (TRIAL_BOOLEAN_FLAGS.has(flag)) {
+      if (inlineValue !== undefined || seen.has(flag)) usageFail();
+      seen.add(flag);
+      if (flag === 'help') options.help = true;
+      if (flag === 'json') options.json = true;
+      if (flag === 'demo') options.demo = true;
+      continue;
+    }
+
+    if (!TRIAL_STRING_FLAGS.has(flag) || seen.has(flag)) usageFail();
+    seen.add(flag);
+    let value: string;
+    if (inlineValue !== undefined) {
+      value = inlineValue;
+    } else {
+      index += 1;
+      if (index >= args.length) usageFail();
+      value = args[index];
+    }
+    if (value.length === 0 || value.startsWith('--')) usageFail();
+
+    if (flag === 'group') options.group = value;
+    if (flag === 'catalog') options.catalog = value;
+    if (flag === 'prices') options.prices = value;
+    if (flag === 'out') options.out = value;
+    if (flag === 'timeout-ms') options.timeoutMs = value;
+  }
+  return options;
+}
+
+function parseTrialTimeout(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d+$/.test(value)) usageFail('timeout-invalid');
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < MIN_TRIAL_TIMEOUT_MS || parsed > MAX_TRIAL_TIMEOUT_MS) {
+    usageFail('timeout-invalid');
+  }
+  return parsed;
+}
+
+function trialHelpText(): string {
+  return `Codysseus deterministic zero-cost role trial harness
+
+Usage:
+  node src/cli.ts trial --demo [--group GROUP] [--out FILE] [--timeout-ms N] [--json]
+  node src/cli.ts trial --catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]
+
+Options:
+  --demo            Run the 9-task suite offline against synthetic reference responses (no OpenCode call)
+  --group GROUP     Restrict to free-private, free-public, or included-private (demo defaults to free-private)
+  --catalog FILE    Catalog JSON file (required outside --demo)
+  --prices FILE     Prices sidecar JSON file (required outside --demo)
+  --out FILE        Write schema-valid evidence JSON with mode 0600 (never auto-sets policy checks)
+  --timeout-ms N    Per-task timeout in ms (${MIN_TRIAL_TIMEOUT_MS} to ${MAX_TRIAL_TIMEOUT_MS}, default ${DEFAULT_TRIAL_TIMEOUT_MS})
+  --json            Emit aggregate JSON report only
+  --help            Show this help
+
+Exit codes:
+  0                 Completed with verified zero-cost steps
+  1                 Stopped (nonzero cost, interruption, or runtime error)
+  2                 Invalid arguments
+
+Output is aggregate-only and omits model IDs, provider names, prompts, transcripts, and paths.
+Attestation checks (entitlement, costCoverage, hardStop, region, retention, training, tools, context) are never auto-set.`;
+}
+
+function renderTrialText(report: TrialRunReport): string {
+  const summaryRows: string[][] = [
+    ['status', report.status],
+    ['reason', report.reason],
+    ['demo', report.demo ? 'yes' : 'no'],
+    ['group', report.group],
+    ['suiteVersion', String(report.suiteVersion)],
+    ['models', String(report.models)],
+    ['tasksRun', String(report.tasksRun)],
+    ['steps', String(report.steps)],
+    ['costZero', report.costZero ? 'yes' : 'no'],
+    ['timeouts', String(report.timeouts)],
+    ['errors', String(report.errors)],
+    ['written', report.written ? 'yes' : 'no'],
+    ['checksAutoSet', report.checksAutoSet ? 'yes' : 'no'],
+  ];
+  const roleRows = ROLES.map((role) => [
+    role,
+    String(report.roles[role].passed),
+    String(report.roles[role].failed),
+    String(report.roles[role].total),
+  ]);
+  return `Codysseus deterministic role trial summary
+aggregate only | strict cost === 0 | checks never auto-set
+
+${renderTable(['Metric', 'Value'], summaryRows)}
+
+${renderTable(['Role', 'Passed', 'Failed', 'Total'], roleRows)}
+
+Privacy note: trial output is aggregate only and omits model identifiers, prompts, transcripts, and paths.`;
+}
+
+async function runTrialCli(args: readonly string[]): Promise<number> {
+  try {
+    const options = parseTrialCliArgs(args);
+    if (options.help) {
+      if (args.length !== 1) throw new UsageError();
+      console.log(trialHelpText());
+      return 0;
+    }
+
+    const hasCatalog = options.catalog !== undefined;
+    const hasPrices = options.prices !== undefined;
+    if (options.demo && (hasCatalog || hasPrices)) throw new UsageError();
+    if (!options.demo && (!hasCatalog || !hasPrices)) throw new UsageError();
+
+    const group = setupGroup(options.group) ?? (options.demo ? 'free-private' : undefined);
+    const timeoutMs = parseTrialTimeout(options.timeoutMs);
+    const inputs = options.demo
+      ? {
+          catalog: assembleCatalogDetailed(loadDemo()).catalog,
+          prices: readJson(demoPath('prices.example.json')),
+        }
+      : {
+          catalog: readJson(options.catalog ?? ''),
+          prices: readJson(options.prices ?? ''),
+        };
+
+    const result = await runRoleTrials({
+      catalog: inputs.catalog,
+      prices: inputs.prices,
+      group,
+      out: options.out,
+      timeoutMs,
+      demo: options.demo,
+    });
+    if (options.json) console.log(JSON.stringify(result.report, null, 2));
+    else console.log(renderTrialText(result.report));
+    return result.report.status === 'done' && result.report.costZero ? 0 : 1;
+  } catch (error) {
+    if (error instanceof UsageError) {
+      console.error(error.detail === undefined
+        ? 'error: invalid arguments; run trial with --help for usage'
+        : `error: ${error.detail}`);
+      return 2;
+    }
+    if (error instanceof ReadError) {
+      console.error('error: input file could not be read; check that it exists and is readable');
+      return 1;
+    }
+    if (error instanceof TrialRunError || error instanceof TeamRunError) {
+      console.error(`error: ${error.message}`);
+      return 1;
+    }
+    console.error('error: invalid input; check the catalog, prices, dates, rates, and output path');
+    return 1;
+  }
+}
+
 async function run(args: readonly string[]): Promise<number> {
   if (args[0] === 'rank') return runRank(args.slice(1));
   if (args[0] === 'setup') return runSetup(args.slice(1));
   if (args[0] === 'team') return runTeam(args.slice(1));
   if (args[0] === 'doctor') return runDoctorCli(args.slice(1));
+  if (args[0] === 'trial') return runTrialCli(args.slice(1));
   try {
     const options = parseCliArgs(args);
     if (options.help) {

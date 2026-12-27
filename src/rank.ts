@@ -71,7 +71,7 @@ function groupOrder(group: Group): number {
 const FREE_ROUTER_ALIAS =
   /(?:^|\/)openrouter\/free(?:$|[:/])|(?:^|[^a-z0-9])free[-_]?router(?:$|[^a-z0-9])/;
 
-function isAliasBlocked(id: string): boolean {
+export function isAliasBlocked(id: string): boolean {
   const lower = id.toLowerCase();
   if (FREE_ROUTER_ALIAS.test(lower)) return true;
   return lower

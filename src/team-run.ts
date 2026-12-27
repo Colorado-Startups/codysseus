@@ -78,8 +78,8 @@ const MAX_PROMPT_BYTES = 65_536;
 const MAX_TEXT_BYTES = 131_072;
 const MAX_LINE_BYTES = 1_048_576;
 const MAX_TEST_OUTPUT_BYTES = 65_536;
-const KILL_GRACE_MS = 1_000;
-const USE_PROCESS_GROUP = process.platform !== 'win32';
+export const KILL_GRACE_MS = 1_000;
+export const USE_PROCESS_GROUP = process.platform !== 'win32';
 const killedChildren = new WeakMap<ChildProcess, ReturnType<typeof setTimeout> | null>();
 const MAX_SUMMARY_CHARS = 4_000;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
@@ -303,7 +303,54 @@ function clearKillTimer(child: ChildProcess): void {
   }
 }
 
-function killChild(child: ChildProcess | null): void {
+export type OpenCodeJsonEvent =
+  | { kind: 'text'; text: string }
+  | { kind: 'step_finish'; costZero: boolean }
+  | { kind: 'error'; throttled: boolean }
+  | { kind: 'ignore' };
+
+export function parseOpenCodeEventLine(rawLine: string): OpenCodeJsonEvent {
+  const trimmed = rawLine.trim();
+  if (!trimmed.startsWith('{')) return { kind: 'ignore' };
+  let evt: unknown;
+  try {
+    evt = JSON.parse(trimmed) as unknown;
+  } catch {
+    return { kind: 'ignore' };
+  }
+  if (typeof evt !== 'object' || evt === null || Array.isArray(evt)) return { kind: 'ignore' };
+  const record = evt as Record<string, unknown>;
+  const type = record.type;
+  if (type === 'text') {
+    const part = record.part;
+    if (typeof part === 'object' && part !== null && !Array.isArray(part)) {
+      const text = (part as Record<string, unknown>).text;
+      if (typeof text === 'string') return { kind: 'text', text };
+    }
+    return { kind: 'ignore' };
+  }
+  if (type === 'step_finish') {
+    const part = record.part;
+    const stepCost = typeof part === 'object' && part !== null && !Array.isArray(part)
+      ? (part as Record<string, unknown>).cost
+      : undefined;
+    const costZero = typeof stepCost === 'number' && Number.isFinite(stepCost) && stepCost === 0;
+    return { kind: 'step_finish', costZero };
+  }
+  if (type === 'error') {
+    let throttled = false;
+    try {
+      const blob = JSON.stringify(record.error ?? record);
+      if (RATE_LIMIT_PATTERN.test(blob)) throttled = true;
+    } catch {
+      // Keep error classification without inspecting non-serializable values.
+    }
+    return { kind: 'error', throttled };
+  }
+  return { kind: 'ignore' };
+}
+
+export function killProcessTree(child: ChildProcess | null): void {
   if (child === null || killedChildren.has(child)) return;
   const pid = typeof child.pid === 'number' && child.pid > 0 ? child.pid : null;
   const groupAlive = USE_PROCESS_GROUP && pid !== null && isProcessGroupAlive(pid);
@@ -328,7 +375,9 @@ function killChild(child: ChildProcess | null): void {
   timer.unref();
 }
 
-async function waitForProcessGroupExit(child: ChildProcess, maxWaitMs: number): Promise<void> {
+const killChild = killProcessTree;
+
+export async function waitForProcessGroupExit(child: ChildProcess, maxWaitMs: number): Promise<void> {
   if (!USE_PROCESS_GROUP || !killedChildren.has(child) || typeof child.pid !== 'number' || child.pid <= 0) {
     return;
   }
@@ -514,39 +563,21 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
 
         const handleEventLine = (rawLine: string): void => {
           if (costAborted) return;
-          const trimmed = rawLine.trim();
-          if (!trimmed.startsWith('{')) return;
-          let evt: unknown;
-          try {
-            evt = JSON.parse(trimmed) as unknown;
-          } catch {
-            return;
-          }
-          if (typeof evt !== 'object' || evt === null || Array.isArray(evt)) return;
-          const record = evt as Record<string, unknown>;
-          const type = record.type;
-          if (type === 'text') {
-            const part = record.part;
-            if (typeof part === 'object' && part !== null && !Array.isArray(part)) {
-              const text = (part as Record<string, unknown>).text;
-              if (typeof text === 'string' && collectedBytes < MAX_TEXT_BYTES) {
-                const remainingBytes = MAX_TEXT_BYTES - collectedBytes;
-                const chunkBytes = Buffer.byteLength(text, 'utf8');
-                if (chunkBytes <= remainingBytes) {
-                  collectedText += text;
-                  collectedBytes += chunkBytes;
-                } else {
-                  collectedText += Buffer.from(text, 'utf8').subarray(0, remainingBytes).toString('utf8');
-                  collectedBytes = MAX_TEXT_BYTES;
-                }
+          const evt = parseOpenCodeEventLine(rawLine);
+          if (evt.kind === 'text') {
+            if (collectedBytes < MAX_TEXT_BYTES) {
+              const remainingBytes = MAX_TEXT_BYTES - collectedBytes;
+              const chunkBytes = Buffer.byteLength(evt.text, 'utf8');
+              if (chunkBytes <= remainingBytes) {
+                collectedText += evt.text;
+                collectedBytes += chunkBytes;
+              } else {
+                collectedText += Buffer.from(evt.text, 'utf8').subarray(0, remainingBytes).toString('utf8');
+                collectedBytes = MAX_TEXT_BYTES;
               }
             }
-          } else if (type === 'step_finish') {
-            const part = record.part;
-            const stepCost = typeof part === 'object' && part !== null && !Array.isArray(part)
-              ? (part as Record<string, unknown>).cost
-              : undefined;
-            if (typeof stepCost !== 'number' || !Number.isFinite(stepCost) || stepCost !== 0) {
+          } else if (evt.kind === 'step_finish') {
+            if (!evt.costZero) {
               costAborted = true;
               gate.disarm();
               killChild(child);
@@ -554,14 +585,9 @@ export async function runTeamDriver(input: TeamRunInput, deps: TeamRunDeps = {})
             }
             turnZeroSteps += 1;
             totalZeroSteps += 1;
-          } else if (type === 'error') {
+          } else if (evt.kind === 'error') {
             turnError = true;
-            try {
-              const blob = JSON.stringify(record.error ?? record);
-              if (RATE_LIMIT_PATTERN.test(blob)) turnThrottled = true;
-            } catch {
-              // Keep turnError true without inspecting non-serializable values.
-            }
+            if (evt.throttled) turnThrottled = true;
           }
         };
 
