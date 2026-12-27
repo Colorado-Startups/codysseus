@@ -912,3 +912,220 @@ test('sub-millisecond timestamps distinguish stale, future, and expiry checks ex
   assert.ok(make({ expiresAt: '2026-02-01T00:00:00.123456Z' }, '2026-01-01T00:00:00Z', nowNs)?.reasons.includes('evidence.expired'));
   assert.ok(make({ expiresAt: '2026-02-01T00:00:00.123455999Z' }, '2026-01-01T00:00:00Z', nowNs)?.reasons.includes('evidence.expired'));
 });
+
+test('diversifyProviders round-robins tied providers deterministically while preserving default lexical order', () => {
+  const entries: (readonly [Group, string])[] = [
+    ['free-private', 'alpha/1'],
+    ['free-private', 'alpha/2'],
+    ['free-private', 'alpha/3'],
+    ['free-private', 'alpha/4'],
+    ['free-private', 'beta/1'],
+    ['free-private', 'beta/2'],
+    ['free-private', 'gamma/1'],
+  ];
+  const data = qualifiedFixture(entries);
+  const defaultOutput = rank(data, { role: 'lead' }, NOW);
+  const explicitFalse = rank(data, { role: 'lead', diversifyProviders: false }, NOW);
+  const diversified = rank(data, { role: 'lead', diversifyProviders: true }, NOW);
+
+  assert.deepEqual(
+    defaultOutput.picks.map((pick) => pick.id),
+    ['alpha/1', 'alpha/2', 'alpha/3', 'alpha/4', 'beta/1'],
+  );
+  assert.deepEqual(explicitFalse, defaultOutput);
+  assert.deepEqual(
+    diversified.picks.map((pick) => pick.id),
+    ['alpha/1', 'beta/1', 'gamma/1', 'alpha/2', 'beta/2'],
+  );
+  assert.deepEqual(diversified.picks.map((pick) => pick.rank), [1, 2, 3, 4, 5]);
+  assert.equal(diversified.picks[0]?.label, '01 Lead: alpha/1');
+  assert.equal(diversified.picks[1]?.label, '02 Lead: beta/1');
+  assert.deepEqual(diversified.rows, defaultOutput.rows);
+  assert.deepEqual(diversified.summary, defaultOutput.summary);
+});
+
+test('diversifyProviders never inverts kind, pass fraction, or sample total score buckets', () => {
+  const specs = [
+    ['alpha/top-1', 'coding-agent', 10, 10],
+    ['alpha/top-2', 'coding-agent', 10, 10],
+    ['alpha/low-1', 'coding-agent', 8, 10],
+    ['alpha/low-2', 'coding-agent', 8, 10],
+    ['beta/low-1', 'coding-agent', 8, 10],
+    ['beta/low-2', 'coding-agent', 8, 10],
+    ['gamma/low-1', 'coding-agent', 8, 10],
+    ['zeta/role-perfect', 'role', 10, 10],
+    ['zeta/synth-perfect', 'synthetic', 10, 10],
+  ] as const;
+  const entries = specs.map(([id]) => ['free-private', id] as const);
+  const data = parseFixture(
+    entries,
+    entries.map(([group, id]) => priceRow(group, id)),
+    specs.map(([id, kind, passed, total]) =>
+      evidenceRow('free-private', id, { roles: { lead: result({ kind, passed, total }) } }),
+    ),
+  );
+  const mixed = rank(data, { role: 'lead', diversifyProviders: true }, NOW);
+  assert.deepEqual(
+    mixed.picks.map((pick) => pick.id),
+    ['alpha/top-1', 'alpha/top-2', 'alpha/low-1', 'beta/low-1', 'gamma/low-1'],
+  );
+
+  const sampleSpecs = [
+    ['alpha/a-12-20', 'coding-agent', 12, 20],
+    ['alpha/b-12-20', 'coding-agent', 12, 20],
+    ['beta/c-6-10', 'coding-agent', 6, 10],
+    ['gamma/d-6-10', 'coding-agent', 6, 10],
+    ['delta/e-6-10', 'coding-agent', 6, 10],
+    ['epsilon/f-6-10', 'coding-agent', 6, 10],
+  ] as const;
+  const sampleEntries = sampleSpecs.map(([id]) => ['free-private', id] as const);
+  const sampleData = parseFixture(
+    sampleEntries,
+    sampleEntries.map(([group, id]) => priceRow(group, id)),
+    sampleSpecs.map(([id, kind, passed, total]) =>
+      evidenceRow('free-private', id, { roles: { lead: result({ kind, passed, total }) } }),
+    ),
+  );
+  const sampleOutput = rank(sampleData, { role: 'lead', diversifyProviders: true }, NOW);
+  assert.deepEqual(
+    sampleOutput.picks.map((pick) => pick.id),
+    ['alpha/a-12-20', 'alpha/b-12-20', 'beta/c-6-10', 'delta/e-6-10', 'epsilon/f-6-10'],
+  );
+});
+
+test('diversifyProviders uses exact non-locale provider order, caps at 5, and isolates groups and roles', () => {
+  const entries: (readonly [Group, string])[] = [
+    ['free-private', 'alpha/m1'],
+    ['free-private', 'Beta/m1'],
+    ['free-private', 'p1/m1'],
+    ['free-private', 'p2/m1'],
+    ['free-private', 'p3/m1'],
+    ['free-private', 'p4/m1'],
+    ['free-private', 'p5/m1'],
+    ['free-private', 'p6/m1'],
+    ['included-private', 'inc-a/1'],
+    ['included-private', 'inc-a/2'],
+    ['included-private', 'inc-b/1'],
+  ];
+  const output = rank(qualifiedFixture(entries), { diversifyProviders: true }, NOW);
+  const freeLead = output.picks.filter((pick) => pick.group === 'free-private' && pick.role === 'lead');
+  assert.deepEqual(
+    freeLead.map((pick) => pick.id),
+    ['Beta/m1', 'alpha/m1', 'p1/m1', 'p2/m1', 'p3/m1'],
+  );
+  const includedCoder = output.picks.filter((pick) => pick.group === 'included-private' && pick.role === 'coder');
+  assert.deepEqual(
+    includedCoder.map((pick) => pick.id),
+    ['inc-a/1', 'inc-b/1', 'inc-a/2'],
+  );
+  const includedLead = output.picks.filter((pick) => pick.group === 'included-private' && pick.role === 'lead');
+  assert.deepEqual(
+    includedLead.map((pick) => pick.id),
+    ['inc-a/1', 'inc-b/1', 'inc-a/2'],
+  );
+});
+
+test('CLI rank --diversify-providers reorders tied picks, preserves redaction, updates help, and rejects invalid forms', () => {
+  const help = runCli(['rank', '--help']);
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /--diversify-providers/);
+
+  const demo = runCli(['rank', '--demo', '--diversify-providers', '--json']);
+  assert.equal(demo.status, 0, demo.stderr);
+
+  for (const args of [
+    ['rank', '--demo', '--diversify-providers', '--diversify-providers'],
+    ['rank', '--demo', '--diversify-providers=true'],
+  ]) {
+    const invalid = runCli(args);
+    assert.equal(invalid.status, 2, args.join(' '));
+    assert.equal(invalid.stdout, '');
+    assert.match(invalid.stderr, /invalid arguments/);
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), 'codysseus-diversify-'));
+  try {
+    const entries: (readonly [Group, string])[] = [
+      ['free-private', 'alpha/1'],
+      ['free-private', 'alpha/2'],
+      ['free-private', 'alpha/3'],
+      ['free-private', 'alpha/4'],
+      ['free-private', 'beta/1'],
+      ['free-private', 'gamma/1'],
+    ];
+    const catalogPath = join(dir, 'catalog.json');
+    const pricesPath = join(dir, 'prices.json');
+    const evidencePath = join(dir, 'evidence.json');
+    const now = new Date();
+    const futureExpiry = new Date(now.getTime() + 86_400_000 * 30).toISOString();
+    const pastChecked = new Date(now.getTime() - 86_400_000 * 2).toISOString();
+    const pastResult = new Date(now.getTime() - 86_400_000 * 3).toISOString();
+    const pastPrice = new Date(now.getTime() - 86_400_000 * 4).toISOString();
+    writeFileSync(catalogPath, JSON.stringify(catalogOf(entries)));
+    writeFileSync(
+      pricesPath,
+      JSON.stringify(pricesOf(entries.map(([group, id]) => priceRow(group, id)), pastPrice)),
+    );
+    writeFileSync(
+      evidencePath,
+      JSON.stringify(
+        evidenceOf(
+          entries.map(([group, id]) =>
+            evidenceRow(group, id, {
+              checkedAt: pastChecked,
+              expiresAt: futureExpiry,
+              roles: {
+                lead: result({ checkedAt: pastResult }),
+                coder: result({ kind: 'role', checkedAt: pastResult }),
+                reviewer: result({ kind: 'synthetic', checkedAt: pastResult }),
+              },
+            }),
+          ),
+        ),
+      ),
+    );
+
+    const baseArgs = [
+      'rank',
+      '--catalog',
+      catalogPath,
+      '--prices',
+      pricesPath,
+      '--evidence',
+      evidencePath,
+      '--role',
+      'lead',
+    ];
+    const defaultJson = runCli([...baseArgs, '--json']);
+    assert.equal(defaultJson.status, 0, defaultJson.stderr);
+    const defaultParsed = JSON.parse(defaultJson.stdout) as {
+      rows: unknown[];
+      picks: { id: string }[];
+      summary: unknown;
+    };
+
+    const divJson = runCli([...baseArgs, '--diversify-providers', '--json']);
+    assert.equal(divJson.status, 0, divJson.stderr);
+    const divParsed = JSON.parse(divJson.stdout) as typeof defaultParsed;
+
+    assert.deepEqual(
+      defaultParsed.picks.map((pick) => pick.id),
+      ['alpha/1', 'alpha/2', 'alpha/3', 'alpha/4', 'beta/1'],
+    );
+    assert.deepEqual(
+      divParsed.picks.map((pick) => pick.id),
+      ['alpha/1', 'beta/1', 'gamma/1', 'alpha/2', 'alpha/3'],
+    );
+    assert.deepEqual(divParsed.rows, defaultParsed.rows);
+    assert.deepEqual(divParsed.summary, defaultParsed.summary);
+
+    const divText = runCli([...baseArgs, '--diversify-providers']);
+    assert.equal(divText.status, 0, divText.stderr);
+    assert.match(divText.stdout, /aggregate only/);
+    for (const leaked of ['alpha/1', 'beta/1', 'gamma/1', dir]) {
+      assert.equal(divText.stdout.includes(leaked), false, leaked);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

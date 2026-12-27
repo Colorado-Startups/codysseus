@@ -66,4 +66,5 @@ export type Filters = {
   role?: Role;
   status?: Status;
   publicCleared?: boolean;
+  diversifyProviders?: boolean;
 };

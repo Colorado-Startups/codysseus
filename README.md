@@ -45,7 +45,7 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | Command | Result |
 | --- | --- |
 | `node src/cli.ts --pylon DIR --perks FILE [--perkules FILE] [--mine FILE] [--inventory FILE] [--plan ID] [--json]` | Preview pinned exports |
-| `node src/cli.ts rank --catalog FILE --prices FILE [--evidence FILE] [filters] [--public-cleared] [--json]` | Rank local catalog and sidecars |
+| `node src/cli.ts rank --catalog FILE --prices FILE [--evidence FILE] [filters] [--public-cleared] [--diversify-providers] [--json]` | Rank local catalog and sidecars |
 | `node src/cli.ts doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]` | Read-only preflight check for OpenCode version, plugin digest, env overrides, dir hygiene, and sidecar expiry |
 | `node src/cli.ts trial --demo [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Run the built-in 9-task role trial suite offline against synthetic reference responses |
 | `node src/cli.ts trial --catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Run isolated zero-cost role trials via OpenCode and emit optional `0600` evidence JSON |
@@ -384,7 +384,7 @@ The person preparing evidence attests that only normalized comparable role trial
 
 `--public-cleared` is a per-run attestation that the workspace, attachments, tools, and history are all nonconfidential. It is never saved in data. Evidence older than the price snapshot or older than a result is stale and research only. There is no arbitrary TTL; expiry applies to the complete evidence snapshot.
 
-Picks are verified qualified rows only. Within each group and role, picks sort by result kind (`coding-agent`, then `role`, then `synthetic`), pass fraction descending, and sample total descending. Ties break by exact ID ascending in JavaScript string order, not locale rules. At most five picks appear per group and role. Rows always retain the complete filtered list.
+Picks are verified qualified rows only. Within each group and role, picks sort by result kind (`coding-agent`, then `role`, then `synthetic`), pass fraction descending, and sample total descending. Ties break by exact ID ascending in JavaScript string order, not locale rules. Passing `--diversify-providers` (`diversifyProviders: true` in `Filters`) instead round-robins providers deterministically in ascending lexical order within each equal `(kind, reduced pass fraction, sample total)` tie bucket without changing the score or confidence hierarchy. At most five picks appear per group and role. Rows always retain the complete filtered list.
 
 ## Ranking flags
 
@@ -396,6 +396,7 @@ Picks are verified qualified rows only. Within each group and role, picks sort b
 | `--role ROLE` | One of `lead`, `coder`, or `reviewer`; default is all |
 | `--status STATUS` | Keep only matching role assessments and drop empty rows |
 | `--public-cleared` | Per-run public-data clearance attestation |
+| `--diversify-providers` | Round-robin providers in ascending lexical order within tied score buckets (default: exact lexical ID) |
 | `--json` | Emit detailed machine-readable output |
 
 Text output is intentionally privacy-preserving for real inputs: aggregate counts only, no model IDs. The synthetic demo is detailed because it contains no private data. Use `--json` only when detailed local output is intended. Failures emit no partial output and no input paths.

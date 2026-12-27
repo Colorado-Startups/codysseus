@@ -175,6 +175,7 @@ type RankCliOptions = {
   json: boolean;
   demo: boolean;
   publicCleared: boolean;
+  diversifyProviders: boolean;
   catalog?: string;
   prices?: string;
   evidence?: string;
@@ -185,12 +186,18 @@ type RankCliOptions = {
   status?: Status;
 };
 
-const RANK_BOOLEAN_FLAGS = new Set(['help', 'json', 'demo', 'public-cleared']);
+const RANK_BOOLEAN_FLAGS = new Set(['help', 'json', 'demo', 'public-cleared', 'diversify-providers']);
 const RANK_STRING_FLAGS = new Set(['catalog', 'prices', 'evidence', 'id', 'provider', 'group', 'role', 'status']);
 const STATUSES: readonly Status[] = ['blocked', 'research', 'qualified'];
 
 function parseRankCliArgs(args: readonly string[]): RankCliOptions {
-  const options: RankCliOptions = { help: false, json: false, demo: false, publicCleared: false };
+  const options: RankCliOptions = {
+    help: false,
+    json: false,
+    demo: false,
+    publicCleared: false,
+    diversifyProviders: false,
+  };
   const seen = new Set<string>();
 
   for (let index = 0; index < args.length; index += 1) {
@@ -207,6 +214,7 @@ function parseRankCliArgs(args: readonly string[]): RankCliOptions {
       if (flag === 'json') options.json = true;
       if (flag === 'demo') options.demo = true;
       if (flag === 'public-cleared') options.publicCleared = true;
+      if (flag === 'diversify-providers') options.diversifyProviders = true;
       continue;
     }
 
@@ -247,22 +255,25 @@ function rankHelpText(): string {
   return `Codysseus offline ranking
 
 Usage:
-  node src/cli.ts rank --demo [filters] [--json]
-  node src/cli.ts rank --catalog FILE --prices FILE [--evidence FILE] [filters] [--public-cleared] [--json]
+  node src/cli.ts rank --demo [filters] [--diversify-providers] [--json]
+  node src/cli.ts rank --catalog FILE --prices FILE [--evidence FILE] [filters] [--public-cleared] [--diversify-providers] [--json]
 
 Filters:
-  --id TEXT           Case-sensitive substring of the opaque model ID
-  --provider NAME     Exact provider prefix before the first slash
-  --group GROUP       free-private, free-public, or included-private
-  --role ROLE         lead, coder, or reviewer; default all roles
-  --status STATUS     blocked, research, or qualified
+  --id TEXT              Case-sensitive substring of the opaque model ID
+  --provider NAME        Exact provider prefix before the first slash
+  --group GROUP          free-private, free-public, or included-private
+  --role ROLE            lead, coder, or reviewer; default all roles
+  --status STATUS        blocked, research, or qualified
+
+Tie-breaking:
+  --diversify-providers  Round-robin providers in ascending lexical order within tied score buckets (default: exact lexical ID)
 
 Attestation:
-  --public-cleared    Per-run attestation that workspace, attachments, tools, and history are all nonconfidential
+  --public-cleared       Per-run attestation that workspace, attachments, tools, and history are all nonconfidential
 
 Output:
-  --json              Emit exact detailed ranking JSON
-  --help              Show this help
+  --json                 Emit exact detailed ranking JSON
+  --help                 Show this help
 
 Ranking is offline and evidence-bound. It never verifies access, activates a model, or treats unknown rates as zero.`;
 }
@@ -367,6 +378,7 @@ function runRank(args: readonly string[]): number {
       role: options.role,
       status: options.status,
       publicCleared: options.publicCleared,
+      diversifyProviders: options.diversifyProviders,
     });
     if (options.json) {
       console.log(JSON.stringify(output, null, 2));
