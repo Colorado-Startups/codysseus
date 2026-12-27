@@ -102,7 +102,7 @@ Use a fresh private temporary directory with a real `workspace` subdirectory. Do
 | Loopback endpoint | Loopback endpoint only. No provider credentials. |
 | Static verification | Checks installed JSON structure, policies, defaults, labels, variants, scope, overrides, and plugin hash |
 | Protocol proof | Not performed by setup apply; rollback remains independent of evidence and override files |
-| Integration boundary | Live preview only; no native integration or upgrade path. The offline CLI never starts a server; the opt-in macOS loopback probes below are separate diagnostics |
+| Integration boundary | No native UI integration or upgrade path. Sandbox, catalog, rank, doctor, and `setup` commands stay offline and never start a server; opt-in real-input `setup apply`/`rollback` writes scoped local configs, `team run` starts an ephemeral loopback `createTeamGate(0)` listener on `127.0.0.1` for the run duration, and the opt-in macOS loopback probes below are separate diagnostics |
 | Desktop probe | Optional macOS ACP binary diagnostic over a loopback recorder, not a UI probe; it proves nothing about Devin UI behavior |
 | Manual effort | Synthetic manual effort selection is required before a prompt |
 | Undo depth | Sandbox rollback is one-step receipt undo |
@@ -259,7 +259,7 @@ Team is the default only in the disposable `free-private` demo. Ordinary profile
 
 The remaining requests exercise failures and controls. A missing reviewer or exhausted pool stops before dispatch. A failed check, blocked review or timeout never replays an edit. No agent gets a shell. The fixture uses [explicit families and shared pools](examples/team.example.json), not live access claims. Budgets and the 60-second cooldown are local to one coordinator. Only one same-group alternate can be selected before work begins.
 
-The loopback recorder scripts model replies, including throttling and review. It does not test a provider's rate limits or replace independent code review. Each probe rolls back its project config and removes its own disposable home. Real inputs stay preview-only.
+The loopback recorder scripts model replies, including throttling and review. It does not test a provider's rate limits or replace independent code review. Each probe rolls back its project config and removes its own disposable home. These probes stay synthetic; opt-in real-input workspace, ACP profile, and Team `apply`/`rollback` and `team run` commands are separate and documented above.
 
 ## Ranking inputs
 
@@ -380,7 +380,7 @@ No data or code is copied from those projects.
 | Limitation | Meaning |
 | --- | --- |
 | Offline only | Prepare pinned exports and sidecars elsewhere; this CLI never downloads them |
-| Preview only | Selection is not entitlement and triggers no activation |
+| No entitlement activation | Catalog selection and ranking are not entitlement and trigger no provider activation; local config writes require explicit opt-in `setup apply` or `team run` |
 | Evidence bound | Ranking cannot verify access, measure quality, or fill missing evidence |
 | Alias conservative | Auto, free-router, dynamic, and latest aliases are blocked because evidence cannot transfer safely |
 | Additive Perkules import | An empty Perkules response never removes bundled perk rows |
