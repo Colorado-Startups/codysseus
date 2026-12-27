@@ -47,10 +47,30 @@ const ALLOWED_JS_TAGS = new Set(['', 'js', 'javascript', 'mjs']);
 const ALLOWED_JSON_TAGS = new Set(['', 'json']);
 
 const GRADER_SCRIPT = `
+const util = require('node:util');
 const vm = require('node:vm');
 const chunks = [];
 let totalBytes = 0;
 const MAX_INPUT = 65536;
+const strictDataEqual = (actual, expected, depth) => {
+  if (depth > 8) return false;
+  if (expected === null) return actual === null;
+  if (typeof expected === 'number') return typeof actual === 'number' && Number.isFinite(actual) && actual === expected;
+  if (typeof expected === 'string' || typeof expected === 'boolean') return actual === expected;
+  if (!Array.isArray(expected)) return false;
+  if (typeof actual !== 'object' || actual === null || util.types.isProxy(actual) || !Array.isArray(actual)) return false;
+  const lenDesc = Object.getOwnPropertyDescriptor(actual, 'length');
+  if (!lenDesc || !('value' in lenDesc) || lenDesc.value !== expected.length) return false;
+  const names = Object.getOwnPropertyNames(actual);
+  if (names.length !== expected.length + 1) return false;
+  if (Object.getOwnPropertySymbols(actual).length !== 0) return false;
+  for (let i = 0; i < expected.length; i += 1) {
+    const desc = Object.getOwnPropertyDescriptor(actual, String(i));
+    if (!desc || !('value' in desc)) return false;
+    if (!strictDataEqual(desc.value, expected[i], depth + 1)) return false;
+  }
+  return true;
+};
 process.stdin.on('data', (chunk) => {
   totalBytes += chunk.length;
   if (totalBytes <= MAX_INPUT) chunks.push(chunk);
@@ -74,7 +94,6 @@ process.stdin.on('end', () => {
   try {
     const ctx = vm.createContext(Object.create(null));
     const vmParse = vm.runInContext('JSON.parse', ctx, { timeout: vmTimeoutMs });
-    const vmStringify = vm.runInContext('JSON.stringify', ctx, { timeout: vmTimeoutMs });
     vm.runInContext(code + '\\n;', ctx, { timeout: vmTimeoutMs });
     const fn = vm.runInContext(
       'typeof ' + fnName + ' === "function" ? ' + fnName + ' : undefined',
@@ -87,7 +106,7 @@ process.stdin.on('end', () => {
     }
     for (let i = 0; i < cases.length; i += 1) {
       const inputJson = JSON.stringify(cases[i].input);
-      const expectedJson = JSON.stringify(cases[i].expected);
+      const expectedInput = JSON.parse(inputJson);
       const arg = vmParse(inputJson);
       Object.defineProperty(ctx, '__codysseus_arg', { value: arg, configurable: true, writable: false });
       Object.defineProperty(ctx, '__codysseus_fn', { value: fn, configurable: true, writable: false });
@@ -98,13 +117,11 @@ process.stdin.on('end', () => {
         delete ctx.__codysseus_arg;
         delete ctx.__codysseus_fn;
       }
-      const afterInputJson = vmStringify(arg);
-      if (afterInputJson !== inputJson) {
+      if (!strictDataEqual(arg, expectedInput, 0)) {
         finish(false, 'input-mutated');
         return;
       }
-      const actualJson = vmStringify(actual);
-      if (actualJson !== expectedJson) {
+      if (!strictDataEqual(actual, cases[i].expected, 0)) {
         finish(false, 'wrong-output');
         return;
       }

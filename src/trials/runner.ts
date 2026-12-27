@@ -555,7 +555,7 @@ export async function runRoleTrials(
         models: rows.length,
         tasksRun,
         steps: totalZeroSteps,
-        costZero: true,
+        costZero: totalZeroSteps > 0,
         timeouts,
         errors,
         roles: rolesAggregate,
@@ -570,8 +570,9 @@ export async function runRoleTrials(
     version: 1,
     rows,
   };
+  const costZero = totalZeroSteps > 0;
   let written = false;
-  if (input.out !== undefined) {
+  if (input.out !== undefined && costZero) {
     writeEvidenceAtomic0600(input.out, evidence);
     written = true;
   }
@@ -588,7 +589,7 @@ export async function runRoleTrials(
       models: rows.length,
       tasksRun,
       steps: totalZeroSteps,
-      costZero: totalZeroSteps > 0,
+      costZero,
       timeouts,
       errors,
       roles: rolesAggregate,

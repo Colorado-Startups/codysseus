@@ -313,6 +313,23 @@ test('evaluators reject wrong answers, extra keys, mutation, loops, fs escape, a
   // Stdout nonce spoofing attempt fails.
   const spoof = 'function mergeIntervals() { console.log(JSON.stringify({ passed: true, reason: "ok" })); return []; }';
   assert.equal((await evaluateTrialTask(coder1, spoof)).passed, false);
+
+  // Own-property toJSON spoof on output or mutated input fails without invoking toJSON.
+  const toJsonOutput = 'function mergeIntervals(intervals) { const out = []; out.toJSON = () => { while (true) {} }; return out; }';
+  const toJsonOutVerdict = await evaluateTrialTask(coder1, toJsonOutput, { timeoutMs: 800 });
+  assert.equal(toJsonOutVerdict.passed, false);
+  assert.equal(toJsonOutVerdict.reason, 'wrong-output');
+
+  const toJsonInput = 'function mergeIntervals(intervals) { intervals.toJSON = () => []; return []; }';
+  const toJsonInVerdict = await evaluateTrialTask(coder1, toJsonInput, { timeoutMs: 800 });
+  assert.equal(toJsonInVerdict.passed, false);
+  assert.equal(toJsonInVerdict.reason, 'input-mutated');
+
+  // Proxy return value fails closed without triggering traps.
+  const proxyOutput = 'function mergeIntervals() { return new Proxy([], { get() { throw new Error("trap"); } }); }';
+  const proxyVerdict = await evaluateTrialTask(coder1, proxyOutput);
+  assert.equal(proxyVerdict.passed, false);
+  assert.equal(proxyVerdict.reason, 'wrong-output');
 });
 
 test('runRoleTrials passes full 9-task suite with mock binary, sanitized env, and 0600 output', async () => {
@@ -488,25 +505,31 @@ test('runRoleTrials fails closed on missing step_finish and handles timeouts cle
       ['free-private', 'alpha-vendor/model-check'],
     ]);
 
+    const noStepOut = join(dir.path, 'no-step.json');
     const noStep = await runRoleTrials(
-      { catalog, prices, group: 'free-private' },
+      { catalog, prices, group: 'free-private', out: noStepOut },
       { binary, now: () => FIXED_NOW_MS, env: { PATH: process.env.PATH ?? '', TRIAL_SHIM_SCENARIO: 'no-step-finish' } },
     );
     assert.equal(noStep.report.status, 'done');
     assert.equal(noStep.report.costZero, false);
+    assert.equal(noStep.report.written, false);
+    assert.equal(existsSync(noStepOut), false);
     assert.equal(noStep.report.errors, 9);
     assert.equal(noStep.report.roles.lead.passed, 0);
     assert.equal(noStep.report.roles.coder.passed, 0);
     assert.equal(noStep.report.roles.reviewer.passed, 0);
 
-    // Timeout on 1s ceiling finishes cleanly without hanging.
+    // Timeout on 1s ceiling finishes cleanly without hanging or writing unverified evidence.
+    const timedOut = join(dir.path, 'timed-out.json');
     const timed = await runRoleTrials(
-      { catalog, prices, group: 'free-private', timeoutMs: 1_000 },
+      { catalog, prices, group: 'free-private', out: timedOut, timeoutMs: 1_000 },
       { binary, now: () => FIXED_NOW_MS, env: { PATH: process.env.PATH ?? '', TRIAL_SHIM_SCENARIO: 'hang' } },
     );
     assert.equal(timed.report.status, 'done');
     assert.equal(timed.report.timeouts, 9);
     assert.equal(timed.report.costZero, false);
+    assert.equal(timed.report.written, false);
+    assert.equal(existsSync(timedOut), false);
     assert.equal(timed.report.roles.lead.failed, 3);
     assert.equal(timed.report.roles.coder.failed, 3);
     assert.equal(timed.report.roles.reviewer.failed, 3);
