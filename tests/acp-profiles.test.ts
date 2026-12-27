@@ -481,6 +481,22 @@ test('strict target validation rejects symlinks, insecure modes, global dirs, ov
       join(fakeHome.path, '.devin'),
       join(fakeHome.path, 'Library', 'Application Support', 'Devin'),
       join(fakeHome.path, 'Library', 'Application Support', 'Windsurf'),
+      join(fakeHome.path, '.vibe'),
+      join(fakeHome.path, '.config', 'kilo'),
+      join(fakeHome.path, '.cline'),
+      join(fakeHome.path, '.gemini'),
+      join(fakeHome.path, '.antigravity'),
+      join(fakeHome.path, '.kiro'),
+      join(fakeHome.path, '.cursor'),
+      join(fakeHome.path, '.grok'),
+      join(fakeHome.path, '.copilot'),
+      join(fakeHome.path, '.kiro'),
+      join(fakeHome.path, 'xdg', 'goose'),
+      join(fakeHome.path, 'xdg', 'kilo'),
+      join(fakeHome.path, 'xdg', 'zed'),
+      join(fakeHome.path, 'Library', 'Application Support', 'Claude'),
+      join(fakeHome.path, 'Library', 'Application Support', 'AnythingLLM'),
+      join(fakeHome.path, 'Library', 'Application Support', 'Antigravity'),
     ];
     for (const dir of globalDirs) {
       mkdirSync(dir, { recursive: true, mode: 0o700 });

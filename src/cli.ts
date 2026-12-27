@@ -478,8 +478,8 @@ Output:
 
 Desktop GROUP and ACP --group are one of free-private, free-public, or included-private.
 Team CLIENT is opencode-desktop (default) or devin-acp.
-Real-input --workspace is project-scoped only (global OpenCode settings directories are always rejected) and aggregate-only.
-Real-input --acp-dir accepts repeatable --workspace DIR (exact canonical allowlist, no globs or parent/child matches; single-workspace --desktop rejects repeats) and writes acp-*.json profiles with least-privilege policies, mode 0600, no providers block, and client devin-acp; global OpenCode, Devin, and Windsurf directories are always rejected.
+Real-input --workspace is project-scoped only (global AI app settings directories including OpenCode, Devin, legacy Windsurf/Cursor, and the 23-app lineup are always rejected) and aggregate-only.
+Real-input --acp-dir accepts repeatable --workspace DIR (exact canonical allowlist, no globs or parent/child matches; single-workspace --desktop rejects repeats) and writes acp-*.json profiles with least-privilege policies, mode 0600, no providers block, and client devin-acp; global AI app directories (including OpenCode, Devin, legacy Windsurf now Devin Desktop / Antigravity, legacy Cursor now Grok Build, and the full 23-app lineup) are always rejected.
 Activation is fail-closed: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT matching CLIENT or all models are removed and requests blocked.
 
 The preview is offline. It never writes provider configuration, verifies access, activates a model, or treats observation as entitlement.`;
