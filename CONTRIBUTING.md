@@ -3,11 +3,13 @@
 | ✅ Standard CI order | Command |
 | --- | --- |
 | 1 Install | `npm ci --ignore-scripts --no-audit --no-fund` |
-| 2 Typecheck | `npm run typecheck` |
-| 3 Test | `npm test` |
-| 4 Catalog demo | `npm run demo` |
-| 5 Ranking demo | `npm run rank:demo` |
-| 6 Setup preview | `node src/cli.ts setup preview --demo --public-cleared --json` |
+| 2 Dash checker self-test | `node tools/check-dashes.mjs --self-test` |
+| 3 Dash hygiene check | `npm run check:dashes` |
+| 4 Typecheck | `npm run typecheck` |
+| 5 Test | `npm test` |
+| 6 Catalog demo | `npm run demo` |
+| 7 Ranking demo | `npm run rank:demo` |
+| 8 Setup preview | `node src/cli.ts setup preview --demo --public-cleared --json` |
 
 ## Synthetic local probes
 

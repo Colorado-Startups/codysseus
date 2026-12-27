@@ -6,7 +6,7 @@
 | `npm run rank:demo` | Synthetic picks with assessments and reasons (`node bin/codysseus.mjs rank --demo`) |
 | `node bin/codysseus.mjs setup preview --demo --public-cleared --json` | Three synthetic profiles, no writes |
 
-Requires Node.js 24 or newer. No install is needed for the demo because the CLI has no runtime dependencies. `bin/codysseus.mjs` is the executable CLI entrypoint (`codysseus` bin field) and delegates directly to `src/cli.ts`; both `node bin/codysseus.mjs` and `node src/cli.ts` work identically. In this quickstart, `--public-cleared` only unlocks the synthetic `free-public` profile; it is not an attestation about real data. See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+Requires Node.js 24 or newer. No install is needed for the demo because the CLI has no runtime dependencies. `bin/codysseus.mjs` is the executable CLI entrypoint (`codysseus` bin field) and delegates directly to `src/cli.ts`; both `node bin/codysseus.mjs` and `node src/cli.ts` work identically. In this quickstart, `--public-cleared` only unlocks the synthetic `free-public` profile; it is not an attestation about real data. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [THREAT-MODEL.md](THREAT-MODEL.md), [llms.txt](llms.txt), and [LICENSE](LICENSE).
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | Packaging contract | Rule |
 | --- | --- |
 | Tarball allowlist | `files` restricts `npm pack --dry-run` to `bin/`, `src/`, `adapters/`, `examples/`, `LICENSE`, `README.md`, and `package.json` |
-| Excluded files | `tests/`, `.github/`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `tsconfig.json`, `package-lock.json`, and local private artifacts are excluded |
+| Excluded files | `tests/`, `.github/`, `tools/`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `THREAT-MODEL.md`, `llms.txt`, `tsconfig.json`, `package-lock.json`, and local private artifacts are excluded |
 | Verification | `tests/package.test.ts` checks `bin` execution, package self-imports, unexported subpath blocking, and `npm pack --dry-run --json` hygiene |
 
 ## Commands
