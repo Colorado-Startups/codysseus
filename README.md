@@ -27,7 +27,7 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | Entrypoint | Target | Primary exports |
 | --- | --- | --- |
 | `codysseus` (`bin`) | `bin/codysseus.mjs` | Executable CLI entrypoint (`#!/usr/bin/env node`) delegating to `src/cli.ts` |
-| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `runTeamDriver`, `runDoctor`, `TRIAL_SUITE`, `evaluateTrialTask`, `runRoleTrials`, `verifyPluginDigest`, error classes, and constants |
+| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `runTeamDriver`, `runDoctor`, `buildObservedSnapshot`, `runObserve`, `ObserveError`, `TRIAL_SUITE`, `evaluateTrialTask`, `runRoleTrials`, `verifyPluginDigest`, error classes, and constants |
 | `codysseus/catalog` | `src/catalog.ts` | `assembleCatalog`, `assembleCatalogDetailed` |
 | `codysseus/rank` | `src/rank.ts` | `rank` |
 | `codysseus/setup` | `src/setup.ts` | `projectProfiles` |
@@ -49,6 +49,8 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | `node src/cli.ts doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]` | Read-only preflight check for OpenCode version, plugin digest, env overrides, dir hygiene, and sidecar expiry |
 | `node src/cli.ts trial --demo [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Run the built-in 9-task role trial suite offline against synthetic reference responses |
 | `node src/cli.ts trial --catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Run isolated zero-cost role trials via OpenCode and emit optional `0600` evidence JSON |
+| `node src/cli.ts observe --demo [--out FILE] [--json]` | Export a synthetic schema-valid `acp.json` snapshot (optional atomic `0600` write) |
+| `node src/cli.ts observe --inventory FILE (--models-file FILE \| --from-cli) [--out FILE] [--json]` | Filter a local model export or isolated CLI dump against `inventory.json` and export optional `0600` `acp.json` |
 
 For detailed synthetic JSON, run `node src/cli.ts --demo --json` or `node src/cli.ts rank --demo --json`. Ranking filters also work with `--demo`.
 
@@ -90,6 +92,22 @@ In catalog mode, `--pylon DIR` expects `plans.json` and `logins.json` directly i
 | Hardened `0600` output | Validates `--out` against symlinks, non-file targets, and guarded global AI settings paths before running; stages and atomically renames mode `0600` JSON valid under `parseRanking` |
 | No auto-attestation | Writes `checks: {}` and `kind: "role"` results only; operator-attested checks (`entitlement`, `costCoverage`, `hardStop`, `region`, `retention`, `training`, `tools`, `context`) are never auto-set to `true` |
 | Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, prompts, transcripts, and paths; exits `0` on verified zero-cost completion, `1` on abort/error, and `2` on invalid arguments |
+
+## Local ACP observation snapshot exporter
+
+| Mode | Command pattern | Writes | Proof boundary |
+| --- | --- | --- | --- |
+| Synthetic demo | `node src/cli.ts observe --demo [--out FILE] [--json]` | Optional `0600` `acp.json` only | Offline synthetic model list matching `examples/inventory.json` |
+| File transform | `node src/cli.ts observe --inventory FILE --models-file FILE [--out FILE] [--json]` | Optional `0600` `acp.json` only | Pure offline parse, normalize, deduplicate, and strict inventory filter |
+| Isolated CLI dump | `node src/cli.ts observe --inventory FILE --from-cli [--out FILE] [--json]` | Optional `0600` `acp.json` only | Isolated `opencode models --standalone` run with remote model fetches disabled |
+
+| Contract | Meaning |
+| --- | --- |
+| Offline and local only | Never fetches remote catalogs; `--from-cli` runs in a disposable `0700` temp directory with `OPENCODE_DISABLE_MODELS_FETCH=true`, `OPENCODE_DISABLE_AUTOUPDATE=true`, and stripped `CODYSSEUS_*` and `OPENCODE_*CONFIG*` env vars |
+| Strict schema and filter | Accepts OpenCode `GET /model` arrays, wrapped `{ models }`/`{ data }` lists, `{ providers }` configs, `models.json` maps, existing `{ version: 1, groups }` snapshots, and plain-line `opencode models --standalone` output; excludes unknown IDs outside `inventory.json`, deduplicates IDs and efforts deterministically, preserves `inventory.json` order, never fabricates missing efforts, and validates output through `parseAcp` |
+| Hardened `0600` write | Refuses symlinks (target, parent, and non-OS ancestors), hardlinks (`nlink !== 1`), non-file targets, root/home directories, guarded global AI settings directories, and parent directories looser than `0700`; stages and atomically renames mode `0600` JSON |
+| Observation boundary | Output is observation metadata only, never entitlement proof |
+| Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, display names, and paths; exits `0` on success, `1` on runtime/safety failure, and `2` on invalid arguments |
 
 ## ACP setup projection and sandbox
 

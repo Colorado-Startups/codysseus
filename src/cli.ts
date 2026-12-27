@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { INVENTORY_GROUPS, InputError, PERKS_PIN, PYLON_PIN } from '../adapters/public.ts';
 import { parseRanking } from '../adapters/ranking.ts';
@@ -11,6 +11,12 @@ import {
   type DoctorCheck,
   type DoctorReport,
 } from './doctor.ts';
+import {
+  buildDemoObservedModels,
+  ObserveError,
+  runObserve,
+  type ObserveReport,
+} from './observe.ts';
 import { rank, type RankOutput } from './rank.ts';
 import { projectProfiles, type Profile } from './setup.ts';
 import {
@@ -139,6 +145,7 @@ Usage:
   node src/cli.ts team run --help
   node src/cli.ts doctor --help
   node src/cli.ts trial --help
+  node src/cli.ts observe --help
 
 Required outside demo:
   --pylon DIR       Directory containing pinned plans.json and logins.json
@@ -1655,12 +1662,218 @@ async function runTrialCli(args: readonly string[]): Promise<number> {
   }
 }
 
+type ObserveCliOptions = {
+  help: boolean;
+  json: boolean;
+  demo: boolean;
+  fromCli: boolean;
+  inventory?: string;
+  modelsFile?: string;
+  out?: string;
+};
+
+const OBSERVE_BOOLEAN_FLAGS = new Set(['help', 'json', 'demo', 'from-cli']);
+const OBSERVE_STRING_FLAGS = new Set(['inventory', 'models-file', 'out']);
+const MAX_MODELS_FILE_BYTES = 16 * 1024 * 1024;
+
+function parseObserveCliArgs(args: readonly string[]): ObserveCliOptions {
+  const options: ObserveCliOptions = {
+    help: false,
+    json: false,
+    demo: false,
+    fromCli: false,
+  };
+  const seen = new Set<string>();
+
+  for (let index = 0; index < args.length; index += 1) {
+    const token = args[index];
+    if (!token.startsWith('--') || token === '--') usageFail();
+    const equals = token.indexOf('=');
+    const flag = token.slice(2, equals === -1 ? undefined : equals);
+    const inlineValue = equals === -1 ? undefined : token.slice(equals + 1);
+
+    if (OBSERVE_BOOLEAN_FLAGS.has(flag)) {
+      if (inlineValue !== undefined || seen.has(flag)) usageFail();
+      seen.add(flag);
+      if (flag === 'help') options.help = true;
+      if (flag === 'json') options.json = true;
+      if (flag === 'demo') options.demo = true;
+      if (flag === 'from-cli') options.fromCli = true;
+      continue;
+    }
+
+    if (!OBSERVE_STRING_FLAGS.has(flag) || seen.has(flag)) usageFail();
+    seen.add(flag);
+    let value: string;
+    if (inlineValue !== undefined) {
+      value = inlineValue;
+    } else {
+      index += 1;
+      if (index >= args.length) usageFail();
+      value = args[index];
+    }
+    if (value.length === 0 || value.startsWith('--')) usageFail();
+
+    if (flag === 'inventory') options.inventory = value;
+    if (flag === 'models-file') options.modelsFile = value;
+    if (flag === 'out') options.out = value;
+  }
+  return options;
+}
+
+function readModelsFile(path: string): unknown {
+  let size: number;
+  try {
+    const stat = statSync(path);
+    if (!stat.isFile()) throw new ReadError();
+    size = stat.size;
+  } catch (error) {
+    if (error instanceof ReadError) throw error;
+    throw new ReadError();
+  }
+  if (size > MAX_MODELS_FILE_BYTES) throw new InputError();
+
+  let raw: string;
+  try {
+    raw = readFileSync(path, 'utf8');
+  } catch {
+    throw new ReadError();
+  }
+  if (Buffer.byteLength(raw, 'utf8') > MAX_MODELS_FILE_BYTES) throw new InputError();
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) throw new InputError();
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      return JSON.parse(trimmed) as unknown;
+    } catch {
+      throw new InputError();
+    }
+  }
+  return raw;
+}
+
+function observeHelpText(): string {
+  return `Codysseus local ACP observation snapshot exporter
+
+Usage:
+  node src/cli.ts observe --demo [--out FILE] [--json]
+  node src/cli.ts observe --inventory FILE --models-file FILE [--out FILE] [--json]
+  node src/cli.ts observe --inventory FILE --from-cli [--out FILE] [--json]
+
+Options:
+  --demo              Use synthetic inventory and model data (no OpenCode CLI call)
+  --inventory FILE    Local inventory JSON to filter observed entries strictly against
+  --models-file FILE  Explicit local OpenCode model export (JSON or plain lines)
+  --from-cli          Run isolated offline opencode models --standalone dump
+  --out FILE          Atomically write mode 0600 acp.json (requires 0700 parent, no symlinks or global settings dirs)
+  --json              Emit aggregate JSON summary only
+  --help              Show this help
+
+Exit codes:
+  0                   Snapshot built (and written when --out is given)
+  1                   Read, validation, CLI dump, or output safety error
+  2                   Invalid arguments
+
+Offline/local only. Output is aggregate-only and omits model IDs, provider names, display names, and paths.
+Observation metadata is never entitlement proof.`;
+}
+
+function renderObserveText(report: ObserveReport): string {
+  const summaryRows: string[][] = [
+    ['source', report.source],
+    ['demo', report.demo ? 'yes' : 'no'],
+    ['inventory', String(report.totals.inventory)],
+    ['rawModels', String(report.totals.rawModels)],
+    ['duplicates', String(report.totals.duplicates)],
+    ['matched', String(report.totals.matched)],
+    ['excluded', String(report.totals.excluded)],
+    ['missing', String(report.totals.missing)],
+    ['withEfforts', String(report.totals.withEfforts)],
+    ['efforts', String(report.totals.efforts)],
+    ['written', report.written ? 'yes' : 'no'],
+  ];
+  const groupRows = report.groups.map((group) => [
+    group.group,
+    String(group.inventory),
+    String(group.observed),
+    String(group.missing),
+    String(group.withEfforts),
+    String(group.efforts),
+  ]);
+  return `Codysseus ACP observation snapshot summary
+offline only | aggregate only | observation is not entitlement
+
+${renderTable(['Metric', 'Value'], summaryRows)}
+
+${renderTable(['Group', 'Inventory', 'Observed', 'Missing', 'WithEfforts', 'Efforts'], groupRows)}
+
+Privacy note: observe output is aggregate only and omits model identifiers, provider names, display names, and paths.`;
+}
+
+function runObserveCli(args: readonly string[]): number {
+  try {
+    const options = parseObserveCliArgs(args);
+    if (options.help) {
+      if (args.length !== 1) throw new UsageError();
+      console.log(observeHelpText());
+      return 0;
+    }
+
+    const hasInventory = options.inventory !== undefined;
+    const hasModelsFile = options.modelsFile !== undefined;
+    if (options.demo) {
+      if (hasInventory || hasModelsFile || options.fromCli) throw new UsageError();
+    } else {
+      if (!hasInventory) throw new UsageError();
+      if (hasModelsFile === options.fromCli) throw new UsageError();
+    }
+
+    const result = options.demo
+      ? runObserve({
+          inventory: readJson(demoPath('inventory.json')),
+          rawModels: buildDemoObservedModels(),
+          source: 'demo',
+          demo: true,
+          out: options.out,
+        })
+      : runObserve({
+          inventory: readJson(options.inventory ?? ''),
+          rawModels: options.fromCli ? undefined : readModelsFile(options.modelsFile ?? ''),
+          source: options.fromCli ? 'from-cli' : 'models-file',
+          fromCli: options.fromCli,
+          out: options.out,
+        });
+
+    if (options.json) console.log(JSON.stringify(result.report, null, 2));
+    else console.log(renderObserveText(result.report));
+    return 0;
+  } catch (error) {
+    if (error instanceof UsageError) {
+      console.error(error.detail === undefined
+        ? 'error: invalid arguments; run observe with --help for usage'
+        : `error: ${error.detail}`);
+      return 2;
+    }
+    if (error instanceof ReadError) {
+      console.error('error: input file could not be read; check that it exists and is readable');
+      return 1;
+    }
+    if (error instanceof ObserveError || error instanceof TeamRunError) {
+      console.error(`error: ${error.message}`);
+      return 1;
+    }
+    console.error('error: invalid input; check the inventory, models export, and output path');
+    return 1;
+  }
+}
+
 async function run(args: readonly string[]): Promise<number> {
   if (args[0] === 'rank') return runRank(args.slice(1));
   if (args[0] === 'setup') return runSetup(args.slice(1));
   if (args[0] === 'team') return runTeam(args.slice(1));
   if (args[0] === 'doctor') return runDoctorCli(args.slice(1));
   if (args[0] === 'trial') return runTrialCli(args.slice(1));
+  if (args[0] === 'observe') return runObserveCli(args.slice(1));
   try {
     const options = parseCliArgs(args);
     if (options.help) {
