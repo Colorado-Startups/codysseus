@@ -365,6 +365,24 @@ test('CLI setup real text and JSON stay aggregate without identifiers or paths',
   }
 });
 
+test('CLI setup prints help for setup and all setup subcommands', () => {
+  const outputs = [
+    ['setup', '--help'],
+    ['setup', 'preview', '--help'],
+    ['setup', 'apply', '--help'],
+    ['setup', 'rollback', '--help'],
+  ].map((args) => {
+    const output = runCli(args);
+    assert.equal(output.status, 0, `${args.join(' ')}: ${output.stderr}`);
+    assert.equal(output.stderr, '');
+    assert.match(output.stdout, /Codysseus offline ACP setup preview/);
+    return output.stdout;
+  });
+  for (const stdout of outputs.slice(1)) {
+    assert.equal(stdout, outputs[0]);
+  }
+});
+
 test('CLI setup rejects repeated, mixed, and unknown flags without partial output or path leaks', () => {
   const secretPath = join(tmpdir(), 'secret-setup-input.json');
   for (const args of [
@@ -374,7 +392,15 @@ test('CLI setup rejects repeated, mixed, and unknown flags without partial outpu
     ['setup', 'preview', '--full', '--full'],
     ['setup', 'preview', '--demo', '--catalog', secretPath],
     ['setup', 'preview', '--catalog', secretPath],
+    ['setup', '--help', '--demo'],
+    ['setup', '--help', '--json'],
     ['setup', 'preview', '--help', '--demo'],
+    ['setup', 'preview', '--demo', '--help'],
+    ['setup', 'apply', '--help', '--demo'],
+    ['setup', 'apply', '--demo', '--help'],
+    ['setup', 'rollback', '--help', '--demo'],
+    ['setup', 'rollback', '--json', '--help'],
+    ['setup', 'unknown', '--help'],
   ]) {
     const output = runCli(args);
     assert.equal(output.status, 2, args.join(' '));

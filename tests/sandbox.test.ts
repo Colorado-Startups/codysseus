@@ -145,6 +145,33 @@ test('override files at root or workspace are rejected before mutation and rollb
   }
 });
 
+test('sandbox apply and rollback accept standalone --help and reject mixed --help flags', () => {
+  const box = sandbox();
+  try {
+    for (const args of [
+      ['setup', 'apply', '--help'],
+      ['setup', 'rollback', '--help'],
+    ]) {
+      const result = cli(args);
+      assert.equal(result.status, 0, `${args.join(' ')}: ${result.stderr}`);
+      assert.equal(result.stderr, '');
+      assert.match(result.stdout, /Codysseus offline ACP setup preview/);
+    }
+    for (const args of [
+      ['setup', 'apply', '--help', '--sandbox', box.root, '--port', String(port)],
+      ['setup', 'rollback', '--help', '--sandbox', box.root, '--port', String(port)],
+    ]) {
+      const result = cli(args);
+      assert.equal(result.status, 2, args.join(' '));
+      assert.equal(result.stdout, '');
+      assert.match(result.stderr, /invalid arguments/);
+      assert.equal(result.stderr.includes(box.root), false);
+    }
+  } finally {
+    box.cleanup();
+  }
+});
+
 test('sandbox validation rejects malformed roots, ports, digests, and non-demo apply', () => {
   const box = sandbox();
   try {

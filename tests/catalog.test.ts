@@ -236,10 +236,24 @@ function runCli(args: readonly string[]) {
   });
 }
 
+test('CLI prints top-level help when --help is passed alone', () => {
+  const result = runCli(['--help']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  assert.match(result.stdout, /Codysseus offline catalog preview/);
+});
+
 test('CLI rejects invalid flags and input flags mixed with demo', () => {
-  for (const args of [['--bogus'], ['--demo', '--perks', 'secret-input-path']]) {
+  for (const args of [
+    ['--bogus'],
+    ['--demo', '--perks', 'secret-input-path'],
+    ['--help', '--demo'],
+    ['--demo', '--help'],
+    ['--help', '--json'],
+    ['--help', '--perks', 'secret-input-path'],
+  ]) {
     const result = runCli(args);
-    assert.equal(result.status, 2);
+    assert.equal(result.status, 2, args.join(' '));
     assert.equal(result.stdout, '');
     assert.match(result.stderr, /invalid arguments/);
     assert.equal(result.stderr.includes('secret-input-path'), false);
