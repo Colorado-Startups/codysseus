@@ -81,6 +81,24 @@ export type {
 export { runTeamDriver, TeamRunError } from './team-run.ts';
 export type { TeamRunDeps, TeamRunInput, TeamRunResult } from './team-run.ts';
 
+export {
+  parseFamilyMetadata,
+  planTeamRoster,
+  runTeamRoster,
+  TeamRosterError,
+  validateTeamRosterOutputPath,
+  writeTeamRosterAtomic0600,
+} from './team-roster.ts';
+export type {
+  FamilyMetadata,
+  ModelFamilyEntry,
+  PlanTeamRosterInput,
+  PlanTeamRosterResult,
+  RunTeamRosterInput,
+  TeamRosterDocument,
+  TeamRosterReport,
+} from './team-roster.ts';
+
 export { DEFAULT_WARN_DAYS, MAX_WARN_DAYS, runDoctor } from './doctor.ts';
 export type {
   DoctorCheck,

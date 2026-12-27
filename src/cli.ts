@@ -44,6 +44,11 @@ import {
   type WorkspacePreview,
 } from './sandbox.ts';
 import { parseTeamRoster, type Intent } from './team.ts';
+import {
+  runTeamRoster,
+  TeamRosterError,
+  type TeamRosterReport,
+} from './team-roster.ts';
 import { runTeamDriver, TeamRunError, type TeamRunResult } from './team-run.ts';
 import {
   DEFAULT_TRIAL_TIMEOUT_MS,
@@ -142,6 +147,7 @@ Usage:
   node src/cli.ts rank --demo
   node src/cli.ts rank --help
   node src/cli.ts setup preview --help
+  node src/cli.ts team roster --help
   node src/cli.ts team run --help
   node src/cli.ts doctor --help
   node src/cli.ts trial --help
@@ -1170,11 +1176,40 @@ function parseTeamRunCliArgs(args: readonly string[]): TeamRunCliOptions {
   return options;
 }
 
+function teamRosterHelpText(): string {
+  return `Codysseus deterministic Team roster planner
+
+Usage:
+  node src/cli.ts team roster --desktop GROUP --families FILE --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--out FILE] [--public-cleared] [--json]
+
+Options:
+  --desktop GROUP     free-private, free-public, or included-private
+  --families FILE     Explicit { version: 1, models: [{ id, family, pool }] } metadata JSON
+  --catalog FILE      Catalog JSON file
+  --inventory FILE    Inventory groups JSON file
+  --prices FILE       Prices sidecar JSON file
+  --evidence FILE     Optional evidence sidecar JSON file
+  --acp FILE          Optional observed ACP snapshot JSON file
+  --out FILE          Atomically write mode 0600 roster.json (requires 0700 parent, no symlinks or global settings dirs)
+  --public-cleared    Per-run attestation that workspace, attachments, tools, and history are all nonconfidential
+  --json              Emit aggregate JSON summary only
+  --help              Show this help
+
+Exit codes:
+  0                   Roster planned and validated (and written when --out is given)
+  1                   Read, validation, disjoint-reviewer, or output safety error
+  2                   Invalid arguments
+
+Never guesses model families from IDs or vendor names; fails closed with no-disjoint-reviewer when no independent reviewer family qualifies.
+Output is aggregate-only and omits model IDs, provider names, versions, families, pools, and paths.`;
+}
+
 function teamRunHelpText(): string {
   return `Codysseus real-input Team run driver
 
 Usage:
   node src/cli.ts team run --desktop GROUP --workspace DIR --roster FILE --intent simple|research|change --prompt TEXT [--test-cmd CMD] [--client opencode-desktop|devin-acp] [--timeout-ms N] --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--json]
+  node src/cli.ts team roster --help
 
 Output:
   --json            Emit aggregate JSON only (omits model IDs, provider names, families, pools, prompts, test commands, and paths)
@@ -1222,7 +1257,164 @@ ${renderTable(['Metric', 'Value'], rows)}
 Privacy note: real-input team run output is aggregate only and omits model identifiers, provider names, families, pools, prompts, commands, and paths.`;
 }
 
+type TeamRosterCliOptions = {
+  help: boolean;
+  json: boolean;
+  publicCleared: boolean;
+  desktop?: string;
+  families?: string;
+  catalog?: string;
+  inventory?: string;
+  prices?: string;
+  evidence?: string;
+  acp?: string;
+  out?: string;
+};
+
+const TEAM_ROSTER_BOOLEAN_FLAGS = new Set(['help', 'json', 'public-cleared']);
+const TEAM_ROSTER_STRING_FLAGS = new Set([
+  'desktop',
+  'families',
+  'catalog',
+  'inventory',
+  'prices',
+  'evidence',
+  'acp',
+  'out',
+]);
+
+function parseTeamRosterCliArgs(args: readonly string[]): TeamRosterCliOptions {
+  const options: TeamRosterCliOptions = {
+    help: false,
+    json: false,
+    publicCleared: false,
+  };
+  const seen = new Set<string>();
+
+  for (let index = 0; index < args.length; index += 1) {
+    const token = args[index];
+    if (!token.startsWith('--') || token === '--') usageFail();
+    const equals = token.indexOf('=');
+    const flag = token.slice(2, equals === -1 ? undefined : equals);
+    const inlineValue = equals === -1 ? undefined : token.slice(equals + 1);
+
+    if (TEAM_ROSTER_BOOLEAN_FLAGS.has(flag)) {
+      if (inlineValue !== undefined || seen.has(flag)) usageFail();
+      seen.add(flag);
+      if (flag === 'help') options.help = true;
+      if (flag === 'json') options.json = true;
+      if (flag === 'public-cleared') options.publicCleared = true;
+      continue;
+    }
+
+    if (!TEAM_ROSTER_STRING_FLAGS.has(flag) || seen.has(flag)) usageFail();
+    seen.add(flag);
+    let value: string;
+    if (inlineValue !== undefined) {
+      value = inlineValue;
+    } else {
+      index += 1;
+      if (index >= args.length) usageFail();
+      value = args[index];
+    }
+    if (value.length === 0 || value.startsWith('--')) usageFail();
+
+    if (flag === 'desktop') options.desktop = value;
+    if (flag === 'families') options.families = value;
+    if (flag === 'catalog') options.catalog = value;
+    if (flag === 'inventory') options.inventory = value;
+    if (flag === 'prices') options.prices = value;
+    if (flag === 'evidence') options.evidence = value;
+    if (flag === 'acp') options.acp = value;
+    if (flag === 'out') options.out = value;
+  }
+  return options;
+}
+
+function renderTeamRosterText(report: TeamRosterReport): string {
+  const rows: string[][] = [
+    ['group', report.group],
+    ['workers', String(report.workers)],
+    ['providers', String(report.providers)],
+    ['families', String(report.families)],
+    ['pools', String(report.pools)],
+    ['agents.team', String(report.agents.team)],
+    ['agents.research', String(report.agents.research)],
+    ['agents.writer', String(report.agents.writer)],
+    ['agents.reviewer', String(report.agents.reviewer)],
+    ['alternates.research', String(report.alternates.research)],
+    ['alternates.writer', String(report.alternates.writer)],
+    ['alternates.reviewer', String(report.alternates.reviewer)],
+    ['reviewerFamiliesDisjoint', report.reviewerFamiliesDisjoint ? 'yes' : 'no'],
+    ['validated', report.validated ? 'yes' : 'no'],
+    ['written', report.written ? 'yes' : 'no'],
+  ];
+  return `Codysseus Team roster summary
+aggregate only | cross-family disjoint | validated
+
+${renderTable(['Metric', 'Value'], rows)}
+
+Privacy note: team roster output is aggregate only and omits model identifiers, provider names, versions, families, pools, and paths.`;
+}
+
+function runTeamRosterCli(args: readonly string[]): number {
+  try {
+    const options = parseTeamRosterCliArgs(args);
+    if (options.help) {
+      if (args.length !== 1) throw new UsageError();
+      console.log(teamRosterHelpText());
+      return 0;
+    }
+    const desktop = setupDesktop(options.desktop);
+    if (
+      desktop === undefined ||
+      options.families === undefined ||
+      options.catalog === undefined ||
+      options.inventory === undefined ||
+      options.prices === undefined
+    ) {
+      throw new UsageError();
+    }
+    const inputs = {
+      catalog: readJson(options.catalog),
+      inventory: readJson(options.inventory),
+      prices: readJson(options.prices),
+      evidence: options.evidence === undefined ? undefined : readJson(options.evidence),
+      acp: options.acp === undefined ? undefined : readJson(options.acp),
+    };
+    const families = readJson(options.families);
+    const result = runTeamRoster({
+      inputs,
+      families,
+      group: desktop,
+      publicCleared: options.publicCleared,
+      out: options.out,
+    });
+    if (options.json) console.log(JSON.stringify(result.report, null, 2));
+    else console.log(renderTeamRosterText(result.report));
+    return 0;
+  } catch (error) {
+    if (error instanceof UsageError) {
+      console.error(error.detail === undefined
+        ? 'error: invalid arguments; run team roster with --help for usage'
+        : `error: ${error.detail}`);
+      return 2;
+    }
+    if (error instanceof ReadError) {
+      console.error('error: input file could not be read; check that it exists and is readable');
+      return 1;
+    }
+    if (error instanceof TeamRosterError) {
+      console.error(`error: ${error.message}`);
+      return 1;
+    }
+    console.error('error: invalid input; check the catalog, inventory, prices, evidence, observed snapshot, families, and output path');
+    return 1;
+  }
+}
+
 async function runTeam(args: readonly string[]): Promise<number> {
+  if (args[0] === 'roster') return runTeamRosterCli(args.slice(1));
   try {
     if (args[0] === '--help' && args.length === 1) {
       console.log(teamRunHelpText());
