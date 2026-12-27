@@ -27,7 +27,7 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | Entrypoint | Target | Primary exports |
 | --- | --- | --- |
 | `codysseus` (`bin`) | `bin/codysseus.mjs` | Executable CLI entrypoint (`#!/usr/bin/env node`) delegating to `src/cli.ts` |
-| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `runTeamDriver`, `runDoctor`, `buildObservedSnapshot`, `runObserve`, `ObserveError`, `TRIAL_SUITE`, `evaluateTrialTask`, `runRoleTrials`, `verifyPluginDigest`, error classes, and constants |
+| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `parseFamilyMetadata`, `planTeamRoster`, `runTeamRoster`, `TeamRosterError`, `validateTeamRosterOutputPath`, `writeTeamRosterAtomic0600`, `runTeamDriver`, `runDoctor`, `buildObservedSnapshot`, `runObserve`, `ObserveError`, `TRIAL_SUITE`, `evaluateTrialTask`, `runRoleTrials`, `verifyPluginDigest`, error classes, and constants |
 | `codysseus/catalog` | `src/catalog.ts` | `assembleCatalog`, `assembleCatalogDetailed` |
 | `codysseus/rank` | `src/rank.ts` | `rank` |
 | `codysseus/setup` | `src/setup.ts` | `projectProfiles` |
@@ -51,6 +51,7 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | `node src/cli.ts trial --catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Run isolated zero-cost role trials via OpenCode and emit optional `0600` evidence JSON |
 | `node src/cli.ts observe --demo [--out FILE] [--json]` | Export a synthetic schema-valid `acp.json` snapshot (optional atomic `0600` write) |
 | `node src/cli.ts observe --inventory FILE (--models-file FILE \| --from-cli) [--out FILE] [--json]` | Filter a local model export or isolated CLI dump against `inventory.json` and export optional `0600` `acp.json` |
+| `node src/cli.ts team roster --desktop GROUP --families FILE --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--out FILE] [--public-cleared] [--json]` | Deterministically plan and validate a cross-family-disjoint `roster.json` with optional atomic `0600` write |
 
 For detailed synthetic JSON, run `node src/cli.ts --demo --json` or `node src/cli.ts rank --demo --json`. Ranking filters also work with `--demo`.
 
@@ -205,6 +206,23 @@ The roster file is `{ "version": 1, "workers": [...] }` where each worker has ex
 | Agent permissions | `team` denies all tools (`steps: 1`); `research` and `reviewer` allow `read` only; `writer` allows `edit` only; `shell`, `subagent`, and `external_directory` remain denied across all specialist and manual modes |
 | Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, families, pools, and paths |
 | Rollback isolation | Ordinary rollback cannot undo a team workspace, and team rollback requires matching `group`, `client`, and team mode |
+
+### Deterministic Team roster planner
+
+| Mode | Command pattern | Writes | Proof boundary |
+| --- | --- | --- | --- |
+| Team roster | `node src/cli.ts team roster --desktop GROUP --families FILE --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--out FILE] [--public-cleared] [--json]` | Optional `0600` `roster.json` only | Offline deterministic selection validated via `parseTeamRoster` and `createTeam`, aggregate-only summary |
+
+The families sidecar is `{ "version": 1, "models": [{ "id", "family", "pool" }] }` with exact keys, unique valid IDs, and trimmed non-empty `family` and `pool` strings.
+
+| Contract | Meaning |
+| --- | --- |
+| Explicit metadata only | Never guesses or infers model families or pools from model IDs or vendor prefixes; models absent from `--families` are skipped |
+| Top-5 qualification and exact joins | Consumes `projectProfiles` and `rank` picks (top 5 per role in the target group) with exact `(version, effort)` joins |
+| Cross-family diversity | Selects 1 `team` (`lead`), 1 `research` (`lead`), 1 `writer` (`coder`), and 1 disjoint-family `reviewer` (`reviewer`) plus up to 1 alternate per specialist role (`research`, `writer`, `reviewer`); compares families case-insensitively and backtracks when a greedy writer overlaps with the only independent reviewer family |
+| Fail-closed validation | Fails closed with `no-disjoint-reviewer` when no independent reviewer family qualifies (and `profile-blocked`, `no-qualified-team`, `no-qualified-research`, or `no-qualified-writer` otherwise); verifies output through both `parseTeamRoster` and `createTeam` before returning |
+| Hardened `0600` write | Refuses symlinks (target, parent, and non-OS ancestors), hardlinks (`nlink !== 1`), non-file targets, root/home dirs, guarded global AI settings dirs, and parent dirs looser than `0700`; stages and atomically renames mode `0600` JSON |
+| Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, versions, families, pools, and paths; exits `0` on success, `1` on runtime/validation/safety failure, and `2` on invalid arguments |
 
 ### Real-input Team run
 

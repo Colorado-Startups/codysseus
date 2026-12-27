@@ -453,40 +453,54 @@ function isUnsafeGlobalPath(targetPath: string): boolean {
   return isGlobalSettingsPath(targetPath) || isUnsafeAcpGlobalPath(targetPath);
 }
 
-function checkExistingTarget(targetPath: string): void {
+export type OutputErrorCode =
+  | 'invalid-out'
+  | 'unsafe-out'
+  | 'symlink-forbidden'
+  | 'insecure-parent'
+  | 'write-failed';
+
+function checkExistingTarget(
+  targetPath: string,
+  fail: (code: OutputErrorCode) => never,
+): void {
+  let existing;
   try {
-    const existing = lstatSync(targetPath);
-    if (existing.isSymbolicLink()) failObserve('symlink-forbidden');
-    if (!existing.isFile() || existing.nlink !== 1) failObserve('invalid-out');
-    if (typeof process.getuid === 'function' && existing.uid !== process.getuid()) {
-      failObserve('invalid-out');
-    }
+    existing = lstatSync(targetPath);
   } catch (error) {
-    if (error instanceof ObserveError) throw error;
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') failObserve('invalid-out');
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+    fail('invalid-out');
+  }
+  if (existing.isSymbolicLink()) fail('symlink-forbidden');
+  if (!existing.isFile() || existing.nlink !== 1) fail('invalid-out');
+  if (typeof process.getuid === 'function' && existing.uid !== process.getuid()) {
+    fail('invalid-out');
   }
 }
 
-export function validateObserveOutputPath(outPath: string): { parent: string; target: string } {
+export function validateManagedOutputPath(
+  outPath: string,
+  fail: (code: OutputErrorCode) => never,
+): { parent: string; target: string } {
   if (typeof outPath !== 'string' || outPath.trim().length === 0 || CONTROL_CHARS.test(outPath)) {
-    failObserve('invalid-out');
+    fail('invalid-out');
   }
-  if (outPath.endsWith('/') || outPath.endsWith('\\')) failObserve('invalid-out');
+  if (outPath.endsWith('/') || outPath.endsWith('\\')) fail('invalid-out');
   const resolved = resolve(outPath);
   const rawParent = dirname(resolved);
   const fileName = basename(resolved);
-  if (fileName.length === 0 || fileName === '.' || fileName === '..') failObserve('invalid-out');
-  if (isUnsafeGlobalPath(resolved) || isUnsafeGlobalPath(rawParent)) failObserve('unsafe-out');
+  if (fileName.length === 0 || fileName === '.' || fileName === '..') fail('invalid-out');
+  if (isUnsafeGlobalPath(resolved) || isUnsafeGlobalPath(rawParent)) fail('unsafe-out');
 
   const trimmedParent = stripTrailingDirSyntax(rawParent);
   let parentStat;
   try {
     parentStat = lstatSync(trimmedParent);
   } catch {
-    failObserve('invalid-out');
+    fail('invalid-out');
   }
-  if (parentStat.isSymbolicLink()) failObserve('symlink-forbidden');
-  if (!parentStat.isDirectory()) failObserve('invalid-out');
+  if (parentStat.isSymbolicLink()) fail('symlink-forbidden');
+  if (!parentStat.isDirectory()) fail('invalid-out');
 
   let current = trimmedParent;
   for (;;) {
@@ -496,9 +510,9 @@ export function validateObserveOutputPath(outPath: string): { parent: string; ta
       try {
         ancestorStat = lstatSync(current);
       } catch {
-        failObserve('invalid-out');
+        fail('invalid-out');
       }
-      if (ancestorStat.isSymbolicLink()) failObserve('symlink-forbidden');
+      if (ancestorStat.isSymbolicLink()) fail('symlink-forbidden');
     }
     const next = dirname(current);
     if (next === current) break;
@@ -509,21 +523,21 @@ export function validateObserveOutputPath(outPath: string): { parent: string; ta
   try {
     canonicalParent = realpathSync(trimmedParent);
   } catch {
-    failObserve('invalid-out');
+    fail('invalid-out');
   }
   let canonicalStat;
   try {
     canonicalStat = lstatSync(canonicalParent);
   } catch {
-    failObserve('invalid-out');
+    fail('invalid-out');
   }
-  if (canonicalStat.isSymbolicLink()) failObserve('symlink-forbidden');
-  if (!canonicalStat.isDirectory()) failObserve('invalid-out');
+  if (canonicalStat.isSymbolicLink()) fail('symlink-forbidden');
+  if (!canonicalStat.isDirectory()) fail('invalid-out');
 
   const target = join(canonicalParent, fileName);
-  if (isUnsafeGlobalPath(canonicalParent) || isUnsafeGlobalPath(target)) failObserve('unsafe-out');
+  if (isUnsafeGlobalPath(canonicalParent) || isUnsafeGlobalPath(target)) fail('unsafe-out');
 
-  if (parse(canonicalParent).root === canonicalParent) failObserve('insecure-parent');
+  if (parse(canonicalParent).root === canonicalParent) fail('insecure-parent');
   const home = homedir();
   if (home.length > 0) {
     let realHome = home;
@@ -532,19 +546,23 @@ export function validateObserveOutputPath(outPath: string): { parent: string; ta
     } catch {
       realHome = home;
     }
-    if (canonicalParent === home || canonicalParent === realHome) failObserve('insecure-parent');
+    if (canonicalParent === home || canonicalParent === realHome) fail('insecure-parent');
   }
   if (typeof process.getuid === 'function' && canonicalStat.uid !== process.getuid()) {
-    failObserve('insecure-parent');
+    fail('insecure-parent');
   }
   if (process.platform !== 'win32' && (canonicalStat.mode & 0o077) !== 0) {
-    failObserve('insecure-parent');
+    fail('insecure-parent');
   }
 
-  checkExistingTarget(join(trimmedParent, fileName));
-  checkExistingTarget(target);
+  checkExistingTarget(join(trimmedParent, fileName), fail);
+  checkExistingTarget(target, fail);
 
   return { parent: canonicalParent, target };
+}
+
+export function validateObserveOutputPath(outPath: string): { parent: string; target: string } {
+  return validateManagedOutputPath(outPath, failObserve);
 }
 
 function closeBestEffort(fd: number): void {
@@ -555,13 +573,22 @@ function closeBestEffort(fd: number): void {
   }
 }
 
-export function writeObservedSnapshotAtomic0600(outPath: string, snapshot: Snapshot): void {
-  const validated = parseAcp(snapshot);
-  const { parent, target } = validateObserveOutputPath(outPath);
-  const bytes = Buffer.from(`${JSON.stringify(validated, null, 2)}\n`, 'utf8');
-  const temporary = join(parent, `.codysseus-observe-${randomBytes(8).toString('hex')}.tmp`);
+export function writeJsonAtomic0600(
+  outPath: string,
+  value: unknown,
+  tempPrefix: string,
+  fail: (code: OutputErrorCode) => never,
+): void {
+  const { parent, target } = validateManagedOutputPath(outPath, fail);
+  const bytes = Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  const temporary = join(parent, `.codysseus-${tempPrefix}-${randomBytes(8).toString('hex')}.tmp`);
   let created = false;
   let fd: number | null = null;
+  let raised = false;
+  const raise = (code: OutputErrorCode): never => {
+    raised = true;
+    fail(code);
+  };
   try {
     fd = openSync(
       temporary,
@@ -571,9 +598,9 @@ export function writeObservedSnapshotAtomic0600(outPath: string, snapshot: Snaps
     created = true;
     fchmodSync(fd, MANAGED_OUTPUT_MODE);
     const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.nlink !== 1) failObserve('write-failed');
+    if (!stat.isFile() || stat.nlink !== 1) raise('write-failed');
     if (process.platform !== 'win32' && (stat.mode & 0o777) !== MANAGED_OUTPUT_MODE) {
-      failObserve('write-failed');
+      raise('write-failed');
     }
     let offset = 0;
     while (offset < bytes.length) {
@@ -582,7 +609,10 @@ export function writeObservedSnapshotAtomic0600(outPath: string, snapshot: Snaps
     fsyncSync(fd);
     closeSync(fd);
     fd = null;
-    validateObserveOutputPath(outPath);
+    const rechecked = validateManagedOutputPath(outPath, raise);
+    if (rechecked.parent !== parent || rechecked.target !== target) {
+      raise('write-failed');
+    }
     renameSync(temporary, target);
   } catch (error) {
     if (fd !== null) closeBestEffort(fd);
@@ -593,9 +623,14 @@ export function writeObservedSnapshotAtomic0600(outPath: string, snapshot: Snaps
         // Best-effort cleanup of the temp file created by this call.
       }
     }
-    if (error instanceof ObserveError) throw error;
-    failObserve('write-failed');
+    if (raised) throw error;
+    fail('write-failed');
   }
+}
+
+export function writeObservedSnapshotAtomic0600(outPath: string, snapshot: Snapshot): void {
+  const validated = parseAcp(snapshot);
+  writeJsonAtomic0600(outPath, validated, 'observe', failObserve);
 }
 
 function buildIsolatedObserveEnv(baseEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {

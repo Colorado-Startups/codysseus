@@ -11,6 +11,7 @@
 - `node bin/codysseus.mjs trial --demo|--catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]`: Run the 9-task deterministic role trial suite (`lead`, `coder`, `reviewer`) with strict `cost === 0` abort and optional `0600` evidence output (never auto-sets policy checks).
 - `node bin/codysseus.mjs observe --demo|--inventory FILE (--models-file FILE|--from-cli) [--out FILE] [--json]`: Export a schema-valid `acp.json` snapshot filtered strictly against `inventory.json` with atomic `0600` output and aggregate-only stdout.
 - `node bin/codysseus.mjs setup preview|apply|rollback`: Manage sandbox (`--sandbox DIR --port N`), real-input workspace (`--desktop GROUP --workspace DIR`), multi-workspace Devin ACP profiles (`--acp-dir DIR --workspace DIR ... [--group GROUP]`), or team workspaces (`--team --roster FILE --port N [--client opencode-desktop|devin-acp]`).
+- `node bin/codysseus.mjs team roster --desktop GROUP --families FILE --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--out FILE] [--public-cleared] [--json]`: Deterministically plan and validate a cross-family-disjoint `roster.json` (fails closed with `no-disjoint-reviewer`, optional atomic `0600` write, aggregate-only stdout).
 - `node bin/codysseus.mjs team run --desktop GROUP --workspace DIR --roster FILE --intent simple|research|change --prompt TEXT [--test-cmd CMD] [--client opencode-desktop|devin-acp] [--timeout-ms N] --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--json]`: Run a gated Team workflow with strict `cost === 0` abort and guaranteed rollback.
 
 ## Public ESM Exports
@@ -29,12 +30,13 @@
 - Prices: `{ checkedAt, scope, rows[] }` with HTTPS `source`, `classification`, and `input`, `output`, `request` rates.
 - Evidence: `{ version: 1, rows[] }` with identity, metadata, policy `checks`, and per-role trial `roles`.
 - Team roster: `{ version: 1, workers[] }` with exact keys `agent`, `group`, `id`, `version`, `effort`, `family`, and `pool`.
+- Families metadata: `{ version: 1, models[] }` with exact keys `id`, `family`, and `pool` (explicit caller-supplied metadata; never inferred from IDs).
 - Synthetic fixtures live under `examples/`.
 
 ## Safety Contracts
 
 - Offline by default: no telemetry, uploads, or network fetches; `team run` uses an ephemeral loopback listener on `127.0.0.1` only.
-- Aggregate-only redaction: real-input `setup`, `team run`, `doctor`, and `observe` omit model IDs, provider names, families, pools, prompts, commands, env values, and paths.
+- Aggregate-only redaction: real-input `setup`, `team run`, `team roster`, `doctor`, and `observe` omit model IDs, provider names, versions, families, pools, prompts, commands, env values, and paths.
 - Pinned inputs and plugin: SHA-256 pins for upstream exports (`PYLON_PIN`, `PERKS_PIN`) and `adapters/devin-acp/index.js` (`PLUGIN_DIGEST`).
 - Hardened local writes: `0700` owned root checks, 23-app global settings guard, `.codysseus.lock`, `O_NOFOLLOW`, `0600` temp staging, atomic rename, and receipt-bound rollback.
 - Fail-closed runtime gating: requires verified OpenCode (`2.6.3`, `2.6.6`, `2.6.7`), matching `CODYSSEUS_CLIENT`, exact workspace match, and mutual HMAC-SHA256 `CODYSSEUS_TEAM_TOKEN` authentication.
