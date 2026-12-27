@@ -91,6 +91,32 @@ export type {
   DoctorStatus,
 } from './doctor.ts';
 
+export {
+  evaluateTrialTask,
+  TASKS_PER_ROLE,
+  TRIAL_SUITE,
+  TRIAL_SUITE_SOURCE,
+  TRIAL_SUITE_VERSION,
+} from './trials/suite.ts';
+export type { EvaluateOptions, TrialTask, TrialTaskVerdict } from './trials/suite.ts';
+
+export {
+  DEFAULT_TRIAL_TIMEOUT_MS,
+  MAX_TRIAL_TIMEOUT_MS,
+  MIN_TRIAL_TIMEOUT_MS,
+  runRoleTrials,
+  TrialRunError,
+} from './trials/runner.ts';
+export type {
+  TrialEvidenceDocument,
+  TrialEvidenceRow,
+  TrialRoleAggregate,
+  TrialRunDeps,
+  TrialRunInput,
+  TrialRunReport,
+  TrialRunResult,
+} from './trials/runner.ts';
+
 export { TransactionError } from './transaction.ts';
 
 export { CHECKS, ROLES } from './types.ts';

@@ -27,7 +27,7 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | Entrypoint | Target | Primary exports |
 | --- | --- | --- |
 | `codysseus` (`bin`) | `bin/codysseus.mjs` | Executable CLI entrypoint (`#!/usr/bin/env node`) delegating to `src/cli.ts` |
-| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `runTeamDriver`, `runDoctor`, `verifyPluginDigest`, error classes, and constants |
+| `codysseus` (`.`) | `src/index.ts` | `assembleCatalog`, `assembleCatalogDetailed`, `parseRanking`, `rank`, `projectProfiles`, workspace/ACP/team preview, apply, and rollback helpers, `createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`, `runTeamDriver`, `runDoctor`, `TRIAL_SUITE`, `evaluateTrialTask`, `runRoleTrials`, `verifyPluginDigest`, error classes, and constants |
 | `codysseus/catalog` | `src/catalog.ts` | `assembleCatalog`, `assembleCatalogDetailed` |
 | `codysseus/rank` | `src/rank.ts` | `rank` |
 | `codysseus/setup` | `src/setup.ts` | `projectProfiles` |
@@ -47,6 +47,8 @@ Codysseus ships as an ESM package with `"private": true`, zero runtime dependenc
 | `node src/cli.ts --pylon DIR --perks FILE [--perkules FILE] [--mine FILE] [--inventory FILE] [--plan ID] [--json]` | Preview pinned exports |
 | `node src/cli.ts rank --catalog FILE --prices FILE [--evidence FILE] [filters] [--public-cleared] [--json]` | Rank local catalog and sidecars |
 | `node src/cli.ts doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]` | Read-only preflight check for OpenCode version, plugin digest, env overrides, dir hygiene, and sidecar expiry |
+| `node src/cli.ts trial --demo [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Run the built-in 9-task role trial suite offline against synthetic reference responses |
+| `node src/cli.ts trial --catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Run isolated zero-cost role trials via OpenCode and emit optional `0600` evidence JSON |
 
 For detailed synthetic JSON, run `node src/cli.ts --demo --json` or `node src/cli.ts rank --demo --json`. Ranking filters also work with `--demo`.
 
@@ -66,6 +68,28 @@ In catalog mode, `--pylon DIR` expects `plans.json` and `logins.json` directly i
 | Directory hygiene | Optional repeatable `--workspace DIR` and `--acp-dir DIR` checks enforce `0700` ownership, no symlinks, global settings guards, override files, stale `.codysseus.lock`, and unmanaged config/profile modes |
 | Sidecar freshness | Optional `--prices FILE` and `--evidence FILE` checks validate standalone schemas and flag expired, future, stale, incomplete, or expiring-soon rows (`--warn-days N`, `0` to `3650`, default `14`) |
 | Redaction and exit codes | Text and `--json` stdout/stderr omit paths, model IDs, price scopes, source URLs, and env values; exits `0` on `pass`/`warn`, `1` on hard `fail`, and `2` on invalid arguments |
+
+## Deterministic zero-cost role trials
+
+| Mode | Command pattern | Writes | Proof boundary |
+| --- | --- | --- | --- |
+| Demo suite | `node src/cli.ts trial --demo [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Optional `0600` evidence JSON only | Offline evaluator check against synthetic reference responses (no OpenCode call) |
+| Real opt-in suite | `node src/cli.ts trial --catalog FILE --prices FILE [--group GROUP] [--out FILE] [--timeout-ms N] [--json]` | Optional `0600` evidence JSON only | Isolated `opencode run --standalone --archived --format json` sessions with strict `step_finish.cost === 0` abort |
+
+| Role | Tasks | Grading method |
+| --- | ---: | --- |
+| `lead` | 3 | Deterministic exact-key JSON checks for DAG topological order and critical path, incident triage, and least-privilege routing |
+| `coder` | 3 | Pure JavaScript functions graded in an isolated `node --permission` child process with `vm` timeouts, cross-realm JSON comparisons, no input mutation, and nonce-verified verdicts |
+| `reviewer` | 3 | Deterministic exact-key JSON verdict and category checks covering a cost-bypass bug, a command-injection bug, and a clean fail-closed guard |
+
+| Contract | Meaning |
+| --- | --- |
+| Eligible candidates | Runs only zero-priced, non-future listings (skips nonzero, uncertain, incomplete, missing, future prices, and blocked `auto`/`latest`/`free-router` aliases) |
+| Strict zero-cost abort | Reuses `resolveOpenCodeBinary`, `parseOpenCodeEventLine`, and process-group termination from `src/team-run.ts`; any nonzero, negative, null, string, or missing `step_finish.cost` immediately kills the child process, exits `stopped` (`nonzero-cost`), and skips writing `--out` |
+| Isolated runtime | Runs each task in a fresh disposable `0700` temp directory with a fresh `ses_cd_trial_*` session ID, strips `CODYSSEUS_*` and `OPENCODE_*CONFIG*` env vars, and removes the temp dir in `finally` |
+| Hardened `0600` output | Validates `--out` against symlinks, non-file targets, and guarded global AI settings paths before running; stages and atomically renames mode `0600` JSON valid under `parseRanking` |
+| No auto-attestation | Writes `checks: {}` and `kind: "role"` results only; operator-attested checks (`entitlement`, `costCoverage`, `hardStop`, `region`, `retention`, `training`, `tools`, `context`) are never auto-set to `true` |
+| Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, prompts, transcripts, and paths; exits `0` on verified zero-cost completion, `1` on abort/error, and `2` on invalid arguments |
 
 ## ACP setup projection and sandbox
 
