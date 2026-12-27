@@ -26,7 +26,7 @@ flowchart LR
 | --- | --- |
 | Plugin pin and version allowlist | `adapters/devin-acp/index.js` is SHA-256 pinned in `src/sandbox.ts` and fails closed on unverified OpenCode versions, mismatched `CODYSSEUS_CLIENT`, or mismatched workspace directories |
 | Sandbox and transaction roots | Directory validation rejects symlinks, hardlinks, any group/other permission bits (`0o077`), root/home directories, and unmanaged target files |
-| Global settings guard | Real-input workspace and ACP profile writes unconditionally reject global OpenCode, Devin, and Windsurf settings directories |
+| Global settings guard | Real-input workspace and ACP profile writes unconditionally reject global OpenCode, Devin, legacy Windsurf (now Devin Desktop / Antigravity), legacy Cursor (now Grok Build), and other AI desktop/CLI settings directories |
 | Zero-cost abort | `team run` aborts immediately on any nonzero, null, or missing step cost and rolls back workspace changes in `finally` |
 | Redaction | Real-input stdout and stderr remain aggregate-only and omit model IDs, provider names, families, pools, prompts, commands, and paths |
 

@@ -139,7 +139,7 @@ The sandbox rejects non-demo input, non-synthetic providers, profile blockers, u
 | --- | --- |
 | Target scope | Requires existing non-symlink `DIR` and every `--workspace` owned by the current user with no group/other permission bits (`0700` or stricter); rejects root, home directories, and control characters |
 | Workspace allowlist | `--acp-dir` accepts repeatable `--workspace DIR`, deduplicates and sorts canonical paths into `options.workspaces`, and binds the digest to the sorted allowlist; `adapters/devin-acp/` matches exact listed paths only (no globs, parent matches, or child matches) and keeps single `options.workspace` compatible for `--desktop`. Single-workspace `--desktop` rejects repeated `--workspace` |
-| Global settings guard | Unconditionally rejects global OpenCode, Devin, and Windsurf directories (`~/.config/opencode`, `~/.opencode`, `~/Library/Application Support/opencode`, `$XDG_CONFIG_HOME/opencode`, `~/.windsurf`, `~/.devin`, `~/Library/Application Support/Devin`, `~/Library/Application Support/Windsurf`, and children) |
+| Global settings guard | Unconditionally rejects global OpenCode, Devin, legacy Windsurf (now Devin Desktop / Antigravity), legacy Cursor (now Grok Build), and all other listed AI desktop/CLI directories (`~/.config/opencode`, `~/.opencode`, `~/Library/Application Support/opencode`, `$XDG_CONFIG_HOME/opencode`, `~/.windsurf`, `~/.devin`, `~/Library/Application Support/Devin`, `~/Library/Application Support/Windsurf`, and the 23-app guard list below, plus children) |
 | Group selection | Omitting `--group` targets all three `acp-{free-private,free-public,included-private}.json` files via per-file atomic replace and fails closed if any group is blocked (an abrupt `SIGKILL` mid-commit leaves `.codysseus.lock` and fails closed for manual cleanup); passing `--group GROUP` targets only `acp-GROUP.json` with an isolated receipt (`.codysseus-acp-GROUP.json`) |
 | Least-privilege policies | Denies `provider.use`, `mcp.use`, and `websearch.use`, allows only verified providers from the group, sets `update: "disable"`, omits any `providers` block, and pins `adapters/devin-acp/` by SHA-256 with `client: "devin-acp"` |
 | Activation (fail-closed) | OpenCode `2.6.3`, `2.6.6`, or `2.6.7` must be launched with `CODYSSEUS_CLIENT=devin-acp` for a listed workspace; unmarked launches or unlisted directories fail closed by removing all models and blocking all requests |
@@ -178,6 +178,36 @@ The roster file is `{ "version": 1, "workers": [...] }` where each worker has ex
 | Strict zero-cost abort | Every `step_finish` event must report finite numeric `cost === 0`; any nonzero, null, or missing cost disarms the gate, terminates the child process immediately, and exits with `status: "stopped"` and `reason: "nonzero-cost"` |
 | Strict redaction | Text and `--json` stdout/stderr remain aggregate-only and omit model IDs, provider names, families, pools, prompts, test commands, and paths |
 | Guaranteed rollback | Restores prior workspace state via `rollbackTeamWorkspace` inside `finally`, including on errors, failed checks, cost aborts, and `SIGINT`/`SIGTERM` |
+
+## Guarded AI Desktop Apps & CLIs
+
+Real-input workspace and ACP profile writes refuse to target global configuration directories for these 23 AI app families (open-source and open-weight first, latest 2026 names):
+
+| App Family | Group | Surfaces | Guarded Global Paths |
+| --- | --- | --- | --- |
+| Hermes | Open | Desktop, CLI | `~/.hermes` |
+| Goose | Open | Desktop, CLI | `~/.config/goose` |
+| OpenClaw | Open | Desktop, CLI | `~/.openclaw` |
+| OpenHands | Open | Agent Canvas Desktop, CLI | `~/.openhands` |
+| OpenCode | Open | Desktop, CLI | `~/.config/opencode`, `~/.opencode`, `~/Library/Application Support/opencode`, `$XDG_CONFIG_HOME/opencode` |
+| Mistral Vibe | Open | Desktop, CLI (`vibe-acp`) | `~/.vibe` |
+| Kilo Code | Open | Desktop, IDE, CLI | `~/.config/kilo` |
+| Cline | Open | Desktop, IDE, CLI | `~/.cline` |
+| Jan | Open | Desktop, CLI | `~/.jan`, `~/Library/Application Support/Jan` |
+| Zed | Open | IDE | `~/.config/zed`, `~/Library/Application Support/Zed` |
+| AnythingLLM | Open | Desktop | `~/Library/Application Support/AnythingLLM` |
+| Ollama | Open | Desktop, CLI | `~/.ollama` |
+| LM Studio | Open | Desktop, CLI | `~/.lmstudio`, `~/Library/Application Support/LM Studio` |
+| BoodleBox | Commercial | Desktop / Web | Remote web Connectors only (no local global config dir) |
+| Claude | Commercial | Claude Desktop / Cowork, Claude Code CLI | `~/.claude`, `~/Library/Application Support/Claude` |
+| Gemini | Commercial | Gemini Desktop / Web, Gemini CLI | `~/.gemini` |
+| Antigravity | Commercial | Desktop / IDE, `agy` CLI (legacy Windsurf) | `~/.antigravity`, `~/.gemini`, `~/Library/Application Support/Antigravity`, `~/.windsurf` |
+| ChatGPT & Codex | Commercial | ChatGPT Desktop, Codex Desktop, Codex CLI | `~/.codex` |
+| Grok Build | Commercial | Desktop / IDE, CLI (legacy Cursor) | `~/.grok`, `~/.cursor`, `~/Library/Application Support/Cursor` |
+| Devin | Commercial | Devin Desktop / IDE, CLI (legacy Windsurf) | `~/.devin`, `~/Library/Application Support/Devin`, `~/.windsurf`, `~/Library/Application Support/Windsurf` |
+| GitHub Copilot | Commercial | Desktop App, VS Code IDE, Copilot CLI | `~/.copilot` |
+| Microsoft Copilot | Commercial | Desktop App / Teams, `wiqd` CLI | Remote M365 Connectors (no local global config dir) |
+| Kiro | Commercial | IDE, `kiro-cli` | `~/.kiro` |
 
 ## OpenCode Desktop synthetic workspace
 

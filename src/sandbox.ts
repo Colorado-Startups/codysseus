@@ -693,6 +693,53 @@ function devinGlobalDirs(): string[] {
   return [...dirs];
 }
 
+function aiClientGlobalDirs(): string[] {
+  const home = homedir();
+  if (home.length === 0) return [];
+  let realHome = home;
+  try {
+    realHome = realpathSync(home);
+  } catch {
+    realHome = home;
+  }
+  const roots = realHome !== home ? [home, realHome] : [home];
+  const candidates: string[] = [];
+  for (const base of roots) {
+    candidates.push(join(base, '.hermes'));
+    candidates.push(join(base, '.config', 'goose'));
+    candidates.push(join(base, '.openclaw'));
+    candidates.push(join(base, '.openhands'));
+    candidates.push(join(base, '.vibe'));
+    candidates.push(join(base, '.config', 'kilo'));
+    candidates.push(join(base, '.cline'));
+    candidates.push(join(base, '.jan'));
+    candidates.push(join(base, '.config', 'zed'));
+    candidates.push(join(base, '.ollama'));
+    candidates.push(join(base, '.lmstudio'));
+    candidates.push(join(base, '.claude'));
+    candidates.push(join(base, '.gemini'));
+    candidates.push(join(base, '.antigravity'));
+    candidates.push(join(base, '.codex'));
+    candidates.push(join(base, '.grok'));
+    candidates.push(join(base, '.cursor'));
+    candidates.push(join(base, '.copilot'));
+    candidates.push(join(base, '.kiro'));
+    candidates.push(join(base, 'Library', 'Application Support', 'Claude'));
+    candidates.push(join(base, 'Library', 'Application Support', 'Jan'));
+    candidates.push(join(base, 'Library', 'Application Support', 'AnythingLLM'));
+    candidates.push(join(base, 'Library', 'Application Support', 'LM Studio'));
+    candidates.push(join(base, 'Library', 'Application Support', 'Zed'));
+    candidates.push(join(base, 'Library', 'Application Support', 'Cursor'));
+    candidates.push(join(base, 'Library', 'Application Support', 'Antigravity'));
+  }
+  const dirs = new Set<string>();
+  for (const candidate of candidates) {
+    dirs.add(resolve(candidate));
+    dirs.add(resolvePathDeep(candidate));
+  }
+  return [...dirs];
+}
+
 function isGlobalPathIn(canonical: string, dirs: readonly string[]): boolean {
   if (dirs.some((dir) => isSameOrChild(canonical, dir))) return true;
   const workspaceAncestors = ancestorIds(canonical);
@@ -708,11 +755,11 @@ function isGlobalPathIn(canonical: string, dirs: readonly string[]): boolean {
 }
 
 export function isGlobalSettingsPath(canonical: string): boolean {
-  return isGlobalPathIn(canonical, globalSettingsDirs());
+  return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...aiClientGlobalDirs()]);
 }
 
 export function isUnsafeAcpGlobalPath(canonical: string): boolean {
-  return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...devinGlobalDirs()]);
+  return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...devinGlobalDirs(), ...aiClientGlobalDirs()]);
 }
 
 export function validateWorkspaceScope(workspace: string, checkOverrides = true): string {
