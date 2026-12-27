@@ -19,6 +19,8 @@ jobs:
       node-version: '24'
       standard: |
         npm ci --ignore-scripts --no-audit --no-fund
+        node tools/check-dashes.mjs --self-test
+        npm run check:dashes
         npm run typecheck
         npm test
         npm run demo

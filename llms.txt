@@ -1,0 +1,49 @@
+# codysseus
+
+> Zero-dependency Apache-2.0 CLI and ESM package (Node.js >=24 native type-stripping) for offline catalog preview, evidence-bound model ranking, reversible OpenCode Desktop and Devin ACP routing, and `$0`-verified Team runs.
+
+## CLI Commands
+
+- `node bin/codysseus.mjs --demo [--json]`: Preview grouped synthetic catalog listings (all `unverified`).
+- `node bin/codysseus.mjs --pylon DIR --perks FILE [--perkules FILE] [--mine FILE] [--inventory FILE] [--plan ID] [--json]`: Preview pinned local exports offline.
+- `node bin/codysseus.mjs rank --demo [--id TEXT] [--provider NAME] [--group GROUP] [--role ROLE] [--status STATUS] [--public-cleared] [--json]`: Rank synthetic listings, prices, and role evidence (replace `--demo` with `--catalog`, `--prices`, and optional `--evidence` for real inputs).
+- `node bin/codysseus.mjs doctor [--workspace DIR ...] [--acp-dir DIR] [--prices FILE] [--evidence FILE] [--warn-days N] [--json]`: Read-only offline preflight check for OpenCode version, plugin digest, env overrides, dir hygiene, and sidecar expiry.
+- `node bin/codysseus.mjs setup preview|apply|rollback`: Manage sandbox (`--sandbox DIR --port N`), real-input workspace (`--desktop GROUP --workspace DIR`), multi-workspace Devin ACP profiles (`--acp-dir DIR --workspace DIR ... [--group GROUP]`), or team workspaces (`--team --roster FILE --port N [--client opencode-desktop|devin-acp]`).
+- `node bin/codysseus.mjs team run --desktop GROUP --workspace DIR --roster FILE --intent simple|research|change --prompt TEXT [--test-cmd CMD] [--client opencode-desktop|devin-acp] [--timeout-ms N] --catalog FILE --inventory FILE --prices FILE [--evidence FILE] [--acp FILE] [--public-cleared] [--json]`: Run a gated Team workflow with strict `cost === 0` abort and guaranteed rollback.
+
+## Public ESM Exports
+
+- `codysseus` (`.`): `src/index.ts` (catalog, rank, setup, sandbox, team, team-run, doctor, error classes, and constants)
+- `codysseus/catalog`: `src/catalog.ts` (`assembleCatalog`, `assembleCatalogDetailed`)
+- `codysseus/rank`: `src/rank.ts` (`rank`)
+- `codysseus/setup`: `src/setup.ts` (`projectProfiles`)
+- `codysseus/team`: `src/team.ts` (`createTeam`, `createTeamGate`, `parseTeamRoster`, `parseWorker`)
+- `codysseus/doctor`: `src/doctor.ts` (`runDoctor`, `DEFAULT_WARN_DAYS`, `MAX_WARN_DAYS`)
+- Executable bin: `codysseus` (`bin/codysseus.mjs`, delegates to `src/cli.ts`)
+
+## Input & Sidecar Schemas
+
+- Catalog: `{ items, selectedPlanIds, listings }` with `group` in `free-private`, `free-public`, or `included-private` and `access: "unverified"`.
+- Prices: `{ checkedAt, scope, rows[] }` with HTTPS `source`, `classification`, and `input`, `output`, `request` rates.
+- Evidence: `{ version: 1, rows[] }` with identity, metadata, policy `checks`, and per-role trial `roles`.
+- Team roster: `{ version: 1, workers[] }` with exact keys `agent`, `group`, `id`, `version`, `effort`, `family`, and `pool`.
+- Synthetic fixtures live under `examples/`.
+
+## Safety Contracts
+
+- Offline by default: no telemetry, uploads, or network fetches; `team run` uses an ephemeral loopback listener on `127.0.0.1` only.
+- Aggregate-only redaction: real-input `setup`, `team run`, and `doctor` omit model IDs, provider names, families, pools, prompts, commands, env values, and paths.
+- Pinned inputs and plugin: SHA-256 pins for upstream exports (`PYLON_PIN`, `PERKS_PIN`) and `adapters/devin-acp/index.js` (`PLUGIN_DIGEST`).
+- Hardened local writes: `0700` owned root checks, 23-app global settings guard, `.codysseus.lock`, `O_NOFOLLOW`, `0600` temp staging, atomic rename, and receipt-bound rollback.
+- Fail-closed runtime gating: requires verified OpenCode (`2.6.3`, `2.6.6`, `2.6.7`), matching `CODYSSEUS_CLIENT`, exact workspace match, and mutual HMAC-SHA256 `CODYSSEUS_TEAM_TOKEN` authentication.
+- Strict zero-cost abort: any nonzero, null, or missing `step_finish.cost` disarms the gate, kills the child process group, and rolls back in `finally`.
+
+## Documentation
+
+- [README.md](https://github.com/Colorado-Startups/codysseus/blob/main/README.md)
+- [THREAT-MODEL.md](https://github.com/Colorado-Startups/codysseus/blob/main/THREAT-MODEL.md)
+- [SECURITY.md](https://github.com/Colorado-Startups/codysseus/blob/main/SECURITY.md)
+- [AGENTS.md](https://github.com/Colorado-Startups/codysseus/blob/main/AGENTS.md)
+- [CONTRIBUTING.md](https://github.com/Colorado-Startups/codysseus/blob/main/CONTRIBUTING.md)
+- [LICENSE](https://github.com/Colorado-Startups/codysseus/blob/main/LICENSE)
+- [Project Board #51](https://github.com/orgs/Colorado-Startups/projects/51)

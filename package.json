@@ -48,6 +48,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "check:dashes": "node tools/check-dashes.mjs",
     "demo": "node bin/codysseus.mjs --demo",
     "rank:demo": "node bin/codysseus.mjs rank --demo"
   },
