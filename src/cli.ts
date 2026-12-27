@@ -703,11 +703,15 @@ Privacy note: real-input ACP profile output is aggregate only and omits model id
 
 function runSetup(args: readonly string[]): number {
   try {
+    if (args[0] === '--help' && args.length === 1) {
+      console.log(setupHelpText());
+      return 0;
+    }
     const action = args[0];
     if (action !== 'preview' && action !== 'apply' && action !== 'rollback') throw new UsageError();
     const options = parseSetupCliArgs(args.slice(1));
     if (options.help) {
-      if (action !== 'preview' || args.length !== 2) throw new UsageError();
+      if (args.length !== 2) throw new UsageError();
       console.log(setupHelpText());
       return 0;
     }
@@ -1464,6 +1468,7 @@ async function run(args: readonly string[]): Promise<number> {
   try {
     const options = parseCliArgs(args);
     if (options.help) {
+      if (args.length !== 1) throw new UsageError();
       console.log(helpText());
       return 0;
     }
