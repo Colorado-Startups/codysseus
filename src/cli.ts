@@ -634,8 +634,10 @@ function renderTeamWorkspaceText(
   value: TeamWorkspacePreview | SandboxApplyResult | SandboxRollbackResult,
   desktop: Group,
   client: TeamClient,
+  port?: number,
 ): string {
   const rows: string[][] = [['group', desktop], ['client', client]];
+  const gateUrl = `http://127.0.0.1:${port === undefined ? '<port>' : String(port)}/team/authorize`;
   if ('mode' in value) {
     rows.push(['digest', value.digest]);
     rows.push(['workers', String(value.workers)]);
@@ -659,7 +661,7 @@ offline static verification only | aggregate only | no protocol run
 
 ${renderTable(['Metric', 'Value'], rows)}
 
-Activation: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT=${client} and per-run CODYSSEUS_TEAM_TOKEN (64 lowercase hex chars); unmarked or untokened launches fail closed (all models removed).
+Activation: launch OpenCode 2.6.3, 2.6.6, or 2.6.7 with CODYSSEUS_CLIENT=${client}, per-run CODYSSEUS_TEAM_TOKEN (64 lowercase hex chars), and an armed loopback createTeamGate listener serving POST ${gateUrl} (or use node src/cli.ts team run); unmarked, untokened, or ungated launches fail closed (all models removed or requests blocked).
 Privacy note: real-input workspace output is aggregate only and omits model identifiers, provider names, families, pools, and paths.`;
 }
 
@@ -837,7 +839,7 @@ function runSetup(args: readonly string[]): number {
           ? applyTeamWorkspace({ ...teamInput, digest: digest ?? '' })
           : previewTeamWorkspace(teamInput);
         if (options.json) console.log(JSON.stringify(result, null, 2));
-        else console.log(renderTeamWorkspaceText(action, result, desktop, client));
+        else console.log(renderTeamWorkspaceText(action, result, desktop, client, port));
         return 0;
       }
 

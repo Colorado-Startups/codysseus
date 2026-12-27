@@ -774,7 +774,21 @@ test('real-input team workspace preview, apply, verify, redact, isolate rollback
     assert.equal(previewText.status, 0, previewText.stderr);
     assert.match(previewText.stdout, /^Codysseus Team workspace preview/);
     assert.match(previewText.stdout, /aggregate only/);
+    assert.match(previewText.stdout, /CODYSSEUS_CLIENT=opencode-desktop/);
+    assert.match(previewText.stdout, /CODYSSEUS_TEAM_TOKEN/);
+    assert.match(previewText.stdout, /armed loopback createTeamGate listener serving POST http:\/\/127\.0\.0\.1:49152\/team\/authorize/);
+    assert.match(previewText.stdout, /node src\/cli\.ts team run/);
     assertRedacted(previewText.stdout + previewText.stderr, canaries);
+
+    const customPreviewText = cli([
+      'setup', 'preview', '--desktop', 'included-private', '--workspace', ws.path,
+      '--team', '--client', 'devin-acp', '--roster', rosterPath, '--port', '54321', ...flags,
+    ]);
+    assert.equal(customPreviewText.status, 0, customPreviewText.stderr);
+    assert.match(customPreviewText.stdout, /CODYSSEUS_CLIENT=devin-acp/);
+    assert.match(customPreviewText.stdout, /armed loopback createTeamGate listener serving POST http:\/\/127\.0\.0\.1:54321\/team\/authorize/);
+    assert.match(customPreviewText.stdout, /node src\/cli\.ts team run/);
+    assertRedacted(customPreviewText.stdout + customPreviewText.stderr, canaries);
 
     const previewRes = cli(['setup', 'preview', ...baseArgs, '--json']);
     assert.equal(previewRes.status, 0, previewRes.stderr);
@@ -855,6 +869,16 @@ test('real-input team workspace preview, apply, verify, redact, isolate rollback
     assert.equal(cli(['setup', 'apply', ...baseArgs, '--digest', repeatPreview.digest, '--json']).status, 0);
     assert.deepEqual(readFileSync(receipt), receiptBefore);
 
+    const applyText = cli(['setup', 'apply', ...baseArgs, '--digest', repeatPreview.digest]);
+    assert.equal(applyText.status, 0, applyText.stderr);
+    assert.match(applyText.stdout, /^Codysseus Team workspace apply/);
+    assert.match(applyText.stdout, /CODYSSEUS_CLIENT=opencode-desktop/);
+    assert.match(applyText.stdout, /CODYSSEUS_TEAM_TOKEN/);
+    assert.match(applyText.stdout, /armed loopback createTeamGate listener serving POST http:\/\/127\.0\.0\.1:49152\/team\/authorize/);
+    assert.match(applyText.stdout, /node src\/cli\.ts team run/);
+    assertRedacted(applyText.stdout + applyText.stderr, canaries);
+    assert.deepEqual(readFileSync(receipt), receiptBefore);
+
     // Cross-isolation: ordinary rollback, wrong client, and wrong group fail.
     for (const badRollback of [
       ['setup', 'rollback', '--desktop', 'included-private', '--workspace', ws.path, '--digest', preview.digest, '--json'],
@@ -870,6 +894,9 @@ test('real-input team workspace preview, apply, verify, redact, isolate rollback
     const okRollback = cli(['setup', 'rollback', '--desktop', 'included-private', '--workspace', ws.path, '--team', '--digest', preview.digest]);
     assert.equal(okRollback.status, 0, okRollback.stderr);
     assert.match(okRollback.stdout, /^Codysseus Team workspace rollback/);
+    assert.match(okRollback.stdout, /CODYSSEUS_CLIENT=opencode-desktop/);
+    assert.match(okRollback.stdout, /armed loopback createTeamGate listener serving POST http:\/\/127\.0\.0\.1:<port>\/team\/authorize/);
+    assert.match(okRollback.stdout, /node src\/cli\.ts team run/);
     assertRedacted(okRollback.stdout + okRollback.stderr, canaries);
     assert.equal(existsSync(target), false);
   } finally {
