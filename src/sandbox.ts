@@ -622,19 +622,30 @@ function isSameOrChild(target: string, base: string): boolean {
   return normTarget === normBase || normTarget.startsWith(`${normBase}${sep}`);
 }
 
-function globalSettingsDirs(): string[] {
-  const home = homedir();
-  let realHome = home;
-  if (home.length > 0) {
-    try {
-      realHome = realpathSync(home);
-    } catch {
-      realHome = home;
-    }
+function expandGlobalDirs(candidates: readonly string[]): string[] {
+  const dirs = new Set<string>();
+  for (const candidate of candidates) {
+    dirs.add(resolve(candidate));
+    dirs.add(resolvePathDeep(candidate));
   }
+  return [...dirs];
+}
+
+function homeRoots(): string[] {
+  const home = homedir();
+  if (home.length === 0) return [];
+  let realHome = home;
+  try {
+    realHome = realpathSync(home);
+  } catch {
+    realHome = home;
+  }
+  return realHome !== home ? [home, realHome] : [home];
+}
+
+function globalSettingsDirs(): string[] {
   const candidates: string[] = [];
-  const roots = home.length > 0 ? (realHome !== home ? [home, realHome] : [home]) : [];
-  for (const base of roots) {
+  for (const base of homeRoots()) {
     candidates.push(join(base, '.config', 'opencode'));
     candidates.push(join(base, '.opencode'));
     candidates.push(join(base, 'Library', 'Application Support', 'opencode'));
@@ -643,12 +654,7 @@ function globalSettingsDirs(): string[] {
   if (xdgConfigHome !== undefined && xdgConfigHome.length > 0 && xdgConfigHome.startsWith('/')) {
     candidates.push(join(xdgConfigHome, 'opencode'));
   }
-  const dirs = new Set<string>();
-  for (const candidate of candidates) {
-    dirs.add(resolve(candidate));
-    dirs.add(resolvePathDeep(candidate));
-  }
-  return [...dirs];
+  return expandGlobalDirs(candidates);
 }
 
 function ancestorIds(canonical: string): Set<string> {
@@ -669,42 +675,19 @@ function ancestorIds(canonical: string): Set<string> {
 }
 
 function devinGlobalDirs(): string[] {
-  const home = homedir();
-  if (home.length === 0) return [];
-  let realHome = home;
-  try {
-    realHome = realpathSync(home);
-  } catch {
-    realHome = home;
-  }
-  const roots = realHome !== home ? [home, realHome] : [home];
   const candidates: string[] = [];
-  for (const base of roots) {
+  for (const base of homeRoots()) {
     candidates.push(join(base, '.windsurf'));
     candidates.push(join(base, '.devin'));
     candidates.push(join(base, 'Library', 'Application Support', 'Devin'));
     candidates.push(join(base, 'Library', 'Application Support', 'Windsurf'));
   }
-  const dirs = new Set<string>();
-  for (const candidate of candidates) {
-    dirs.add(resolve(candidate));
-    dirs.add(resolvePathDeep(candidate));
-  }
-  return [...dirs];
+  return expandGlobalDirs(candidates);
 }
 
 function aiClientGlobalDirs(): string[] {
-  const home = homedir();
-  if (home.length === 0) return [];
-  let realHome = home;
-  try {
-    realHome = realpathSync(home);
-  } catch {
-    realHome = home;
-  }
-  const roots = realHome !== home ? [home, realHome] : [home];
   const candidates: string[] = [];
-  for (const base of roots) {
+  for (const base of homeRoots()) {
     candidates.push(join(base, '.hermes'));
     candidates.push(join(base, '.config', 'goose'));
     candidates.push(join(base, '.openclaw'));
@@ -732,12 +715,13 @@ function aiClientGlobalDirs(): string[] {
     candidates.push(join(base, 'Library', 'Application Support', 'Cursor'));
     candidates.push(join(base, 'Library', 'Application Support', 'Antigravity'));
   }
-  const dirs = new Set<string>();
-  for (const candidate of candidates) {
-    dirs.add(resolve(candidate));
-    dirs.add(resolvePathDeep(candidate));
+  const xdgConfigHome = process.env.XDG_CONFIG_HOME;
+  if (xdgConfigHome !== undefined && xdgConfigHome.length > 0 && xdgConfigHome.startsWith('/')) {
+    candidates.push(join(xdgConfigHome, 'goose'));
+    candidates.push(join(xdgConfigHome, 'kilo'));
+    candidates.push(join(xdgConfigHome, 'zed'));
   }
-  return [...dirs];
+  return expandGlobalDirs(candidates);
 }
 
 function isGlobalPathIn(canonical: string, dirs: readonly string[]): boolean {
@@ -755,11 +739,11 @@ function isGlobalPathIn(canonical: string, dirs: readonly string[]): boolean {
 }
 
 export function isGlobalSettingsPath(canonical: string): boolean {
-  return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...aiClientGlobalDirs()]);
+  return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...devinGlobalDirs(), ...aiClientGlobalDirs()]);
 }
 
 export function isUnsafeAcpGlobalPath(canonical: string): boolean {
-  return isGlobalPathIn(canonical, [...globalSettingsDirs(), ...devinGlobalDirs(), ...aiClientGlobalDirs()]);
+  return isGlobalSettingsPath(canonical);
 }
 
 export function validateWorkspaceScope(workspace: string, checkOverrides = true): string {
